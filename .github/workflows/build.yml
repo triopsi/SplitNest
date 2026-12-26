@@ -28,6 +28,9 @@ jobs:
       - name: Abhängigkeiten installieren
         run: npm ci --no-audit --no-fund
 
+      - name: Dashboard-Lebenszyklus testen
+        run: node --test tests/monthly-dashboard.test.js
+
       - name: Assets bauen
         run: npm run build
 
