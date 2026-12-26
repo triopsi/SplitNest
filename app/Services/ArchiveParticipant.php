@@ -37,7 +37,7 @@ final class ArchiveParticipant
         }
         foreach (Expense::cursor() as $expense) {
             $involved = $expense->payer_id === $participant->id || collect($expense->shares)->contains(fn (array $share): bool => (int) $share['participant_id'] === $participant->id);
-            if ($involved && $expense->nextBillingMonth($month) !== null) {
+            if ($involved && ($expense->nextBillingMonth($month) !== null || $expense->appliesToSettlement($month))) {
                 $fail('has_expenses');
             }
         }

@@ -94,7 +94,7 @@ final class BudgetFunding
         for ($cursor = Carbon::createFromFormat('!Y-m', $firstMonth); $cursor->format('Y-m') <= $month; $cursor->addMonth()) {
             $currentMonth = $cursor->format('Y-m');
             $activeIncomes = $incomes->filter(fn (Income $income): bool => $income->appliesTo($currentMonth));
-            $activeExpenses = $expenses->filter(fn (Expense $expense): bool => $expense->appliesTo($currentMonth))->keyBy('id');
+            $activeExpenses = $expenses->filter(fn (Expense $expense): bool => $expense->appliesToSettlement($currentMonth))->keyBy('id');
             $openingBalances = $balances;
             $receipts = $spent = $funding = [];
             foreach ($activeIncomes as $income) {
@@ -113,7 +113,7 @@ final class BudgetFunding
                     $line = $funding[$income->expense_id] ?? ['reimbursed_cents' => 0, 'budget_cents' => 0, 'allocations' => []];
                     $line['reimbursed_cents'] += $income->amount_cents;
                     $line['allocations'][$income->participant_id] = ($line['allocations'][$income->participant_id] ?? 0) + $income->amount_cents;
-                    if ($line['reimbursed_cents'] > $activeExpenses[$income->expense_id]->amountForMonth($currentMonth)) {
+                    if ($line['reimbursed_cents'] > $activeExpenses[$income->expense_id]->settlementAmountForMonth($currentMonth)) {
                         throw ValidationException::withMessages(['month' => __('funding.refund_exceeds_cost', ['name' => $activeExpenses[$income->expense_id]->name])]);
                     }
                     $funding[$income->expense_id] = $line;
@@ -125,7 +125,7 @@ final class BudgetFunding
                         $expense->validateAllocation();
                         $validatedSavings[$expense->id] = true;
                     }
-                    $amount = $expense->amountForMonth($currentMonth);
+                    $amount = $expense->settlementAmountForMonth($currentMonth);
                     $balances[$expense->savings_budget_id][$expense->payer_id] = ($balances[$expense->savings_budget_id][$expense->payer_id] ?? 0) + $amount;
                     $receipts[$expense->savings_budget_id] = ($receipts[$expense->savings_budget_id] ?? 0) + $amount;
                 }
@@ -134,7 +134,7 @@ final class BudgetFunding
                 $line = $funding[$expense->id] ?? ['reimbursed_cents' => 0, 'budget_cents' => 0, 'allocations' => []];
                 if ($expense->budget_id) {
                     $available = array_sum($balances[$expense->budget_id] ?? []);
-                    $amount = min($expense->amountForMonth($currentMonth) - $line['reimbursed_cents'], $available);
+                    $amount = min($expense->settlementAmountForMonth($currentMonth) - $line['reimbursed_cents'], $available);
                     if ($amount > 0) {
                         $withdrawals = $calculator->allocate($amount, $balances[$expense->budget_id]);
                         foreach ($withdrawals as $participantId => $cents) {

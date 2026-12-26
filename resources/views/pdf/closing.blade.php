@@ -17,6 +17,7 @@
 </tbody></table><p class="small muted">{{ __('pdf.footnote') }}</p>
 <h2>{{ __('pdf.costs_title') }}</h2>
 @foreach($report['expenses'] as $e)<div class="expense"><strong>{{ $e['name'] }} · {{ $money($e['amount_cents']) }}</strong><p>{{ __('pdf.payer') }}: {{ $names[$e['payer_id']] ?? __('expenses.joint_account.name') }} · {{ \App\Models\Expense::modeLabels()[$e['split_mode']] }}</p>
+@if($e['monthly_distribution'] ?? false)<p class="small muted">{{ __('schedule.distribution_summary', ['amount' => $money($e['billing_amount_cents']), 'count' => $e['interval_months'], 'due' => $money($e['billed_cents'])]) }}</p>@endif
 @if(isset($e['uncovered_cents']))<p class="small">{{ __('funding.expense_breakdown', ['refund' => $money($e['reimbursed_cents']), 'budget' => $money($e['budget_cents']), 'rest' => $money($e['uncovered_cents'])]) }}</p>@endif
 @foreach($e['allocations'] as $id=>$amount)<span>{{ $names[$id] }}: <b>{{ $money($amount) }}</b> ({{ number_format(($report['version'] ?? 1) < 2 ? (($e['weights'][$id] ?? 0)/max(1, array_sum($e['weights']))*100) : ($e['amount_cents'] > 0 ? $amount/$e['amount_cents']*100 : 0),2,',','.') }} %) &nbsp; </span>@endforeach
 </div>@endforeach

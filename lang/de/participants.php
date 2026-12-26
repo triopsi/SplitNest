@@ -34,7 +34,7 @@ return [
         'as_of' => 'Stand Ende :month',
         'projected' => 'Kontostand am Monatsende',
         'available' => 'Nach Spartöpfen verfügbar',
-        'forecast_help' => 'Prognose ab dem eingetragenen Monatsendstand mit allen erfassten Einnahmen, Kosten und Ausgleichszahlungen. Spartöpfe bleiben Teil des Kontostands; frei verfügbar ist der Betrag abzüglich der reservierten Töpfe. Vorausgesetzt sind die geplanten Zahlungen. Ungeplante Ausgaben und Zinsen sind nicht enthalten. Die Prognose wird auch bei abgeschlossenen Monaten aus dem aktuellen Startpunkt abgeleitet.',
+        'forecast_help' => 'Prognose ab dem eingetragenen Monatsendstand mit allen erfassten Einnahmen, Kosten und Ausgleichszahlungen. Spartöpfe bleiben Teil des Kontostands; frei verfügbar ist der Betrag abzüglich der reservierten Töpfe. Monatlich verteilte Rechnungen werden beim Kontostand des Bezahlers zum tatsächlichen Fälligkeitsmonat berücksichtigt. Vorausgesetzt sind die geplanten Zahlungen. Ungeplante Ausgaben und Zinsen sind nicht enthalten. Die Prognose wird auch bei abgeschlossenen Monaten aus dem aktuellen Startpunkt abgeleitet.',
         'setup' => 'Unter Teilnehmer → Bearbeiten einen Kontostand und den zugehörigen Monatsendstand hinterlegen. Beispiel: -500 € Ende Januar und monatlich 200 € Überschuss ergeben -300 € Ende Februar, -100 € Ende März und +100 € Ende April.',
         'recovered' => 'Minus erstmals ausgeglichen',
         'missing_month' => 'Für einen vorherigen Monat fehlt die Abrechnung; eine verlässliche Fortschreibung ist nicht möglich.',

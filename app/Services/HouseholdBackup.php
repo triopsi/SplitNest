@@ -214,6 +214,7 @@ final class HouseholdBackup
         };
         $booleanFields = match ($table) {
             'users' => ['is_admin'],
+            'expenses' => ['monthly_distribution'],
             'participants' => ['only_own_report'],
             'incomes' => ['affects_allocation', 'include_in_payment_plan'],
             default => [],
@@ -255,7 +256,9 @@ final class HouseholdBackup
             $seen[$id] = true;
             if ($table === 'expenses') {
                 try {
-                    (new Expense)->setRawAttributes($row)->validatePriceChanges();
+                    $expense = (new Expense)->setRawAttributes($row);
+                    $expense->validatePriceChanges();
+                    $expense->validateMonthlyDistribution();
                 } catch (ValidationException) {
                     throw ValidationException::withMessages(['file' => __('backup.errors.invalid_rows', ['table' => $table])]);
                 }

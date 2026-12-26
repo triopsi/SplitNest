@@ -5,6 +5,12 @@
  * Kosten- und Einkünfte-Formulare, plus davon abgeleitete Tabellen-Texte.
  */
 return [
+    'monthly_distribution' => 'Monatlich verteilen',
+    'accounting' => 'Berechnung der Abrechnung',
+    'on_due_date' => 'Im Fälligkeitsmonat',
+    'distribution_help' => 'Optional bei Intervallen über einem Monat: Den Rechnungsbetrag für Budgets und Ausgleichszahlungen auf jeden aktiven Monat verteilen (z. B. 600 € jährlich = 50 €/Monat). Die tatsächliche Rechnung bleibt unverändert. Der Bezahler muss Geld zurücklegen oder vorstrecken. Cent-Reste entfallen auf die ersten Monate jedes Intervalls; Preisänderungen gelten ab ihrem Monat. Der letzte Monat beendet die Verteilung ohne Nachzahlung.',
+    'distribution_recurring_only' => 'Die monatliche Verteilung erfordert ein wiederkehrendes Intervall von mehr als einem Monat.',
+    'distribution_summary' => 'Monatlich verteilt · Rechnung: :amount alle :count Monate · Tatsächlich fällig in diesem Monat: :due',
     'amount' => 'Betrag in Euro',
     'amount_hint' => 'Betrag pro Fälligkeit, z. B. 89,99 oder 1701,00. Komma oder Punkt sind erlaubt, aber keine Tausenderpunkte.',
     'interval' => 'Wiederholung',

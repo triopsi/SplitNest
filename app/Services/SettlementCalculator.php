@@ -26,6 +26,8 @@ final class SettlementCalculator
      * from private balancing; deposits are funding transfers, not extra costs.
      * Savings shares already reduce available income, so the increase in the
      * holder’s reserves is added back when deriving freely available money.
+     * Distributed bills use monthly equivalents for balancing and separately freeze
+     * the payer’s cash correction for bank forecasts using actual billing dates.
      *
      * @return array{version: int, month: string, currency: string, participants: list<array<string, mixed>>, incomes: list<array<string, mixed>>, expenses: list<array<string, mixed>>, budgets: list<array<string, mixed>>, total_expense_cents: int, total_income_cents: int, allocation_income_cents: int, other_income_cents: int, remaining_cents: int, transfers: list<array<string, mixed>>, payment_instructions: list<array<string, mixed>>}
      *
@@ -85,7 +87,7 @@ final class SettlementCalculator
         $people = $participants->filter(fn (Participant $participant): bool => $participant->archived_from_month === null || $participant->archived_from_month > $month)->mapWithKeys(fn ($p) => [$p->id => [
             'id' => $p->id, 'name' => $p->name, 'income_cents' => 0, 'paid_cents' => 0,
             'share_cents' => 0, 'balance_cents' => 0, 'remaining_cents' => 0,
-            'joint_account_cents' => 0,
+            'joint_account_cents' => 0, 'cash_adjustment_cents' => 0,
             'savings_deposited_cents' => 0, 'allocation_income_cents' => 0, 'other_income_cents' => 0, 'reserved_cents' => 0, 'opening_reserved_cents' => 0,
         ]])->all();
         if (! $people) {
@@ -121,7 +123,7 @@ final class SettlementCalculator
         }
         $lines = [];
         foreach ($expenses as $expense) {
-            if (! $expense->appliesTo($month)) {
+            if (! $expense->appliesToSettlement($month)) {
                 continue;
             }
             if (! $expense->savings_budget_id && ! isset($validatedExpenses[$expense->id])) {
@@ -137,8 +139,10 @@ final class SettlementCalculator
                     default => 1,
                 };
             }
+            $amount = $expense->settlementAmountForMonth($month);
+            $billed = $expense->appliesTo($month) ? $expense->amountForMonth($month) : 0;
             $funded = $funding['expenses'][$expense->id];
-            $uncovered = $expense->amountForMonth($month) - $funded['reimbursed_cents'] - $funded['budget_cents'];
+            $uncovered = $amount - $funded['reimbursed_cents'] - $funded['budget_cents'];
             if ($uncovered > 0 && array_sum($weights) === 0) {
                 throw ValidationException::withMessages(['month' => __('settlement.calculator.missing_income', ['name' => $expense->name])]);
             }
@@ -153,13 +157,19 @@ final class SettlementCalculator
                 }
             }
             if ($expense->payer_id !== null) {
-                $people[$expense->payer_id]['paid_cents'] += $expense->amountForMonth($month);
+                $people[$expense->payer_id]['paid_cents'] += $amount;
+                if ($expense->monthly_distribution && ! $expense->savings_budget_id) {
+                    $people[$expense->payer_id]['cash_adjustment_cents'] += $amount - $billed;
+                }
             }
             if ($expense->savings_budget_id) {
-                $people[$expense->payer_id]['savings_deposited_cents'] += $expense->amountForMonth($month);
+                $people[$expense->payer_id]['savings_deposited_cents'] += $amount;
             }
             $lines[] = [
-                'id' => $expense->id, 'name' => $expense->name, 'amount_cents' => $expense->amountForMonth($month),
+                'id' => $expense->id, 'name' => $expense->name, 'amount_cents' => $amount,
+                'monthly_distribution' => $expense->monthly_distribution,
+                'billing_amount_cents' => $expense->amountForMonth($month), 'interval_months' => $expense->interval_months,
+                'billed_cents' => $billed,
                 'savings_budget_id' => $expense->savings_budget_id,
                 'savings_budget_name' => $expense->savingsBudget?->name,
                 'payer_id' => $expense->payer_id, 'split_mode' => $expense->split_mode,
@@ -187,7 +197,7 @@ final class SettlementCalculator
         }
 
         return [
-            'version' => 5, 'month' => $month, 'currency' => 'EUR',
+            'version' => 6, 'month' => $month, 'currency' => 'EUR',
             'participants' => array_values($people), 'incomes' => $incomeLines, 'expenses' => $lines,
             'budgets' => $funding['budgets'],
             'allocation_income_cents' => array_sum(array_column($people, 'allocation_income_cents')),
