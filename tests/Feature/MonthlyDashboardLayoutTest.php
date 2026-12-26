@@ -88,6 +88,35 @@ class MonthlyDashboardLayoutTest extends TestCase
     }
 
     /**
+     * Change month and year repeatedly on the same Livewire dashboard instance.
+     *
+     * Expects a fresh keyed grid and newly mounted widgets for each period,
+     * while the user's saved positions and dimensions remain unchanged.
+     */
+    public function test_period_changes_remount_the_grid_and_widgets_without_changing_saved_geometry(): void
+    {
+        Participant::create(['name' => 'Alex']);
+        $layout = MonthlyDashboardLayout::validate($this->personalLayout());
+        $user = User::factory()->create(['is_admin' => true, 'monthly_dashboard_layout' => $layout]);
+        $this->actingAs($user);
+        $page = Livewire::test(Settlement::class, ['month' => '2027-01'])
+            ->assertSee('wire:key="monthly-dashboard-2027-01"', false);
+
+        foreach ([['monthPicker', '2', '2027-02'], ['yearPicker', '2028', '2028-02'], ['monthPicker', '1', '2028-01'], ['yearPicker', '2027', '2027-01']] as [$picker, $value, $month]) {
+            $page->set($picker, $value)
+                ->assertSet('month', $month)
+                ->assertSee('wire:key="monthly-dashboard-'.$month.'"', false);
+            foreach (MonthlyDashboardLayout::widgets() as $id => $definition) {
+                $componentName = app('livewire.factory')->resolveComponentName($definition['widget']);
+                $page->assertSee('wire:key="monthly-layout-'.$month.'-'.$id.'"', false)
+                    ->assertSee('wire:name="'.$componentName.'"', false);
+            }
+            $this->assertSame($layout, $user->fresh()->monthly_dashboard_layout);
+            $this->assertSame($layout, $page->instance()->dashboardLayout());
+        }
+    }
+
+    /**
      * Save and reset layouts while switching between two administrator accounts.
      *
      * Expects each operation to affect only the authenticated account's preferences.

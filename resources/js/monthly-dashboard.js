@@ -1,18 +1,16 @@
-import { GridStack } from 'gridstack';
-import 'gridstack/dist/gridstack.min.css';
-import '../css/monthly-dashboard.css';
-
 /**
  * Wrap the monthly Filament widgets in a personal, explicitly saved GridStack layout.
  * Keep the grid outside Alpine's reactive proxy so library state remains private.
  */
-window.monthlyDashboard = (initialLayout, messages) => {
+export const createMonthlyDashboard = (GridStack, initialLayout, messages) => {
     let grid;
     let savedLayout = structuredClone(initialLayout);
     let media;
     let onBreakpoint;
     let contentObserver;
     let contentFrame;
+    let chartFrame;
+    let destroyed = false;
 
     return {
         editing: false,
@@ -24,6 +22,7 @@ window.monthlyDashboard = (initialLayout, messages) => {
         /** Initialize the existing widget elements after Alpine has mounted them. */
         init() {
             this.$nextTick(() => {
+                if (destroyed || grid) return;
                 grid = GridStack.init({
                     column: 12,
                     cellHeight: 96,
@@ -41,6 +40,7 @@ window.monthlyDashboard = (initialLayout, messages) => {
 
                 media = window.matchMedia('(max-width: 767px)');
                 onBreakpoint = () => {
+                    if (destroyed || !grid) return;
                     this.mobile = media.matches;
                     grid.setStatic(!this.editing || this.mobile);
                     this.resizeCharts();
@@ -50,7 +50,7 @@ window.monthlyDashboard = (initialLayout, messages) => {
                 grid.on('resizestop dragstop', () => this.resizeCharts());
                 contentObserver = new ResizeObserver(() => this.fitContentWidgets());
                 for (const id of ['transfers', 'participants']) {
-                    const element = grid.getGridItems().find((item) => item.gridstackNode.id === id);
+                    const element = this.findWidget(id);
                     if (element) {
                         element.gridstackNode.resizeToContentParent = '.hh-widget-body';
                     }
@@ -63,10 +63,20 @@ window.monthlyDashboard = (initialLayout, messages) => {
 
         /** Remove library listeners when Livewire navigation destroys this dashboard. */
         destroy() {
+            if (destroyed) return;
+            destroyed = true;
             media?.removeEventListener('change', onBreakpoint);
             contentObserver?.disconnect();
             cancelAnimationFrame(contentFrame);
-            grid?.destroy(false);
+            cancelAnimationFrame(chartFrame);
+            const previousGrid = grid;
+            grid = undefined;
+            previousGrid?.destroy(false);
+        },
+
+        /** Ignore elements whose GridStack node has already been removed during DOM replacement. */
+        findWidget(id) {
+            return grid?.getGridItems().find((item) => item.gridstackNode?.id === id);
         },
 
         /** Enable deliberate layout editing without interfering with normal widget interactions. */
@@ -80,7 +90,7 @@ window.monthlyDashboard = (initialLayout, messages) => {
 
         /** Restore the last saved layout locally, including changes pushed onto neighboring widgets. */
         cancel() {
-            if (this.saving) return;
+            if (!grid || this.saving) return;
             grid.load(structuredClone(savedLayout), false);
             grid.setStatic(true);
             this.editing = false;
@@ -99,7 +109,7 @@ window.monthlyDashboard = (initialLayout, messages) => {
 
         /** Restore and persist this user's default layout without affecting any other account. */
         async reset() {
-            if (this.saving) return;
+            if (!grid || this.saving) return;
             await this.persist(() => this.$wire.resetDashboardLayout());
         },
 
@@ -110,31 +120,36 @@ window.monthlyDashboard = (initialLayout, messages) => {
             grid.setStatic(true);
             try {
                 const result = await request();
+                if (destroyed) return;
                 if (!Array.isArray(result) || result.length !== savedLayout.length) throw new Error('Layout not saved');
                 savedLayout = structuredClone(result);
                 grid.load(structuredClone(savedLayout), false);
                 this.editing = false;
                 this.status = messages.saved;
             } catch {
+                if (destroyed) return;
                 this.failed = true;
                 this.status = messages.error;
             } finally {
-                this.saving = false;
-                grid.setStatic(!this.editing || this.mobile);
-                this.resizeCharts();
+                if (!destroyed && grid) {
+                    this.saving = false;
+                    grid.setStatic(!this.editing || this.mobile);
+                    this.resizeCharts();
+                }
             }
         },
 
         /** Support arrow-key movement and Shift+arrow resizing from each widget's drag button. */
         keyboard(event, id) {
-            if (!this.editing || this.saving || this.mobile) return;
+            if (!grid || !this.editing || this.saving || this.mobile) return;
             const directions = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
             const delta = directions[event.key];
             if (!delta) return;
             event.preventDefault();
             event.stopPropagation();
-            const element = grid.getGridItems().find((item) => item.gridstackNode.id === id);
-            const node = element.gridstackNode;
+            const element = this.findWidget(id);
+            const node = element?.gridstackNode;
+            if (!node) return;
             const [dx, dy] = delta;
             const changes = event.shiftKey
                 ? { w: Math.max(node.minW, Math.min(12 - node.x, node.w + dx)), h: Math.max(node.minH, Math.min(20, 120 - node.y, node.h + dy)) }
@@ -145,16 +160,22 @@ window.monthlyDashboard = (initialLayout, messages) => {
 
         /** Allow Filament's Chart.js canvases to refit after a widget or viewport changes size. */
         resizeCharts() {
+            if (destroyed || !grid) return;
             this.fitContentWidgets();
-            requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+            cancelAnimationFrame(chartFrame);
+            chartFrame = requestAnimationFrame(() => {
+                if (!destroyed && grid) window.dispatchEvent(new Event('resize'));
+            });
         },
 
         /** Fit payment and participant cards after content, width or disclosure changes and push following widgets down. */
         fitContentWidgets() {
+            if (destroyed || !grid) return;
             cancelAnimationFrame(contentFrame);
             contentFrame = requestAnimationFrame(() => {
+                if (destroyed || !grid) return;
                 for (const id of ['transfers', 'participants']) {
-                    const element = grid?.getGridItems().find((item) => item.gridstackNode.id === id);
+                    const element = this.findWidget(id);
                     if (element) grid.resizeToContent(element);
                 }
             });

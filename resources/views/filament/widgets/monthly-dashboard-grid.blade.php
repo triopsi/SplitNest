@@ -6,6 +6,7 @@
 @endphp
 <div
     class="hh-dashboard"
+    wire:key="monthly-dashboard-{{ $dashboard->month }}"
     x-data="monthlyDashboard(@js($layout), @js(['saved' => __('settlement.layout.saved'), 'error' => __('settlement.layout.error')]))"
     :class="{ 'is-editing': editing }"
     @keydown.escape.window="if (editing) cancel()"
@@ -33,12 +34,12 @@
             </div>
         </div>
     </div>
-    <div class="grid-stack" x-ref="grid" wire:ignore.self>
+    <div class="grid-stack" x-ref="grid" wire:ignore>
         @foreach($layout as $item)
             @php $definition = $widgets[$item['id']]; @endphp
             <div
                 class="grid-stack-item"
-                wire:key="monthly-layout-{{ $item['id'] }}"
+                wire:key="monthly-layout-{{ $dashboard->month }}-{{ $item['id'] }}"
                 wire:ignore.self
                 gs-id="{{ $item['id'] }}"
                 gs-x="{{ $item['x'] }}" gs-y="{{ $item['y'] }}"
@@ -60,7 +61,7 @@
                         {{ __($definition['label']) }}
                     </button>
                     <div class="hh-widget-body">
-                        @livewire($definition['widget'], $widgetData, key('monthly-widget-'.$item['id']))
+                        @livewire($definition['widget'], $widgetData, key('monthly-widget-'.$dashboard->month.'-'.$item['id']))
                     </div>
                 </div>
             </div>
