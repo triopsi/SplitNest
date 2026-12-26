@@ -11,6 +11,7 @@ export const createMonthlyDashboard = (GridStack, initialLayout, messages) => {
     let contentFrame;
     let chartFrame;
     let destroyed = false;
+    const contentWidgets = ['income', 'expenses', 'remaining', 'transfers', 'participants', 'budgets'];
 
     return {
         editing: false,
@@ -30,7 +31,7 @@ export const createMonthlyDashboard = (GridStack, initialLayout, messages) => {
                     minRow: 1,
                     maxRow: 120,
                     animate: true,
-                    mode: 'float',
+                    mode: 'top',
                     staticGrid: true,
                     handle: '.hh-widget-drag',
                     resizable: { handles: 'se' },
@@ -49,7 +50,7 @@ export const createMonthlyDashboard = (GridStack, initialLayout, messages) => {
                 onBreakpoint();
                 grid.on('resizestop dragstop', () => this.resizeCharts());
                 contentObserver = new ResizeObserver(() => this.fitContentWidgets());
-                for (const id of ['transfers', 'participants']) {
+                for (const id of contentWidgets) {
                     const element = this.findWidget(id);
                     if (element) {
                         element.gridstackNode.resizeToContentParent = '.hh-widget-body';
@@ -168,13 +169,13 @@ export const createMonthlyDashboard = (GridStack, initialLayout, messages) => {
             });
         },
 
-        /** Fit payment and participant cards after content, width or disclosure changes and push following widgets down. */
+        /** Fit content-driven cards and close empty rows after content, width or disclosure changes. */
         fitContentWidgets() {
             if (destroyed || !grid) return;
             cancelAnimationFrame(contentFrame);
             contentFrame = requestAnimationFrame(() => {
                 if (destroyed || !grid) return;
-                for (const id of ['transfers', 'participants']) {
+                for (const id of contentWidgets) {
                     const element = this.findWidget(id);
                     if (element) grid.resizeToContent(element);
                 }

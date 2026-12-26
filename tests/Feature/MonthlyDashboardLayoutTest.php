@@ -215,8 +215,10 @@ class MonthlyDashboardLayoutTest extends TestCase
         $this->assertSame(MonthlyDashboardLayout::defaults(), $page->instance()->dashboardLayout());
     }
 
-    /** Expand old short payment widgets and shift following rows without resetting personal widths. */
-    public function test_short_saved_transfer_widgets_expand_without_overlapping_the_next_rows(): void
+    /** Load an older three-row payment widget without inflating its height or resetting personal widths.
+     * Expects existing valid geometry to survive the smaller content-driven size limits.
+     */
+    public function test_legacy_transfer_heights_remain_valid_without_forced_empty_rows(): void
     {
         $legacy = MonthlyDashboardLayout::defaults();
         $legacy[0]['x'] = 8;
@@ -231,11 +233,31 @@ class MonthlyDashboardLayoutTest extends TestCase
 
         $this->assertSame(8, $widgets['income']['x']);
         $this->assertSame(0, $widgets['remaining']['x']);
-        $this->assertSame(5, $widgets['transfers']['h']);
-        $this->assertSame(15, $widgets['participants']['y']);
-        $this->assertSame(20, $widgets['costs']['y']);
-        $this->assertSame(28, $widgets['budgets']['y']);
+        $this->assertSame(3, $widgets['transfers']['h']);
+        $this->assertSame(13, $widgets['participants']['y']);
+        $this->assertSame(18, $widgets['costs']['y']);
+        $this->assertSame(26, $widgets['budgets']['y']);
         $this->assertSame($layout, MonthlyDashboardLayout::validate($layout));
+    }
+
+    /** Save auto-fitted two-row payment and budget widgets instead of rejecting their compact dimensions.
+     * Expects a round trip through persistence and legacy-layout loading without fallback or enlargement.
+     */
+    public function test_compact_content_widget_heights_can_be_saved_and_loaded(): void
+    {
+        $user = User::factory()->create(['is_admin' => true]);
+        $this->actingAs($user);
+        $layout = MonthlyDashboardLayout::defaults();
+        $layout[4]['h'] = 2;
+        $layout[5]['y'] = 9;
+        $layout[6]['y'] = 14;
+        $layout[7]['y'] = 22;
+        $layout[7]['h'] = 2;
+
+        Livewire::test(Settlement::class)->call('saveDashboardLayout', $layout)->assertHasNoErrors();
+
+        $this->assertSame($layout, $user->fresh()->monthly_dashboard_layout);
+        $this->assertSame($layout, MonthlyDashboardLayout::resolve($user->fresh()->monthly_dashboard_layout));
     }
 
     /**

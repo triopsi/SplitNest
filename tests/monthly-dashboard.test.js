@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { createRequire } from 'node:module';
 import { createMonthlyDashboard } from '../resources/js/monthly-dashboard.js';
 
 /** Provide deterministic browser scheduling and a GridStack boundary that rejects use after destruction. */
-function dashboardHarness(t, items = []) {
+function dashboardHarness(t, items = [], { Engine, heights = {} } = {}) {
     const ticks = [];
     const frames = new Map();
     const fitted = [];
@@ -15,6 +16,7 @@ function dashboardHarness(t, items = []) {
     let initialized = 0;
     let destroyed = 0;
     let component;
+    let engine;
     const globals = ['window', 'ResizeObserver', 'requestAnimationFrame', 'cancelAnimationFrame'];
     const originals = globals.map((key) => Object.getOwnPropertyDescriptor(globalThis, key));
     t.after(() => {
@@ -42,13 +44,24 @@ function dashboardHarness(t, items = []) {
         getGridItems() { alive(); return items; },
         on() { alive(); },
         setStatic() { alive(); },
-        resizeToContent(item) { alive(); fitted.push(item.gridstackNode.id); },
+        resizeToContent(item) {
+            alive();
+            fitted.push(item.gridstackNode.id);
+            if (engine && heights[item.gridstackNode.id]) engine.moveNode(item.gridstackNode, { h: heights[item.gridstackNode.id] });
+        },
         update(item, changes) { alive(); updates.push([item.gridstackNode.id, changes]); },
         load(layout) { alive(); loads.push(layout); },
         destroy(removeDOM) { assert.equal(removeDOM, false); destroyed++; },
     };
     const layout = [{ id: 'transfers', x: 0, y: 0, w: 12, h: 5 }];
-    component = createMonthlyDashboard({ init() { initialized++; return grid; } }, layout, { saved: 'Saved', error: 'Failed' });
+    component = createMonthlyDashboard({ init(options) {
+        initialized++;
+        if (Engine) {
+            engine = new Engine({ column: options.column, mode: options.mode });
+            items.forEach((item) => { item.gridstackNode = engine.addNode(item.gridstackNode); });
+        }
+        return grid;
+    } }, layout, { saved: 'Saved', error: 'Failed' });
     component.$refs = { grid: {} };
     component.$nextTick = (callback) => ticks.push(callback);
     return {
@@ -75,6 +88,52 @@ test('content fitting tolerates widgets whose GridStack node has been removed', 
     harness.flushFrames();
 
     assert.deepEqual(harness.fitted, ['transfers', 'participants', 'participants']);
+});
+
+/** Use the installed layout engine to verify actual repacking after content grows and shrinks. */
+test('natural card heights close empty rows while keeping chart and table viewports', (t) => {
+    const previousSelf = Object.getOwnPropertyDescriptor(globalThis, 'self');
+    globalThis.self = globalThis;
+    let Engine;
+    try {
+        const library = createRequire(import.meta.url)('gridstack/dist/gridstack-all.js');
+        Engine = (library.GridStack ?? library).Engine;
+    } finally {
+        if (previousSelf) Object.defineProperty(globalThis, 'self', previousSelf);
+        else delete globalThis.self;
+    }
+    const items = [
+        ['income', 0, 0, 4, 3], ['expenses', 4, 0, 4, 3], ['remaining', 8, 0, 4, 3],
+        ['shares', 0, 3, 12, 7], ['transfers', 0, 10, 12, 8],
+        ['participants', 0, 18, 12, 6], ['costs', 0, 24, 12, 8], ['budgets', 0, 32, 12, 5],
+    ].map(([id, x, y, w, h]) => ({ gridstackNode: { id, x, y, w, h }, querySelector: () => ({}) }));
+    const heights = { income: 2, expenses: 2, remaining: 2, transfers: 3, participants: 6, budgets: 3 };
+    const harness = dashboardHarness(t, items, { Engine, heights });
+    const positions = () => items.map(({ gridstackNode: { id, y, h } }) => [id, y, h]);
+
+    harness.mount();
+    harness.flushFrames();
+
+    assert.deepEqual(positions(), [
+        ['income', 0, 2], ['expenses', 0, 2], ['remaining', 0, 2], ['shares', 2, 7],
+        ['transfers', 9, 3], ['participants', 12, 6], ['costs', 18, 8], ['budgets', 26, 3],
+    ]);
+    assert.deepEqual(harness.fitted, ['income', 'expenses', 'remaining', 'transfers', 'participants', 'budgets']);
+
+    heights.transfers = 10;
+    harness.observer.callback();
+    harness.flushFrames();
+    assert.equal(items.find((item) => item.gridstackNode.id === 'participants').gridstackNode.y, 19);
+
+    heights.transfers = 2;
+    heights.participants = 4;
+    heights.budgets = 2;
+    harness.observer.callback();
+    harness.flushFrames();
+    assert.deepEqual(positions(), [
+        ['income', 0, 2], ['expenses', 0, 2], ['remaining', 0, 2], ['shares', 2, 7],
+        ['transfers', 9, 2], ['participants', 11, 4], ['costs', 15, 8], ['budgets', 23, 2],
+    ]);
 });
 
 /** Destroying a replaced Alpine component before its next tick must not initialize an orphaned grid. */

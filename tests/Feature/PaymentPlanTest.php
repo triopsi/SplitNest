@@ -14,7 +14,6 @@ use App\Models\User;
 use App\Services\CloseMonth;
 use App\Services\HouseholdBackup;
 use App\Services\SettlementCalculator;
-use App\Support\MonthlyDashboardLayout;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
@@ -220,10 +219,20 @@ class PaymentPlanTest extends TestCase
         Livewire::test(MonthlyBudgets::class, ['month' => '2027-02'])->assertSee('150,00 €')->assertSee('244,00 €');
     }
 
-    /** Legacy layouts keep their personalized positions when the budget widget is appended. */
+    /** Load the original seven-widget layout independently of today's compact defaults.
+     * Expects personalized positions to remain intact and the budget widget to follow the old last row.
+     */
     public function test_legacy_layout_preserves_positions_and_adds_the_budget_widget(): void
     {
-        $legacy = array_values(array_filter(MonthlyDashboardLayout::defaults(), fn (array $item): bool => $item['id'] !== 'budgets'));
+        $legacy = [
+            ['id' => 'income', 'x' => 0, 'y' => 0, 'w' => 4, 'h' => 3],
+            ['id' => 'expenses', 'x' => 4, 'y' => 0, 'w' => 4, 'h' => 3],
+            ['id' => 'remaining', 'x' => 8, 'y' => 0, 'w' => 4, 'h' => 3],
+            ['id' => 'shares', 'x' => 0, 'y' => 3, 'w' => 12, 'h' => 7],
+            ['id' => 'transfers', 'x' => 0, 'y' => 10, 'w' => 12, 'h' => 5],
+            ['id' => 'participants', 'x' => 0, 'y' => 15, 'w' => 12, 'h' => 5],
+            ['id' => 'costs', 'x' => 0, 'y' => 20, 'w' => 12, 'h' => 8],
+        ];
         $legacy[0]['x'] = 8;
         $legacy[2]['x'] = 0;
         $user = User::factory()->create(['is_admin' => true, 'monthly_dashboard_layout' => $legacy]);

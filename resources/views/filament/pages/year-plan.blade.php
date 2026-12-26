@@ -10,7 +10,7 @@
             <div class="hh-section-head"><h3>{{ __('participants.account.title') }}</h3></div>
             <p class="hh-note">{{ __('participants.account.forecast_help') }}</p>
             @if($accountParticipants->isEmpty())
-                <p>{{ __('participants.account.setup') }}</p>
+                <p class="hh-note">{{ __('participants.account.setup') }}</p>
             @else
                 <div class="hh-account-grid">
                     @foreach($accountParticipants as $accountParticipant)
