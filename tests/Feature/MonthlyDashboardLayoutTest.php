@@ -107,8 +107,9 @@ class MonthlyDashboardLayoutTest extends TestCase
                 ->assertSet('month', $month)
                 ->assertSee('wire:key="monthly-dashboard-'.$month.'"', false);
             foreach (MonthlyDashboardLayout::widgets() as $id => $definition) {
+                $componentName = app('livewire.factory')->resolveComponentName($definition['widget']);
                 $page->assertSee('wire:key="monthly-layout-'.$month.'-'.$id.'"', false)
-                    ->assertSee('wire:name="'.$definition['widget'].'"', false);
+                    ->assertSee('wire:name="'.$componentName.'"', false);
             }
             $this->assertSame($layout, $user->fresh()->monthly_dashboard_layout);
             $this->assertSame($layout, $page->instance()->dashboardLayout());
