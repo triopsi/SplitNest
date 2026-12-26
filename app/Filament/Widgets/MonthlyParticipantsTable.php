@@ -77,6 +77,10 @@ class MonthlyParticipantsTable extends TableWidget
                         ? number_format(round($record['share_cents'] * 100 / $this->settlementReport['total_expense_cents']), 0, ',', '').' %'
                         : '–'),
                 $this->moneyColumn('paid_cents', 'paid'),
+                TextColumn::make('joint_account_cents')->label(__('expenses.joint_account.deposit'))
+                    ->state(fn (array $record): int => $record['joint_account_cents'] ?? 0)
+                    ->visible(fn (): bool => collect($this->settlementReport['participants'])->sum('joint_account_cents') > 0)
+                    ->alignEnd()->formatStateUsing(fn (int $state): string => Money::format($state)),
                 $this->moneyColumn('balance_cents', 'balance'),
             ]);
     }

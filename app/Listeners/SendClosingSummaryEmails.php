@@ -30,7 +30,6 @@ class SendClosingSummaryEmails
         if (! $report) {
             return;
         }
-        $names = array_column($report['participants'], 'name', 'id');
         $monthName = Month::format($closing->month);
         $fullPdfData = null;
 
@@ -41,7 +40,7 @@ class SendClosingSummaryEmails
             $lines = [];
             foreach ($report['payment_instructions'] ?? $report['transfers'] as $transfer) {
                 if ($transfer['from_id'] === $participant->id) {
-                    $lines[] = __('mail.transfer_line', ['amount' => Money::format($transfer['amount_cents']), 'name' => $names[$transfer['to_id']]]);
+                    $lines[] = __('mail.transfer_line', ['amount' => Money::format($transfer['amount_cents']), 'name' => $transfer['to_name']]);
                 }
             }
             $body = str_replace(
