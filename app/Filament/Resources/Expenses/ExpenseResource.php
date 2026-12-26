@@ -90,6 +90,9 @@ class ExpenseResource extends Resource
                             ->dehydrateStateUsing(fn (mixed $state): ?int => $state === 'joint' ? null : (int) $state)
                             ->searchable()->required()->live()
                             ->afterStateUpdated(function (Set $set, Get $get, mixed $state): void {
+                                if ($state === 'joint') {
+                                    $set('savings_budget_id', null);
+                                }
                                 if ($get('split_mode') === 'personal' && $state !== 'joint') {
                                     $set('shares', [['participant_id' => $state, 'percentage' => null]]);
                                 }
@@ -97,7 +100,7 @@ class ExpenseResource extends Resource
                             ->helperText(__('expenses.joint_account.payer_help')),
                         Select::make('savings_budget_id')->label(__('funding.savings_destination'))
                             ->relationship('savingsBudget', 'name')->preload()->searchable()->live()
-                            ->disabled(fn (Get $get): bool => $get('payer_id') === 'joint')
+                            ->disabled(fn (Get $get): bool => $get('payer_id') === 'joint')->saved()
                             ->placeholder(__('funding.normal_expense'))
                             ->helperText(__('funding.savings_help'))
                             ->afterStateUpdated(function (Set $set, mixed $state): void {
@@ -127,8 +130,11 @@ class ExpenseResource extends Resource
                     ->schema([
                         Select::make('split_mode')->label(__('expenses.fields.split_mode'))->options(Expense::modeLabels())->default('percentage')->required()->live()
                             ->afterStateUpdated(function (Set $set, Get $get, mixed $state): void {
-                                if ($state === 'personal' && $get('payer_id') !== 'joint') {
-                                    $set('shares', [['participant_id' => $get('payer_id'), 'percentage' => null]]);
+                                if ($state === 'personal') {
+                                    $participantId = $get('payer_id') === 'joint'
+                                        ? (collect($get('shares') ?? [])->first()['participant_id'] ?? null)
+                                        : $get('payer_id');
+                                    $set('shares', [['participant_id' => $participantId, 'percentage' => null]]);
                                 } elseif ($state === 'percentage') {
                                     $set('shares', collect($get('shares') ?? [])->map(fn (array $share): array => [...$share, 'percentage' => $share['percentage'] ?? '50'])->all());
                                 }

@@ -181,6 +181,57 @@ class JointAccountTest extends TestCase
         $this->assertSame($second->id, $bill->fresh()->payer_id);
     }
 
+    /** Switch a saved savings expense to the joint account through its live payer selector.
+     * Expects the disabled savings destination to be cleared in both the form and the saved record.
+     */
+    public function test_switching_to_joint_account_clears_and_saves_the_savings_destination(): void
+    {
+        [$first, $second] = $this->household();
+        $budget = Budget::factory()->create();
+        $bill = $this->bill([$first, $second], ['payer_id' => $first->id, 'savings_budget_id' => $budget->id]);
+        $this->actingAs(User::factory()->create(['is_admin' => true]));
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+        $page = Livewire::test(ManageExpenses::class)->mountTableAction('edit', $bill);
+        $schemaName = $page->instance()->getMountedActionSchemaName();
+        $path = $page->instance()->{$schemaName}->getStatePath();
+
+        $page->set($path.'.payer_id', 'joint')
+            ->assertSet($path.'.savings_budget_id', null)
+            ->callMountedAction()->assertHasNoActionErrors();
+
+        $this->assertNull($bill->fresh()->payer_id);
+        $this->assertNull($bill->fresh()->savings_budget_id);
+        $this->assertSame('equal', $bill->fresh()->split_mode);
+        $this->assertDatabaseCount('budgets', 1);
+    }
+
+    /** Change a new joint-paid expense from the default shared split to personal.
+     * Expects exactly one editable cost bearer and successful saving for the chosen person.
+     */
+    public function test_joint_paid_personal_expense_keeps_one_editable_participant(): void
+    {
+        [$first, $second] = $this->household();
+        $this->actingAs(User::factory()->create(['is_admin' => true]));
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+        $page = Livewire::test(ManageExpenses::class)->mountAction('create')->fillForm([
+            'name' => 'Personal phone', 'amount' => '15', 'start_month' => '2027-01',
+        ]);
+        $schemaName = $page->instance()->getMountedActionSchemaName();
+        $path = $page->instance()->{$schemaName}->getStatePath();
+
+        $page->set($path.'.payer_id', 'joint')->set($path.'.split_mode', 'personal');
+
+        $shares = array_values($page->get($path.'.shares'));
+        $this->assertCount(1, $shares);
+        $this->assertSame($first->id, $shares[0]['participant_id']);
+        $page->fillForm(['shares' => [['participant_id' => $second->id]]])
+            ->callMountedAction()->assertHasNoActionErrors();
+        $expense = Expense::sole();
+        $this->assertNull($expense->payer_id);
+        $this->assertSame('personal', $expense->split_mode);
+        $this->assertSame([['participant_id' => $second->id]], $expense->shares);
+    }
+
     /** Close a joint-fee month, then change its live payer and price.
      * Expects frozen deposits in full and private PDFs and correctly addressed closing e-mails.
      */
