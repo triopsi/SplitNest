@@ -12,7 +12,8 @@
 .hh-dashboard .hh-widget-body { flex: 1; min-height: 0; min-width: 0; overflow: auto; }
 .hh-dashboard .hh-widget-body > .fi-wi-widget { height: 100%; display: flex; flex-direction: column; }
 .hh-dashboard .fi-wi-widget > .fi-section { flex: 1; min-height: 0; }
-.hh-dashboard [gs-id="transfers"] .hh-widget-body > .fi-wi-widget { height: auto; flex: none; }
+/* Measure cards at their natural height; charts and the expense table keep resizable viewports. */
+.hh-dashboard :is([gs-id="income"], [gs-id="expenses"], [gs-id="remaining"], [gs-id="transfers"], [gs-id="participants"], [gs-id="budgets"]) .hh-widget-body > .fi-wi-widget { height: auto; flex: none; }
 .hh-dashboard .fi-wi-stats-overview .fi-sc, .hh-dashboard .fi-wi-stats-overview .fi-sc-component, .hh-dashboard .fi-wi-stats-overview .fi-wi-stats-overview-stat { height: 100%; }
 .hh-dashboard .fi-wi-stats-overview-stat { padding: 1.25rem; }
 .hh-dashboard .fi-wi-chart > .fi-section { display: flex; flex-direction: column; }
@@ -31,6 +32,3 @@
 .hh-dashboard [x-cloak] { display: none !important; }
 @media (prefers-reduced-motion: reduce) { .hh-dashboard .grid-stack-item { transition: none !important; } }
 @media (max-width: 767px) { .hh-dashboard .hh-widget-drag { display: none; } }
-
-/* Personal overview follows its content rather than a fixed table viewport. */
-.hh-dashboard [gs-id="participants"] .hh-widget-body > .fi-wi-widget { height: auto; flex: none; }
