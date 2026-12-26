@@ -6,6 +6,17 @@
 return [
     'label' => 'Kostenposition',
     'plural' => 'Kosten',
+    'export' => [
+        'label' => 'CSV exportieren',
+        'help' => 'Alle passenden Kosten mit der aktuellen Suche, Filterung, Gruppierung und Sortierung über sämtliche Seiten herunterladen.',
+        'columns' => [
+            'id' => 'ID', 'name' => 'Bezeichnung', 'payer' => 'Bezahlt von', 'amount' => 'Grundbetrag', 'currency' => 'Währung',
+            'interval' => 'Intervall in Monaten (0 = einmalig)', 'start' => 'Erster Monat', 'end' => 'Letzter Monat',
+            'next' => 'Nächster Abrechnungsmonat', 'next_amount' => 'Nächster Abrechnungsbetrag', 'split' => 'Aufteilungsregel',
+            'shares' => 'Teilnehmer und feste Anteile', 'budget' => 'Budget', 'savings' => 'Ziel-Spartopf',
+            'prices' => 'Geplante Preisänderungen', 'notes' => 'Notizen',
+        ],
+    ],
     'joint_account' => [
         'name' => 'Gemeinschaftskonto',
         'deposit' => 'Monatliche Einzahlung aufs Gemeinschaftskonto',

@@ -6,6 +6,17 @@
 return [
     'label' => 'Expense',
     'plural' => 'Costs',
+    'export' => [
+        'label' => 'Export CSV',
+        'help' => 'Download all matching costs with the current search, filters, grouping and sort order, across all pages.',
+        'columns' => [
+            'id' => 'ID', 'name' => 'Name', 'payer' => 'Paid by', 'amount' => 'Base amount', 'currency' => 'Currency',
+            'interval' => 'Interval in months (0 = one-off)', 'start' => 'First month', 'end' => 'Last month',
+            'next' => 'Next billing month', 'next_amount' => 'Next billing amount', 'split' => 'Split rule',
+            'shares' => 'Participants and fixed shares', 'budget' => 'Budget', 'savings' => 'Savings destination',
+            'prices' => 'Scheduled price changes', 'notes' => 'Notes',
+        ],
+    ],
     'joint_account' => [
         'name' => 'Joint account',
         'deposit' => 'Monthly joint-account contribution',

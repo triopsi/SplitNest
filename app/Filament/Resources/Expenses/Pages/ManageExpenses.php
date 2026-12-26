@@ -31,7 +31,7 @@ class ManageExpenses extends ManageRecords
     }
 
     /**
-     * Header actions: create a new expense.
+     * Create expenses or download all filtered table records as CSV.
      *
      * @return array<int, Action>
      */
@@ -39,6 +39,24 @@ class ManageExpenses extends ManageRecords
     {
         return [
             CreateAction::make(),
+            Action::make('exportCsv')->label(__('expenses.export.label'))
+                ->icon('heroicon-o-arrow-down-tray')->color('gray')
+                ->tooltip(__('expenses.export.help'))
+                ->url(fn (): string => $this->csvExportUrl()),
         ];
+    }
+
+    /** Link to a native download using the applied filters, not any unsubmitted filter edits. */
+    protected function csvExportUrl(): string
+    {
+        $group = $this->getTableGrouping();
+        $sortColumn = $this->getTableSortColumn();
+        $sort = $sortColumn && isset($this->getTable()->getVisibleColumns()[$sortColumn]) ? $this->tableSort : null;
+
+        return route('expenses.export.csv', [
+            'search' => $this->getTableSearch(), 'filters' => $this->tableFilters,
+            'sort' => $sort,
+            'grouping' => $group ? $group->getId().':'.($this->getTableGroupingDirection() ?? $this->getTable()->getDefaultGroupDirection()) : 'none',
+        ]);
     }
 }
