@@ -3,6 +3,10 @@
     <x-slot name="description">{{ __('expenses.help.intro') }}</x-slot>
 
     <div class="hh-stack">
+        <div>
+            <h3><strong>{{ __('expenses.joint_account.help_title') }}</strong></h3>
+            <p class="hh-muted">{{ __('expenses.joint_account.help_text') }}</p>
+        </div>
         @foreach(['payer', 'schedule', 'split', 'funding', 'settlement'] as $topic)
             <div>
                 <h3><strong>{{ __('expenses.help.'.$topic.'_title') }}</strong></h3>

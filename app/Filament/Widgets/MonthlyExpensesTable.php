@@ -47,9 +47,10 @@ class MonthlyExpensesTable extends TableWidget
                     ->description(fn (array $record): ?string => ($record['savings_budget_name'] ?? null) ? __('funding.savings_destination').': '.$record['savings_budget_name'] : null),
                 TextColumn::make('payer_id')
                     ->label(__('settlement.costs.payer'))
-                    ->formatStateUsing(fn (int $state): View => view('components.person', [
-                        'name' => collect($this->settlementReport['participants'])->firstWhere('id', $state)['name'],
-                        'email' => $this->emails[$state] ?? null,
+                    ->state(fn (array $record): int|string => $record['payer_id'] ?? 'joint')
+                    ->formatStateUsing(fn (int|string $state): View => view('components.person', [
+                        'name' => $state === 'joint' ? __('expenses.joint_account.name') : collect($this->settlementReport['participants'])->firstWhere('id', $state)['name'],
+                        'email' => $state === 'joint' ? null : ($this->emails[$state] ?? null),
                     ])),
                 TextColumn::make('split_mode')
                     ->label(__('settlement.costs.rule'))

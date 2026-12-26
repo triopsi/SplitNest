@@ -15,7 +15,7 @@ use Illuminate\Validation\ValidationException;
  * Amounts are stored as integer cents ({@see Expense::$amount_cents}); the decimal
  * representation is exposed through the {@see Expense::$amount} accessor.
  *
- * @property int $payer_id ID of the participant who pays the bill.
+ * @property int|null $payer_id Participant paying the bill, or null for the joint account.
  * @property int|null $budget_id Pool used before splitting uncovered costs.
  * @property int|null $savings_budget_id Pool receiving this savings contribution.
  * @property string $name
@@ -101,8 +101,8 @@ class Expense extends Model
         $this->validatePriceChanges();
         Validator::make(['payer_id' => $this->payer_id, 'split_mode' => $this->split_mode, 'shares' => $this->shares, 'budget_id' => $this->budget_id, 'savings_budget_id' => $this->savings_budget_id], [
             'budget_id' => ['nullable', 'exists:budgets,id', 'prohibits:savings_budget_id'],
-            'savings_budget_id' => ['nullable', 'exists:budgets,id'],
-            'payer_id' => ['required', 'exists:participants,id'],
+            'savings_budget_id' => ['nullable', 'exists:budgets,id', ...($this->payer_id === null ? ['prohibited'] : [])],
+            'payer_id' => ['nullable', 'integer', 'exists:participants,id'],
             'split_mode' => ['required', 'in:percentage,income,equal,personal'],
             'shares' => ['required', 'array', 'min:1'],
             'shares.*.participant_id' => ['required', 'integer', 'distinct', 'exists:participants,id'],
