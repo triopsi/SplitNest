@@ -141,24 +141,30 @@ class JointAccountTest extends TestCase
         $this->assertDatabaseCount('expenses', 0);
     }
 
-    /** Create the fee through its prefilled Filament action with a chosen first month.
-     * Expects an editable €4.99 monthly equal split without a participant payer.
+    /** Create a recurring joint-account expense through the ordinary expense action.
+     * Expects the standard form to save arbitrary amounts and schedules without a dedicated fee action.
      */
-    public function test_fee_action_creates_an_editable_equal_monthly_joint_expense(): void
+    public function test_standard_create_action_saves_joint_expenses_without_a_fee_shortcut(): void
     {
-        $this->household();
+        [$first, $second] = $this->household();
         $this->actingAs(User::factory()->create(['is_admin' => true]));
         Filament::setCurrentPanel(Filament::getPanel('admin'));
 
-        Livewire::test(ManageExpenses::class)->callAction('jointAccountFee', data: ['start_month' => '2027-02'])->assertHasNoActionErrors();
+        Livewire::test(ManageExpenses::class)
+            ->assertActionDoesNotExist('jointAccountFee')
+            ->callAction('create', data: [
+                'name' => 'Shared subscription', 'payer_id' => 'joint', 'amount' => '12.75',
+                'start_month' => '2027-02', 'interval_months' => 1, 'split_mode' => 'equal',
+                'shares' => [['participant_id' => $first->id], ['participant_id' => $second->id]],
+            ])->assertHasNoActionErrors();
 
-        $fee = Expense::sole();
-        $this->assertNull($fee->payer_id);
-        $this->assertSame(499, $fee->amount_cents);
-        $this->assertSame('equal', $fee->split_mode);
-        $this->assertSame(1, $fee->interval_months);
-        $this->assertSame('2027-02', $fee->start_month);
-        $this->assertCount(2, $fee->shares);
+        $expense = Expense::sole();
+        $this->assertNull($expense->payer_id);
+        $this->assertSame(1275, $expense->amount_cents);
+        $this->assertSame('equal', $expense->split_mode);
+        $this->assertSame(1, $expense->interval_months);
+        $this->assertSame('2027-02', $expense->start_month);
+        $this->assertCount(2, $expense->shares);
     }
 
     /** Switch an existing private bill to the joint account and back in the editor.

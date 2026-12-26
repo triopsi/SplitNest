@@ -9,11 +9,9 @@ return [
     'joint_account' => [
         'name' => 'Joint account',
         'deposit' => 'Monthly joint-account contribution',
-        'add_fee' => 'Add account fee (€4.99)',
-        'fee_name' => 'Joint account maintenance fee',
         'payer_help' => 'Select the person paying the bill or the joint account. Joint-account costs generate a separate monthly contribution for each selected person; privately paid costs are balanced separately.',
         'help_title' => 'Move costs to a joint account',
-        'help_text' => 'Choose “Joint account” under “Paid by” for bills debited there. The monthly transfer plan shows each person’s contribution according to that bill’s split rule. Private costs remain separate. Use “Add account fee (€4.99)” for a monthly fee split equally; choose the first month and the people before saving. An odd cent is allocated deterministically, so two people pay €2.50 and €2.49. For a dated switch, end the old expense in the last private-payment month and create its replacement from the first joint-payment month; keep the original billing rhythm for costs due every few months. Saved closings remain unchanged. Savings pots still need a participant as their account holder.',
+        'help_text' => 'Choose “Joint account” under “Paid by” for bills debited there. The monthly transfer plan shows each person’s contribution according to that bill’s split rule. Private costs remain separate. Record account maintenance fees as normal expenses with your bank’s amount, schedule and desired split. For a dated switch, end the old expense in the last private-payment month and create its replacement from the first joint-payment month; keep the original billing rhythm for costs due every few months. Saved closings remain unchanged. Savings pots still need a participant as their account holder.',
         'balance_help' => 'Joint-account contributions are separate from private balancing. Private balance = privately paid bills + joint-account contribution − total cost share. Contributions are planned only; bank balances and completed transfers are not tracked.',
     ],
     'help' => [

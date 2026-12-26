@@ -9,11 +9,9 @@ return [
     'joint_account' => [
         'name' => 'Gemeinschaftskonto',
         'deposit' => 'Monatliche Einzahlung aufs Gemeinschaftskonto',
-        'add_fee' => 'Kontoführungsgebühr (4,99 €) hinzufügen',
-        'fee_name' => 'Kontoführungsgebühr Gemeinschaftskonto',
         'payer_help' => 'Wähle die Person, die die Rechnung bezahlt, oder das Gemeinschaftskonto. Für Kosten vom Gemeinschaftskonto wird je beteiligter Person eine monatliche Einzahlung berechnet; privat bezahlte Kosten werden separat ausgeglichen.',
         'help_title' => 'Kosten aufs Gemeinschaftskonto umstellen',
-        'help_text' => 'Wähle bei „Bezahlt von“ das „Gemeinschaftskonto“, wenn eine Rechnung dort abgebucht wird. Im monatlichen Überweisungsplan steht dann für jede Person die Einzahlung nach der Aufteilungsregel dieses Kostenpunkts. Private Kosten bleiben separat. Mit „Kontoführungsgebühr (4,99 €) hinzufügen“ legst du die monatliche Gebühr mit gleichen Anteilen an; wähle vor dem Speichern den ersten Monat und die Personen aus. Ein ungerader Cent wird eindeutig zugeordnet: Zwei Personen zahlen 2,50 € und 2,49 €. Für eine Umstellung ab einem bestimmten Monat beende den alten Kostenpunkt im letzten privat bezahlten Monat und lege den Nachfolger ab der ersten gemeinsamen Abbuchung an; behalte bei mehrmonatigen Kosten den ursprünglichen Abbuchungsrhythmus bei. Gespeicherte Abschlüsse bleiben unverändert. Spartöpfe benötigen weiterhin einen Teilnehmer als Kontoinhaber.',
+        'help_text' => 'Wähle bei „Bezahlt von“ das „Gemeinschaftskonto“, wenn eine Rechnung dort abgebucht wird. Im monatlichen Überweisungsplan steht dann für jede Person die Einzahlung nach der Aufteilungsregel dieses Kostenpunkts. Private Kosten bleiben separat. Erfasse Kontoführungsgebühren als normale Kosten mit dem Betrag deiner Bank, dem Abbuchungsrhythmus und der gewünschten Aufteilung. Für eine Umstellung ab einem bestimmten Monat beende den alten Kostenpunkt im letzten privat bezahlten Monat und lege den Nachfolger ab der ersten gemeinsamen Abbuchung an; behalte bei mehrmonatigen Kosten den ursprünglichen Abbuchungsrhythmus bei. Gespeicherte Abschlüsse bleiben unverändert. Spartöpfe benötigen weiterhin einen Teilnehmer als Kontoinhaber.',
         'balance_help' => 'Einzahlungen aufs Gemeinschaftskonto sind vom privaten Ausgleich getrennt. Privater Saldo = privat bezahlte Rechnungen + Einzahlung aufs Gemeinschaftskonto − gesamter Kostenanteil. Die Einzahlungen sind geplant; Kontostände und ausgeführte Überweisungen werden hier nicht erfasst.',
     ],
     'help' => [
