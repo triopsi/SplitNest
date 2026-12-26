@@ -80,15 +80,24 @@ class ExpenseResource extends Resource
                     ->schema([
                         TextInput::make('name')->label(__('expenses.fields.name'))->placeholder(__('expenses.fields.name_placeholder'))->required()->maxLength(255)
                             ->helperText(__('expenses.fields.name_hint')),
-                        Select::make('payer_id')->label(__('expenses.fields.payer'))->relationship('payer', 'name', modifyQueryUsing: fn (Builder $query, Get $get): Builder => $query->where(fn (Builder $query): Builder => $query->whereNull('archived_from_month')->orWhereKey($get('payer_id'))))->preload()->searchable()->required()->live()
+                        Select::make('payer_id')->label(__('expenses.fields.payer'))
+                            ->options(fn (Get $get): array => ['joint' => __('expenses.joint_account.name')] + Participant::where(fn (Builder $query): Builder => $query->whereNull('archived_from_month')->orWhere('id', is_numeric($get('payer_id')) ? $get('payer_id') : null))->orderBy('name')->pluck('name', 'id')->all())
+                            ->afterStateHydrated(function (Set $set, ?Expense $record): void {
+                                if ($record && $record->payer_id === null) {
+                                    $set('payer_id', 'joint');
+                                }
+                            })
+                            ->dehydrateStateUsing(fn (mixed $state): ?int => $state === 'joint' ? null : (int) $state)
+                            ->searchable()->required()->live()
                             ->afterStateUpdated(function (Set $set, Get $get, mixed $state): void {
-                                if ($get('split_mode') === 'personal') {
+                                if ($get('split_mode') === 'personal' && $state !== 'joint') {
                                     $set('shares', [['participant_id' => $state, 'percentage' => null]]);
                                 }
                             })
-                            ->helperText(__('expenses.fields.payer_hint')),
+                            ->helperText(__('expenses.joint_account.payer_help')),
                         Select::make('savings_budget_id')->label(__('funding.savings_destination'))
                             ->relationship('savingsBudget', 'name')->preload()->searchable()->live()
+                            ->disabled(fn (Get $get): bool => $get('payer_id') === 'joint')
                             ->placeholder(__('funding.normal_expense'))
                             ->helperText(__('funding.savings_help'))
                             ->afterStateUpdated(function (Set $set, mixed $state): void {
@@ -118,7 +127,7 @@ class ExpenseResource extends Resource
                     ->schema([
                         Select::make('split_mode')->label(__('expenses.fields.split_mode'))->options(Expense::modeLabels())->default('percentage')->required()->live()
                             ->afterStateUpdated(function (Set $set, Get $get, mixed $state): void {
-                                if ($state === 'personal') {
+                                if ($state === 'personal' && $get('payer_id') !== 'joint') {
                                     $set('shares', [['participant_id' => $get('payer_id'), 'percentage' => null]]);
                                 } elseif ($state === 'percentage') {
                                     $set('shares', collect($get('shares') ?? [])->map(fn (array $share): array => [...$share, 'percentage' => $share['percentage'] ?? '50'])->all());
@@ -172,7 +181,8 @@ class ExpenseResource extends Resource
         return $table->paginationPageOptions([10, 25, 50, 100])->defaultPaginationPageOption(100)->columns([
             TextColumn::make('name')->label(__('expenses.table.name'))->searchable()->sortable()->toggleable(),
             TextColumn::make('payer.name')->label(__('expenses.table.payer'))->sortable()->html()->toggleable()
-                ->formatStateUsing(fn (Expense $record): string => view('components.person', ['name' => $record->payer->name, 'email' => $record->payer->email])->render()),
+                ->state(fn (Expense $record): string => $record->payer?->name ?? __('expenses.joint_account.name'))
+                ->formatStateUsing(fn (Expense $record): string => view('components.person', ['name' => $record->payer?->name ?? __('expenses.joint_account.name'), 'email' => $record->payer?->email])->render()),
             TextColumn::make('amount_cents')->label(__('expenses.table.amount'))->formatStateUsing(fn ($state) => Money::format($state))->sortable()->toggleable()
                 ->description(function (Expense $record): ?string {
                     $next = $record->nextBillingMonth(now()->format('Y-m'));
@@ -190,6 +200,8 @@ class ExpenseResource extends Resource
             TextColumn::make('interval_months')->label(__('incomes.table.interval'))->formatStateUsing(fn ($state) => $state ? __('schedule.every_x_months', ['count' => $state]) : __('schedule.one_off'))->toggleable(),
         ])->filters([
             SelectFilter::make('payer')->relationship('payer', 'name')->label(__('expenses.filters.payer')),
+            SelectFilter::make('joint_account')->label(__('expenses.joint_account.name'))->options(['joint' => __('expenses.joint_account.name')])
+                ->query(fn (Builder $query, array $data): Builder => ($data['value'] ?? null) === 'joint' ? $query->whereNull('payer_id') : $query),
             SelectFilter::make('split_mode')->label(__('expenses.filters.split_mode'))->options(Expense::modeLabels()),
         ])->recordActions([EditAction::make(), DeleteAction::make()
             ->disabled(fn (Expense $record): bool => Income::where('expense_id', $record->id)->exists())
@@ -206,7 +218,7 @@ class ExpenseResource extends Resource
             Group::make('payer.name')
                 ->collapsible()
                 ->label(__('expenses.table.payer'))
-                ->getTitleFromRecordUsing(fn (Expense $record): string => $record->payer->name),
+                ->getTitleFromRecordUsing(fn (Expense $record): string => $record->payer?->name ?? __('expenses.joint_account.name')),
         ])->defaultGroup('interval_months');
     }
 

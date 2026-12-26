@@ -20,7 +20,7 @@ SplitNest helps shared households split expenses fairly, track their budget and 
 
 [![SplitNest preview: monthly overview, shared cost breakdown, year planning, PDF statements and passkey sign-in](.github/assets/splitnest-preview.png)](.github/assets/splitnest-preview.png)
 
-[Quick start](#quick-start) · [Budgets & transfers](#budgets-reimbursements-and-planned-transfers) · [Account forecasts](#account-balances-and-overdraft-forecasts) · [Monthly statements](#personal-monthly-statements) · [HTTPS & reverse proxy](#https--reverse-proxy) · [Updates](#updates) · [User management](#user-management-from-the-console) · [Backups](#backups) · [Development](#development)
+[Quick start](#quick-start) · [Budgets & transfers](#budgets-reimbursements-and-planned-transfers) · [Joint account](#joint-account-contributions) · [Account forecasts](#account-balances-and-overdraft-forecasts) · [Monthly statements](#personal-monthly-statements) · [HTTPS & reverse proxy](#https--reverse-proxy) · [Updates](#updates) · [User management](#user-management-from-the-console) · [Backups](#backups) · [Development](#development)
 
 ## Quick start
 
@@ -72,6 +72,7 @@ The example is for a local HTTP setup. For a server or passkeys, continue with H
 - **Reserve earmarked receipts** — budgets fund related bills before their uncovered remainder is split.
 - **Apply reimbursements** — link a contribution to a bill before its remaining cost is split.
 - **See who owes whom** — household balancing plus explicitly planned forwarding payments and external contributions.
+- **Fund a joint account** — see each participant’s monthly contribution for bills paid from a shared account, while privately paid costs are balanced separately. Add a monthly €4.99 account fee with equal shares using a prefilled form.
 - **Plan recurring costs** — one-off expenses and recurring schedules, with a year overview and charts. Schedule price changes from a month without duplicating the bill.
 - **Close a month** — save a snapshot, generate a PDF statement and send it by e-mail. Reopen a month when something needs correcting.
 - **Limit a participant's statement** — send only their own cost shares, contributions and directly involving transfers.
@@ -94,6 +95,16 @@ For a **reimbursement**, record the receipt under Incomes and select the origina
 To plan a forwarded subsidy or external contribution, choose a **household payer** or enter an **external payer**, select the final recipient and enable **Also show this payment in the transfer plan**. Record forwarded money only once at its final recipient and exclude it from the forwarding person's net salary. Payments with the same payer and recipient are grouped, with their components shown separately. Leave the option disabled for payments handled separately. The plan shows expected payments, not confirmed bank transactions; the option applies to every scheduled occurrence.
 
 The **Budgets & savings pools at month end** dashboard widget shows carryovers, additions, spending and remaining reserves. Open months are projections; closing a month freezes its amounts. To correct earlier months, reopen later closed months first so their budget carryovers can be recalculated. Reserved funds are excluded from freely available money.
+
+## Joint account contributions
+
+Under **Costs → Create / Edit → Paid by**, choose **Joint account** for bills debited from your shared bank account. Keep each bill’s intended split rule, such as income-weighted rent or equal subscription shares. The monthly transfer plan shows how much each participant should transfer to the joint account. Privately paid costs continue to produce separate balancing payments between participants. No extra participant or income entry is needed for the joint account.
+
+Move bills over as their direct debits change. For a switch from a specific month, end the privately paid expense in the preceding month and create its replacement from the first joint-account billing month. Preserve the original due-month rhythm for quarterly or yearly bills. Saved monthly closings remain unchanged.
+
+To include account maintenance fees, click **Add account fee (€4.99)** under Costs. The form prefills a monthly €4.99 expense paid from the joint account with equal shares. Choose the first month and participants, then save. With two participants, the shares are €2.50 and €2.49; the remaining cent is assigned consistently by participant ID.
+
+Contributions follow the bills due in the selected month, including scheduled price changes; they are not a fixed monthly savings allowance for future bills. The plan does not track the joint account’s bank balance or completed transfers. Savings pools still require a participant as their account holder. Joint-account payment instructions are also included in monthly PDF statements and closing e-mails.
 
 ## Account balances and overdraft forecasts
 

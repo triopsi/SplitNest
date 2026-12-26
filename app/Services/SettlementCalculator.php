@@ -22,6 +22,8 @@ final class SettlementCalculator
      *
      * Sums up incomes and expenses per participant, splits every expense
      * according to its split mode and derives the balancing transfers.
+     * Joint-account shares are paid into that account separately and excluded
+     * from private balancing; deposits are funding transfers, not extra costs.
      * Savings shares already reduce available income, so the increase in the
      * holder’s reserves is added back when deriving freely available money.
      *
@@ -83,6 +85,7 @@ final class SettlementCalculator
         $people = $participants->filter(fn (Participant $participant): bool => $participant->archived_from_month === null || $participant->archived_from_month > $month)->mapWithKeys(fn ($p) => [$p->id => [
             'id' => $p->id, 'name' => $p->name, 'income_cents' => 0, 'paid_cents' => 0,
             'share_cents' => 0, 'balance_cents' => 0, 'remaining_cents' => 0,
+            'joint_account_cents' => 0,
             'savings_deposited_cents' => 0, 'allocation_income_cents' => 0, 'other_income_cents' => 0, 'reserved_cents' => 0, 'opening_reserved_cents' => 0,
         ]])->all();
         if (! $people) {
@@ -145,8 +148,13 @@ final class SettlementCalculator
             }
             foreach ($allocations as $id => $cents) {
                 $people[$id]['share_cents'] += $cents;
+                if ($expense->payer_id === null) {
+                    $people[$id]['joint_account_cents'] += $cents;
+                }
             }
-            $people[$expense->payer_id]['paid_cents'] += $expense->amountForMonth($month);
+            if ($expense->payer_id !== null) {
+                $people[$expense->payer_id]['paid_cents'] += $expense->amountForMonth($month);
+            }
             if ($expense->savings_budget_id) {
                 $people[$expense->payer_id]['savings_deposited_cents'] += $expense->amountForMonth($month);
             }
@@ -161,14 +169,25 @@ final class SettlementCalculator
             ];
         }
         foreach ($people as &$person) {
-            $person['balance_cents'] = $person['paid_cents'] - $person['share_cents'];
+            $person['balance_cents'] = $person['paid_cents'] - $person['share_cents'] + $person['joint_account_cents'];
             $person['remaining_cents'] = $person['income_cents'] - $person['share_cents'] - $person['reserved_cents'] + $person['opening_reserved_cents'] + $person['savings_deposited_cents'];
         }
         unset($person);
         $transfers = $this->transfers($people);
+        $payments = app(PaymentPlan::class)->calculate($transfers, $incomeLines, $people);
+        foreach ($people as $person) {
+            if ($person['joint_account_cents'] > 0) {
+                $payments[] = [
+                    'from_id' => $person['id'], 'from_name' => $person['name'],
+                    'to_id' => null, 'to_name' => __('expenses.joint_account.name'),
+                    'amount_cents' => $person['joint_account_cents'], 'settlement_cents' => 0, 'income_cents' => 0,
+                    'reasons' => [['name' => __('expenses.joint_account.deposit'), 'amount_cents' => $person['joint_account_cents']]],
+                ];
+            }
+        }
 
         return [
-            'version' => 4, 'month' => $month, 'currency' => 'EUR',
+            'version' => 5, 'month' => $month, 'currency' => 'EUR',
             'participants' => array_values($people), 'incomes' => $incomeLines, 'expenses' => $lines,
             'budgets' => $funding['budgets'],
             'allocation_income_cents' => array_sum(array_column($people, 'allocation_income_cents')),
@@ -177,7 +196,7 @@ final class SettlementCalculator
             'total_expense_cents' => array_sum(array_column($lines, 'amount_cents')),
             'total_income_cents' => array_sum(array_column($people, 'income_cents')),
             'transfers' => $transfers,
-            'payment_instructions' => app(PaymentPlan::class)->calculate($transfers, $incomeLines, $people),
+            'payment_instructions' => $payments,
         ];
     }
 

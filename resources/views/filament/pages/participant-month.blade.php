@@ -24,6 +24,13 @@
                     <div class="hh-number">{{ $money($person['paid_cents']) }}</div>
                     <div class="hh-muted">{{ __('participants.detail.paid_hint', ['name' => $participant->name]) }}</div>
                 </div>
+                @if(($person['joint_account_cents'] ?? 0) > 0)
+                    <div class="hh-card">
+                        <div class="hh-card-head"><x-filament::icon icon="heroicon-o-building-library" class="hh-icon" /><label>{{ __('expenses.joint_account.deposit') }}</label></div>
+                        <div class="hh-number">{{ $money($person['joint_account_cents']) }}</div>
+                        <div class="hh-muted">{{ __('expenses.joint_account.balance_help') }}</div>
+                    </div>
+                @endif
                 <div class="hh-card">
                     <div class="hh-card-head"><x-filament::icon icon="heroicon-o-arrows-right-left" class="hh-icon" /><label>{{ __('participants.detail.balance') }}</label></div>
                     <div class="hh-number {{ $person['balance_cents'] < 0 ? 'hh-negative' : '' }}">{{ $money($person['balance_cents']) }}</div>
@@ -52,7 +59,7 @@
                 <div class="hh-section-head"><h3>{{ __('participants.detail.costs_title', ['month' => $monthName]) }}</h3><span class="hh-muted">{{ __('participants.detail.costs_count', ['count' => count($expenses), 'name' => $participant->name]) }}</span></div>
                 <div class="hh-scroll"><table class="hh-table">
                     <thead><tr><th>{{ __('participants.detail.item') }}</th><th>{{ __('participants.detail.payer') }}</th><th>{{ __('participants.detail.rule') }}</th><th class="num">{{ __('participants.detail.total') }}</th><th class="num">{{ __('participants.detail.share_of', ['name' => $participant->name]) }}</th></tr></thead>
-                    <tbody>@forelse($expenses as $expense)@php $shareCents = $expense['allocations'][$participant->id] ?? 0; @endphp<tr><td>{{ $expense['name'] }}@if(isset($expense['uncovered_cents']))<br><span class="hh-muted">{{ __('funding.expense_breakdown', ['refund' => $money($expense['reimbursed_cents']), 'budget' => $money($expense['budget_cents']), 'rest' => $money($expense['uncovered_cents'])]) }}</span>@endif</td><td><x-person :name="$names[$expense['payer_id']]" :email="$emails[$expense['payer_id']] ?? null" /></td><td>{{ \App\Models\Expense::modeLabels()[$expense['split_mode']] }}</td><td class="num">{{ $money($expense['amount_cents']) }}</td><td class="num"><b>{{ $money($shareCents) }}</b><br><span class="hh-muted">{{ $expense['amount_cents'] > 0 ? number_format(round($shareCents * 100 / $expense['amount_cents']), 0, ',', '').' %' : '–' }}</span></td></tr>@empty<tr><td colspan="5">{{ __('participants.detail.costs_empty') }}</td></tr>@endforelse</tbody>
+                    <tbody>@forelse($expenses as $expense)@php $shareCents = $expense['allocations'][$participant->id] ?? 0; @endphp<tr><td>{{ $expense['name'] }}@if(isset($expense['uncovered_cents']))<br><span class="hh-muted">{{ __('funding.expense_breakdown', ['refund' => $money($expense['reimbursed_cents']), 'budget' => $money($expense['budget_cents']), 'rest' => $money($expense['uncovered_cents'])]) }}</span>@endif</td><td><x-person :name="$names[$expense['payer_id']] ?? __('expenses.joint_account.name')" :email="$emails[$expense['payer_id']] ?? null" /></td><td>{{ \App\Models\Expense::modeLabels()[$expense['split_mode']] }}</td><td class="num">{{ $money($expense['amount_cents']) }}</td><td class="num"><b>{{ $money($shareCents) }}</b><br><span class="hh-muted">{{ $expense['amount_cents'] > 0 ? number_format(round($shareCents * 100 / $expense['amount_cents']), 0, ',', '').' %' : '–' }}</span></td></tr>@empty<tr><td colspan="5">{{ __('participants.detail.costs_empty') }}</td></tr>@endforelse</tbody>
                 </table></div>
             </section>
             <section class="hh-section">
