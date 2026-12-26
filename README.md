@@ -74,6 +74,7 @@ The example is for a local HTTP setup. For a server or passkeys, continue with H
 - **See who owes whom** — household balancing plus explicitly planned forwarding payments and external contributions.
 - **Fund a joint account** — see each participant’s monthly contribution for bills paid from a shared account, while privately paid costs are balanced separately.
 - **Plan recurring costs** — one-off expenses and recurring schedules, with a year overview and charts. Schedule price changes from a month without duplicating the bill.
+- **Export costs as CSV** — download all costs matching the current search and filters under **Costs → Export CSV**, across all pages and in the current sort order. Includes payers, schedules, split rules, budgets, notes and price changes. UTF-8 CSV with a semicolon separator and localized decimal amounts works with Excel and LibreOffice; this exports expense configuration, not a monthly settlement or backup.
 - **Close a month** — save a snapshot, generate a PDF statement and send it by e-mail. Reopen a month when something needs correcting.
 - **Limit a participant's statement** — send only their own cost shares, contributions and directly involving transfers.
 - **Arrange your dashboard** — move, resize or hide widgets, including monthly budget and savings pool balances; layouts are saved per user.
