@@ -3,7 +3,6 @@
 namespace App\Filament\Resources\Expenses\Pages;
 
 use App\Filament\Resources\Expenses\ExpenseResource;
-use App\Models\Participant;
 use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ManageRecords;
@@ -40,15 +39,6 @@ class ManageExpenses extends ManageRecords
     {
         return [
             CreateAction::make(),
-            CreateAction::make('jointAccountFee')
-                ->label(__('expenses.joint_account.add_fee'))
-                ->modalHeading(__('expenses.joint_account.add_fee'))
-                ->fillForm(fn (): array => [
-                    'name' => __('expenses.joint_account.fee_name'), 'payer_id' => 'joint',
-                    'amount' => '4.99', 'interval_months' => 1, 'start_month' => now()->format('Y-m'),
-                    'split_mode' => 'equal',
-                    'shares' => Participant::whereNull('archived_from_month')->orderBy('id')->get()->map(fn (Participant $participant): array => ['participant_id' => $participant->id])->all(),
-                ]),
         ];
     }
 }
