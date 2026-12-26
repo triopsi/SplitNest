@@ -11,7 +11,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 /** Export configured expense records as a localized spreadsheet-safe CSV without storing files. */
 final class ExpenseCsvExport
 {
-    /** Stream every matching expense, keeping table filters and sorting but ignoring pagination.
+    /** Stream every matching expense, keeping the table's grouping and sorting but ignoring pagination.
      * @param  Builder<Expense>  $query
      */
     public function download(Builder $query): StreamedResponse

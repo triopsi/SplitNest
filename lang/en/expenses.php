@@ -8,7 +8,7 @@ return [
     'plural' => 'Costs',
     'export' => [
         'label' => 'Export CSV',
-        'help' => 'Download all matching costs with the current search, filters and sort order, across all pages.',
+        'help' => 'Download all matching costs with the current search, filters, grouping and sort order, across all pages.',
         'columns' => [
             'id' => 'ID', 'name' => 'Name', 'payer' => 'Paid by', 'amount' => 'Base amount', 'currency' => 'Currency',
             'interval' => 'Interval in months (0 = one-off)', 'start' => 'First month', 'end' => 'Last month',

@@ -3,15 +3,12 @@
 namespace App\Filament\Resources\Expenses\Pages;
 
 use App\Filament\Resources\Expenses\ExpenseResource;
-use App\Services\ExpenseCsvExport;
 use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ManageRecords;
 use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Filament\Support\Components\Attributes\Unexposed;
-use Illuminate\Support\Facades\Auth;
-use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Single-page CRUD screen for expenses.
@@ -45,11 +42,21 @@ class ManageExpenses extends ManageRecords
             Action::make('exportCsv')->label(__('expenses.export.label'))
                 ->icon('heroicon-o-arrow-down-tray')->color('gray')
                 ->tooltip(__('expenses.export.help'))
-                ->action(function (): StreamedResponse {
-                    abort_unless(Auth::user()?->is_admin === true, 403);
-
-                    return app(ExpenseCsvExport::class)->download($this->getTableQueryForExport());
-                }),
+                ->url(fn (): string => $this->csvExportUrl()),
         ];
+    }
+
+    /** Link to a native download using the applied filters, not any unsubmitted filter edits. */
+    protected function csvExportUrl(): string
+    {
+        $group = $this->getTableGrouping();
+        $sortColumn = $this->getTableSortColumn();
+        $sort = $sortColumn && isset($this->getTable()->getVisibleColumns()[$sortColumn]) ? $this->tableSort : null;
+
+        return route('expenses.export.csv', [
+            'search' => $this->getTableSearch(), 'filters' => $this->tableFilters,
+            'sort' => $sort,
+            'grouping' => $group ? $group->getId().':'.($this->getTableGroupingDirection() ?? $this->getTable()->getDefaultGroupDirection()) : 'none',
+        ]);
     }
 }

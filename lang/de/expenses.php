@@ -8,7 +8,7 @@ return [
     'plural' => 'Kosten',
     'export' => [
         'label' => 'CSV exportieren',
-        'help' => 'Alle passenden Kosten mit der aktuellen Suche, Filterung und Sortierung über sämtliche Seiten herunterladen.',
+        'help' => 'Alle passenden Kosten mit der aktuellen Suche, Filterung, Gruppierung und Sortierung über sämtliche Seiten herunterladen.',
         'columns' => [
             'id' => 'ID', 'name' => 'Bezeichnung', 'payer' => 'Bezahlt von', 'amount' => 'Grundbetrag', 'currency' => 'Währung',
             'interval' => 'Intervall in Monaten (0 = einmalig)', 'start' => 'Erster Monat', 'end' => 'Letzter Monat',
