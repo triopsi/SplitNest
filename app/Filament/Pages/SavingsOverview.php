@@ -2,15 +2,23 @@
 
 namespace App\Filament\Pages;
 
+use App\Models\Budget;
 use App\Models\Expense;
 use App\Models\Income;
 use App\Models\MonthlyClosing;
 use App\Models\Participant;
 use App\Services\BudgetFunding;
+use App\Services\ResetBudgetCarryover;
+use App\Support\Month;
 use BackedEnum;
+use Filament\Actions\Action;
+use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
+use Livewire\Attributes\Computed;
 use Livewire\Attributes\Url;
 
 /** Show accumulated earmarked funds and their account holders for a selected month. */
@@ -30,6 +38,73 @@ class SavingsOverview extends Page
     public function mount(): void
     {
         $this->month = $this->month ?: now()->format('Y-m');
+    }
+
+    /** Navigate without reloading the page while validating direct shortcut targets. */
+    public function selectMonth(string $month): void
+    {
+        Validator::make(['month' => $month], [
+            'month' => ['required', 'date_format:Y-m', 'after_or_equal:2000-01', 'before_or_equal:2100-12'],
+        ])->validate();
+        $this->month = $month;
+        unset($this->monthNavigation);
+        $this->resetValidation('month');
+    }
+
+    /** Keep navigation targets current when the native month input or URL changes. */
+    public function updatedMonth(): void
+    {
+        unset($this->monthNavigation);
+    }
+
+    /** Reuse the monthly dashboard's bounded arrows and future month shortcuts.
+     * @return array{previous: string|null, next: string|null, months: list<array{value: string, label: string}>}
+     */
+    #[Computed]
+    public function monthNavigation(): array
+    {
+        return Month::navigation($this->month);
+    }
+
+    /** Confirm resetting the selected pot's incoming carryover, preserving this month's receipts. */
+    public function resetCarryoverAction(): Action
+    {
+        return $this->carryoverAction('resetCarryover', false);
+    }
+
+    /** Confirm restoring the original carryover by removing this month's reset. */
+    public function undoCarryoverResetAction(): Action
+    {
+        return $this->carryoverAction('undoCarryoverReset', true);
+    }
+
+    /** Build confirmed actions whose service rechecks permissions, month boundaries and frozen statements. */
+    private function carryoverAction(string $name, bool $undo): Action
+    {
+        return Action::make($name)->label(__($undo ? 'funding.savings.undo_reset' : 'funding.savings.reset'))
+            ->color('gray')->requiresConfirmation()
+            ->modalHeading(fn (array $arguments): string => __('funding.savings.reset_heading', [
+                'name' => Budget::find((int) ($arguments['budget'] ?? 0))?->name ?? '–',
+                'month' => $this->monthNavigation['months'][0]['label'] ?? $this->month,
+            ]))
+            ->modalSubmitActionLabel(__($undo ? 'funding.savings.undo_reset' : 'funding.savings.reset'))
+            ->modalDescription(__('funding.savings.reset_help'))
+            ->action(function (array $arguments) use ($undo): void {
+                abort_unless(Auth::user()?->is_admin === true, 403);
+                $validated = Validator::make($arguments, ['budget' => ['required', 'integer', 'exists:budgets,id']])->validate();
+                try {
+                    $service = app(ResetBudgetCarryover::class);
+                    if ($undo) {
+                        $service->undo((int) $validated['budget'], $this->month);
+                    } else {
+                        $service->reset((int) $validated['budget'], $this->month);
+                    }
+                    Notification::make()->success()->title(__('funding.savings.reset_saved'))->send();
+                } catch (ValidationException $exception) {
+                    Notification::make()->danger()->title(__('funding.savings.reset_error'))
+                        ->body(collect($exception->errors())->flatten()->implode(' '))->send();
+                }
+            });
     }
 
     /** Name the page and browser title. */

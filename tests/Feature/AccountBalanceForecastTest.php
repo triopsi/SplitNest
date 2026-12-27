@@ -207,8 +207,8 @@ class AccountBalanceForecastTest extends TestCase
             ->fillForm(['account_balance' => '-400,50'])->callMountedAction()->assertHasNoFormErrors();
         $this->assertSame(-40050, $person->fresh()->account_balance_cents);
         Livewire::test(MonthlyParticipantsTable::class, ['month' => '2027-01'])->assertSee('-200,50 €');
-        $this->get(YearPlan::getUrl())->assertOk()->assertSee(__('participants.account.title'));
-        Livewire::test(YearPlan::class)->set('year', '2027')->assertSee('-200,50 €')->assertSee(__('participants.account.recovered'));
+        $this->get(YearPlan::getUrl())->assertOk()->assertSee(__('yearplan.loading'));
+        Livewire::test(YearPlan::class)->set('year', '2027')->call('loadPlanning')->assertSee('-200,50 €')->assertSee(__('participants.account.recovered'));
         $this->get(ParticipantMonth::getUrl(['participant' => $person->id, 'month' => '2027-01']))->assertOk()->assertSee('-200,50 €');
     }
 

@@ -3,6 +3,15 @@
 /** Earmarked funding, reimbursements and salary-only allocation labels. */
 return [
     'savings' => [
+        'reset_heading' => 'Carryover for :name · :month',
+        'reset' => 'Reset carryover',
+        'undo_reset' => 'Undo carryover reset',
+        'reset_applied' => 'The carryover from previous months was reset to zero for this month.',
+        'reset_help' => 'Reset only reserves brought forward into the selected month. This month’s receipts remain available. No income, expense or bank balance is deleted. You can undo the reset while this and all later months are open.',
+        'reset_saved' => 'Carryover updated.',
+        'reset_error' => 'Carryover could not be updated',
+        'reset_closed' => 'This month or a later month is already closed. Reopen dependent closings in reverse order before changing the carryover.',
+
         'title' => 'Savings overview',
         'hero' => 'Your reserves at a glance',
         'intro' => 'All budgets and savings pots with their accumulated balance at the end of the selected month.',

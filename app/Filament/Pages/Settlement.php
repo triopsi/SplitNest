@@ -19,7 +19,6 @@ use Filament\Schemas\Components\Component;
 use Filament\Schemas\Components\View;
 use Filament\Support\Icons\Heroicon;
 use Filament\Widgets\Widget;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
@@ -104,21 +103,7 @@ class Settlement extends Dashboard
     #[Computed]
     public function monthNavigation(): array
     {
-        $selected = Carbon::createFromFormat('!Y-m', $this->month);
-        $months = [];
-        for ($offset = 0; $offset <= 6; $offset++) {
-            $month = $selected->copy()->addMonths($offset)->format('Y-m');
-            if ($month > '2100-12') {
-                break;
-            }
-            $months[] = ['value' => $month, 'label' => Month::format($month)];
-        }
-
-        return [
-            'previous' => $this->month > '2000-01' ? $selected->copy()->subMonth()->format('Y-m') : null,
-            'next' => $this->month < '2100-12' ? $selected->copy()->addMonth()->format('Y-m') : null,
-            'months' => $months,
-        ];
+        return Month::navigation($this->month);
     }
 
     /**

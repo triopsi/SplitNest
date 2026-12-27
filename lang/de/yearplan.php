@@ -4,6 +4,7 @@
  * Jahresplanung und das Einkünfte-gegen-Kosten-Diagramm.
  */
 return [
+    'loading' => 'Dein Jahr wird berechnet …',
     'title' => 'Jahresplanung',
     'hero' => [
         'kicker' => 'Zwölf Monate voraus',

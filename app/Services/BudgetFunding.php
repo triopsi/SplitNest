@@ -19,7 +19,7 @@ final class BudgetFunding
      *
      * @param  Collection<int, Income>  $incomes
      * @param  Collection<int, Expense>  $expenses
-     * @return array{budgets: list<array{id: int, name: string, opening_cents: int, income_cents: int, spent_cents: int, closing_cents: int, opening_balances: array<int, int>, balances: array<int, int>}>, expenses: array<int, array{reimbursed_cents: int, budget_cents: int, allocations: array<int, int>}>}
+     * @return array{budgets: list<array{id: int, name: string, carryover_reset: bool, opening_cents: int, income_cents: int, spent_cents: int, closing_cents: int, opening_balances: array<int, int>, balances: array<int, int>}>, expenses: array<int, array{reimbursed_cents: int, budget_cents: int, allocations: array<int, int>}>}
      */
     public function calculate(string $month, Collection $incomes, Collection $expenses): array
     {
@@ -95,6 +95,11 @@ final class BudgetFunding
             $currentMonth = $cursor->format('Y-m');
             $activeIncomes = $incomes->filter(fn (Income $income): bool => $income->appliesTo($currentMonth));
             $activeExpenses = $expenses->filter(fn (Expense $expense): bool => $expense->appliesToSettlement($currentMonth))->keyBy('id');
+            foreach ($budgets as $budget) {
+                if (in_array($currentMonth, $budget->carryover_resets ?? [], true)) {
+                    $balances[$budget->id] = [];
+                }
+            }
             $openingBalances = $balances;
             $receipts = $spent = $funding = [];
             foreach ($activeIncomes as $income) {
@@ -150,6 +155,7 @@ final class BudgetFunding
             $result = [
                 'budgets' => $budgets->map(fn (Budget $budget): array => [
                     'id' => $budget->id, 'name' => $budget->name,
+                    'carryover_reset' => in_array($currentMonth, $budget->carryover_resets ?? [], true),
                     'opening_cents' => array_sum($openingBalances[$budget->id] ?? []),
                     'income_cents' => $receipts[$budget->id] ?? 0,
                     'spent_cents' => $spent[$budget->id] ?? 0,

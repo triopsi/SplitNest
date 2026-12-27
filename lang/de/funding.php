@@ -3,6 +3,15 @@
 /** Zweckgebundene Einnahmen, Erstattungen und Verteilungseinkommen. */
 return [
     'savings' => [
+        'reset_heading' => 'Übertrag für :name · :month',
+        'reset' => 'Übertrag zurücksetzen',
+        'undo_reset' => 'Zurücksetzen rückgängig machen',
+        'reset_applied' => 'Der Übertrag aus den Vormonaten wurde für diesen Monat auf null gesetzt.',
+        'reset_help' => 'Nur das aus Vormonaten übertragene Guthaben wird zurückgesetzt. Einzahlungen dieses Monats bleiben erhalten. Es werden keine Einkünfte, Kosten oder Kontostände gelöscht. Solange dieser und alle späteren Monate offen sind, kannst du den Reset rückgängig machen.',
+        'reset_saved' => 'Übertrag aktualisiert.',
+        'reset_error' => 'Übertrag konnte nicht aktualisiert werden',
+        'reset_closed' => 'Dieser oder ein späterer Monat ist bereits abgeschlossen. Öffne abhängige Abschlüsse in umgekehrter Reihenfolge, bevor du den Übertrag änderst.',
+
         'title' => 'Spartopf-Übersicht',
         'hero' => 'Eure Rücklagen auf einen Blick',
         'intro' => 'Alle Budgets und Spartöpfe mit ihrem angesammelten Guthaben zum Ende des ausgewählten Monats.',

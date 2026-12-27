@@ -4,6 +4,7 @@
  * Year planning page and the incomes-vs-costs chart.
  */
 return [
+    'loading' => 'Calculating your year…',
     'title' => 'Year planning',
     'hero' => [
         'kicker' => 'Twelve months ahead',
