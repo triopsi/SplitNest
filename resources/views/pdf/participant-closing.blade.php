@@ -30,7 +30,8 @@
         <div>SplitNest</div>
         <h1>{{ __('pdf.personal.title', ['month' => \App\Support\Month::format($statement['month'])]) }}</h1>
         <p>{{ $statement['name'] }}</p>
-        <p>{{ __('pdf.saved_on', ['date' => $statement['saved_on']]) }}</p>
+        @if($preview ?? false)<p><b>{{ __('pdf.preview.label') }}</b><br>{{ $statement['saved_on'] !== '' ? __('pdf.preview.closed') : __('pdf.preview.open') }}</p>@endif
+        @if($statement['saved_on'] !== '')<p>{{ __('pdf.saved_on', ['date' => $statement['saved_on']]) }}</p>@endif
     </div>
     <p class="muted">{{ __('pdf.personal.scope') }}</p>
     <div class="totals">

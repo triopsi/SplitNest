@@ -4,6 +4,15 @@
  * PDF statement for a closed month.
  */
 return [
+    'preview' => [
+        'label' => 'PDF preview',
+        'open' => 'Draft: this month is not closed. Values may change before closing. No statement has been sent by opening this preview.',
+        'closed' => 'Preview of the saved monthly statement.',
+        'footer' => 'Non-binding preview in EUR. Values may change until the month is closed. Opening this document does not save a closing or send emails.',
+        'error' => 'PDF preview is not available',
+        'error_help' => 'Please correct the following planning problems and open the preview again.',
+        'back' => 'Back to the monthly overview',
+    ],
     'personal' => [
         'title' => 'Your monthly statement :month',
         'scope' => 'This statement includes only your own costs, contributions and transfers.',
