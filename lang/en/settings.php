@@ -5,6 +5,9 @@
  */
 return [
     'title' => 'Settings',
+    'dashboard' => 'Monthly overview',
+    'dashboard_open_month' => 'Open the next unsettled month by default',
+    'dashboard_open_month_hint' => 'When opening the monthly overview without a selected month, start with the first open month from today. Consecutive closed months are skipped. Disable this to always start with the current calendar month. Manually selected months and bookmarks remain available.',
     'save' => 'Save',
     'avatars' => 'Avatars',
     'avatars_desc' => 'Show profile pictures based on the recorded e-mail address.',

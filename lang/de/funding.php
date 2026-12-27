@@ -34,6 +34,7 @@ return [
     'include_payment' => 'Zahlung zusätzlich im Überweisungsplan anzeigen',
     'include_payment_help' => 'Nur aktivieren, wenn diese Weiterleitung oder Einzahlung als eigene Zahlung geplant werden soll. Betrag und Empfänger bleiben dieselbe Einnahme; es entsteht keine zweite Einnahme. Für bereits separat erledigte Zahlungen deaktiviert lassen. Dies ist eine Planungsoption für alle Monate des Eintrags, kein monatlicher Bezahlt-Status.',
     'payment_count' => ':count geplante Zahlungen',
+    'settlement_explanation' => 'Der Haushaltsausgleich verrechnet die Summe der zugeordneten Kostenanteile aus der Kostentabelle mit den privat bezahlten Rechnungen. Einzahlungen aufs Gemeinschaftskonto werden dabei abgezogen und separat ausgewiesen; Weiterleitungen stehen als zusätzliche Bestandteile dabei.',
     'payment_plan_note' => 'Haushaltsausgleich plus ausdrücklich eingeplante Weiterleitungen und Einzahlungen. Zahlungen mit demselben Zahler und Empfänger werden zusammengefasst; die Bestandteile stehen darunter. Die persönliche Bilanz zeigt weiterhin nur den Kostenausgleich. Es handelt sich um eine Planung, nicht um bestätigte Bankzahlungen.',
     'payment_payer' => 'Zahler',
     'payment_recipient' => 'Empfänger',

@@ -25,6 +25,12 @@ final class Settings
         DB::table('settings')->updateOrInsert(['key' => $key], ['value' => $value, 'updated_at' => now()]);
     }
 
+    /** Prefer the first open settlement month from today unless the household opts out. */
+    public static function preferOpenSettlementMonth(): bool
+    {
+        return self::get('dashboard_open_month', '1') === '1';
+    }
+
     /**
      * Whether Gravatar avatars are shown for users and participants.
      */

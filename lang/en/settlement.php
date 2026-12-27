@@ -23,6 +23,10 @@ return [
         'text' => 'Incomes, costs and the payments that balance your household.',
     ],
     'picker' => [
+        'previous' => 'Previous month',
+        'next' => 'Next month',
+        'shortcuts' => 'Selected month and next six months',
+
         'month' => 'Settlement month',
         'year' => 'Year',
     ],
@@ -60,6 +64,8 @@ return [
         'footnote' => 'Share of costs = percentage of the shared cost pool. * According to the planned payer. ** Positive = receives money, negative = pays money. Left = income minus own cost share.',
     ],
     'costs' => [
+        'sum' => 'Total',
+        'sum_hint' => 'Totals include each person’s assigned budget funds and reimbursements, not just their share of the uncovered remainder.',
         'title' => 'How the costs are split',
         'manage' => 'Manage costs',
         'item' => 'Item',

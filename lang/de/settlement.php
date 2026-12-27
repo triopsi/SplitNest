@@ -23,6 +23,10 @@ return [
         'text' => 'Einkünfte, Kosten und die Zahlungen, die euren Haushalt ausgleichen.',
     ],
     'picker' => [
+        'previous' => 'Vorheriger Monat',
+        'next' => 'Nächster Monat',
+        'shortcuts' => 'Ausgewählter Monat und die nächsten sechs Monate',
+
         'month' => 'Abrechnungsmonat',
         'year' => 'Jahr',
     ],
@@ -60,6 +64,8 @@ return [
         'footnote' => 'Anteil an Kosten = prozentualer Anteil am gemeinsamen Kostentopf. * Laut geplantem Bezahler. ** Positiv = erhält Geld, negativ = zahlt Geld. Übrig = Einkommen minus eigener Kostenanteil.',
     ],
     'costs' => [
+        'sum' => 'Summe',
+        'sum_hint' => 'Die Summen enthalten auch die je Person zugeordneten Budgetmittel und Erstattungen, nicht nur den eigenen Anteil am ungedeckten Rest.',
         'title' => 'So teilen sich die Kosten auf',
         'manage' => 'Kosten verwalten',
         'item' => 'Posten',

@@ -34,6 +34,7 @@ return [
     'include_payment' => 'Also show this payment in the transfer plan',
     'include_payment_help' => 'Enable only when this forwarding payment or deposit should be planned as a separate payment. It remains the same receipt and recipient; no second income is created. Leave disabled for payments already handled separately. This planning option applies to every scheduled month, not as a monthly paid status.',
     'payment_count' => ':count planned payments',
+    'settlement_explanation' => 'Household balancing compares each person’s total assigned costs in the cost table with the bills they pay privately. Joint-account contributions are deducted from that comparison and listed separately; forwarding payments are shown as additional items.',
     'payment_plan_note' => 'Household balancing plus explicitly planned forwarding payments and deposits. Payments with the same payer and recipient are grouped with their individual reasons below. Personal balances still show the cost settlement alone. These are plans, not confirmed bank payments.',
     'payment_payer' => 'Payer',
     'payment_recipient' => 'Recipient',
