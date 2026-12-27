@@ -223,4 +223,46 @@ class SettlementNavigationTest extends TestCase
         Livewire::test(MonthlyExpensesTable::class, ['month' => '2027-01'])
             ->assertTableColumnSummarySet('allocation_'.$second->id, 'total', 0)->assertSee('0,00 €');
     }
+
+    /** Submit invalid picker values, then an invalid history target and finally a valid shortcut.
+     * Expects selectors/report to retain the last valid month and validation errors to clear on recovery.
+     */
+    #[DataProvider('invalidPickerValues')]
+    public function test_invalid_picker_updates_cannot_poison_subsequent_navigation(string $picker, string $value): void
+    {
+        $this->administrator();
+        $page = Livewire::test(Settlement::class, ['month' => '2027-06']);
+
+        $page->set($picker, $value)->assertHasErrors(['month'])
+            ->assertSet('month', '2027-06')->assertSet('monthPicker', '6')->assertSet('yearPicker', '2027');
+        $page->set('month', 'not-a-month')->assertHasErrors(['month'])->assertSet('month', '2027-06');
+        $page->call('selectMonth', '2027-07')->assertHasNoErrors()
+            ->assertSet('month', '2027-07')->assertSet('monthPicker', '7')
+            ->assertSee('wire:key="monthly-dashboard-2027-07"', false);
+    }
+
+    /** Reject malformed and out-of-range values independently for both dropdowns.
+     * @return array<string, array{string, string}>
+     */
+    public static function invalidPickerValues(): array
+    {
+        return [
+            'zero month' => ['monthPicker', '0'], 'thirteenth month' => ['monthPicker', '13'],
+            'text month' => ['monthPicker', 'June'], 'fractional month' => ['monthPicker', '1.5'],
+            'early year' => ['yearPicker', '1999'], 'late year' => ['yearPicker', '2101'],
+            'text year' => ['yearPicker', 'year'],
+        ];
+    }
+
+    /** Ignore a draft closing whose closed_at remains null.
+     * Expects the draft month to stay the default even when later months are already closed.
+     */
+    public function test_unfinished_closings_are_not_treated_as_completed_months(): void
+    {
+        $admin = $this->administrator();
+        MonthlyClosing::create(['month' => '2027-01', 'closed_at' => null]);
+        app(CloseMonth::class)->close('2027-02', $admin->id);
+
+        Livewire::test(Settlement::class)->assertSet('month', '2027-01');
+    }
 }

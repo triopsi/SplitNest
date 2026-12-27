@@ -17,6 +17,7 @@ use Filament\Schemas\Concerns\InteractsWithSchemas;
 use Filament\Schemas\Contracts\HasSchemas;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\Facades\Auth;
 
 /**
  * System settings page: household-wide switches such as Gravatar avatars.
@@ -125,6 +126,7 @@ class SystemSettings extends Page implements HasSchemas
      */
     public function save(): void
     {
+        abort_unless(Auth::user()?->is_admin === true, 403);
         $state = $this->form->getState();
         Settings::set('dashboard_open_month', ($state['dashboard_open_month'] ?? true) ? '1' : '0');
         Settings::set('gravatar_enabled', ($state['gravatar_enabled'] ?? false) ? '1' : '0');

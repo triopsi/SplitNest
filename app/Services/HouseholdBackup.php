@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Expense;
+use App\Models\Income;
 use App\Models\Participant;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
@@ -254,11 +255,14 @@ final class HouseholdBackup
                 }
             }
             $seen[$id] = true;
-            if ($table === 'expenses') {
+            if (in_array($table, ['expenses', 'incomes'], true)) {
                 try {
-                    $expense = (new Expense)->setRawAttributes($row);
-                    $expense->validatePriceChanges();
-                    $expense->validateMonthlyDistribution();
+                    $record = ($table === 'expenses' ? new Expense : new Income)->setRawAttributes($row);
+                    $record->validateScheduleFields();
+                    if ($record instanceof Expense) {
+                        $record->validatePriceChanges();
+                        $record->validateMonthlyDistribution();
+                    }
                 } catch (ValidationException) {
                     throw ValidationException::withMessages(['file' => __('backup.errors.invalid_rows', ['table' => $table])]);
                 }

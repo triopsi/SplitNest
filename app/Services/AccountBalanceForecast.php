@@ -82,6 +82,7 @@ final class AccountBalanceForecast
                         'income_cents' => $isStartingMonth ? 0 : ($person['income_cents'] ?? 0),
                         'share_cents' => $isStartingMonth ? 0 : ($person['share_cents'] ?? 0),
                         'savings_deposited_cents' => $isStartingMonth ? 0 : ($person['savings_deposited_cents'] ?? 0),
+                        'cash_adjustment_cents' => $isStartingMonth ? 0 : ($person['cash_adjustment_cents'] ?? 0),
                         'reserved_cents' => $person['reserved_cents'] ?? 0,
                         'balance_cents' => isset($errors[$id]) ? null : $balances[$id],
                         'available_cents' => isset($errors[$id]) || $person === null ? null : $balances[$id] - ($person['reserved_cents'] ?? 0),

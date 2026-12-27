@@ -8,9 +8,12 @@ use App\Models\User;
 use App\Support\Settings;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 use Tests\TestCase;
 
+/** Household preferences persist only through validated administrator requests. */
 class SystemSettingsTest extends TestCase
 {
     use RefreshDatabase;
@@ -69,5 +72,53 @@ class SystemSettingsTest extends TestCase
             ->call('save');
         $this->assertSame('monsterid', Settings::gravatarStyle());
         $this->assertStringContainsString('d=monsterid', (string) $admin->getFilamentAvatarUrl());
+    }
+
+    /** Revoke admin rights after the settings form was opened.
+     * Expects HTTP 403 on save and no persisted preference changes.
+     */
+    public function test_revoked_administrator_cannot_save_an_already_open_settings_form(): void
+    {
+        $admin = User::factory()->create(['is_admin' => true]);
+        $this->actingAs($admin);
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+        Settings::set('dashboard_open_month', '1');
+        $page = Livewire::test(SystemSettings::class)->set('data.dashboard_open_month', false);
+        $before = DB::table('settings')->orderBy('key')->get()->map(fn (object $row): array => (array) $row)->all();
+        $admin->update(['is_admin' => false]);
+
+        $page->call('save')->assertForbidden();
+
+        $this->assertSame($before, DB::table('settings')->orderBy('key')->get()->map(fn (object $row): array => (array) $row)->all());
+    }
+
+    /** Lose authentication after loading the settings form.
+     * Expects HTTP 403 and an unchanged settings store instead of an anonymous write.
+     */
+    public function test_logged_out_user_cannot_save_an_already_open_settings_form(): void
+    {
+        $this->actingAs(User::factory()->create(['is_admin' => true]));
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+        $page = Livewire::test(SystemSettings::class);
+        Auth::logout();
+
+        $page->call('save')->assertForbidden();
+
+        $this->assertDatabaseCount('settings', 0);
+    }
+
+    /** Submit an invalid boolean alongside a valid mail change.
+     * Expects form validation feedback and no partial writes to any settings key.
+     */
+    public function test_invalid_dashboard_preference_does_not_partially_save_other_settings(): void
+    {
+        $this->actingAs(User::factory()->create(['is_admin' => true]));
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+
+        Livewire::test(SystemSettings::class)->set('data.dashboard_open_month', 'invalid')
+            ->set('data.mail_body', 'Changed mail body')->call('save')
+            ->assertHasFormErrors(['dashboard_open_month']);
+
+        $this->assertDatabaseCount('settings', 0);
     }
 }

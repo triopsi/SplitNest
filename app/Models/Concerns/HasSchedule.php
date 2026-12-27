@@ -19,15 +19,21 @@ trait HasSchedule
      */
     public static function bootHasSchedule(): void
     {
-        static::saving(function ($record): void {
-            Validator::make($record->getAttributes(), [
-                'name' => ['required', 'string', 'max:255'],
-                'amount_cents' => ['required', 'integer', 'min:0', 'max:999999999'],
-                'start_month' => ['required', 'date_format:Y-m'],
-                'end_month' => ['nullable', 'date_format:Y-m', 'after_or_equal:start_month'],
-                'interval_months' => ['required', 'integer', 'in:0,1,3,4,6,12'],
-            ])->validate();
+        static::saving(function (self $record): void {
+            $record->validateScheduleFields();
         });
+    }
+
+    /** Apply the same schedule integrity rules to model writes and raw backup rows before restoration. */
+    public function validateScheduleFields(): void
+    {
+        Validator::make($this->getAttributes(), [
+            'name' => ['required', 'string', 'max:255'],
+            'amount_cents' => ['required', 'integer', 'min:0', 'max:999999999'],
+            'start_month' => ['required', 'date_format:Y-m'],
+            'end_month' => ['nullable', 'date_format:Y-m', 'after_or_equal:start_month'],
+            'interval_months' => ['required', 'integer', 'in:0,1,3,4,6,12'],
+        ])->validate();
     }
 
     /**

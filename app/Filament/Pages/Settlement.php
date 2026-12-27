@@ -87,6 +87,7 @@ class Settlement extends Dashboard
         $this->month = $month;
         $this->syncPickers();
         unset($this->settlementData, $this->monthNavigation);
+        $this->resetValidation('month');
     }
 
     /** Validate URL/history changes while retaining the last synchronized month if validation fails. */
@@ -175,9 +176,10 @@ class Settlement extends Dashboard
      */
     private function updateMonthFromPickers(): void
     {
-        if (ctype_digit($this->monthPicker) && ctype_digit($this->yearPicker)) {
-            $this->selectMonth(sprintf('%04d-%02d', (int) $this->yearPicker, (int) $this->monthPicker));
-        }
+        $requestedMonth = ctype_digit($this->monthPicker) && ctype_digit($this->yearPicker)
+            ? sprintf('%04d-%02d', (int) $this->yearPicker, (int) $this->monthPicker) : '';
+        $this->syncPickers();
+        $this->selectMonth($requestedMonth);
     }
 
     /**

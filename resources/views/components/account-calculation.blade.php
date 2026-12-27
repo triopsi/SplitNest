@@ -14,6 +14,9 @@
                 <div><dt>{{ __('participants.account.opening') }}</dt><dd>{{ $signed($forecast['opening_balance_cents']) }}</dd></div>
                 <div><dt>{{ __('participants.account.income') }}</dt><dd>{{ $signed($forecast['income_cents']) }}</dd></div>
                 <div><dt>{{ __('participants.account.share') }}</dt><dd>{{ $signed(-$forecast['share_cents']) }}</dd></div>
+                @if(($forecast['cash_adjustment_cents'] ?? 0) !== 0)
+                    <div><dt>{{ __('participants.account.cash_timing') }}</dt><dd>{{ $signed($forecast['cash_adjustment_cents']) }}</dd></div>
+                @endif
                 @if($forecast['savings_deposited_cents'] !== 0)
                     <div><dt>{{ __('participants.account.savings') }}</dt><dd>{{ $signed($forecast['savings_deposited_cents']) }}</dd></div>
                 @endif
