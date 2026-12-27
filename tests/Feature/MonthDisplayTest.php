@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Filament\Pages\YearPlan;
 use App\Filament\Resources\Expenses\Pages\ManageExpenses;
 use App\Filament\Resources\Incomes\Pages\ManageIncomes;
 use App\Mail\MonthClosedMail;
@@ -61,7 +62,8 @@ class MonthDisplayTest extends TestCase
         $label = $october.' 2026';
 
         $this->get('/admin?month=2026-10')->assertOk();
-        $this->get('/admin/year-plan?year=2026')->assertOk()->assertSee($label);
+        $this->get('/admin/year-plan?year=2026')->assertOk()->assertSee(__('yearplan.loading'));
+        Livewire::test(YearPlan::class, ['year' => '2026'])->call('loadPlanning')->assertSee($label);
         $this->get('/admin/participants/'.$person->id.'/2026-10')->assertOk()->assertSee($label);
         $this->assertStringContainsString($label, view('pdf.closing', ['closing' => $closing, 'report' => $closing->snapshot])->render());
         $statement = app(ParticipantStatement::class)->forParticipant($closing, $person);

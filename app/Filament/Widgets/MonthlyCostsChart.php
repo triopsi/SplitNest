@@ -7,6 +7,7 @@ use App\Services\SettlementCalculator;
 use Filament\Support\RawJs;
 use Filament\Widgets\ChartWidget;
 use Illuminate\Validation\ValidationException;
+use Livewire\Attributes\Locked;
 
 /**
  * Full-width bar chart on the year planning page: incomes vs. costs per
@@ -22,7 +23,17 @@ class MonthlyCostsChart extends ChartWidget
     /** Year shown in the chart, passed down from the year planning page. */
     public string $year = '';
 
+    /** Compact totals supplied by the year page to avoid calculating the same reports again.
+     * @var list<array{income_cents: int|null, cost_cents: int|null}>|null
+     */
+    #[Locked]
+    public ?array $monthlyTotals = null;
+
+    protected ?string $pollingInterval = null;
+
     protected static bool $isDiscovered = false;
+
+    protected static bool $isLazy = false;
 
     protected ?string $heading = null;
 
@@ -54,22 +65,22 @@ class MonthlyCostsChart extends ChartWidget
      */
     public function getData(): array
     {
-        $year = ctype_digit($this->year) ? (int) $this->year : (int) now()->format('Y');
-        $closings = MonthlyClosing::where('month', 'like', $year.'-%')->whereNotNull('closed_at')->get()->keyBy('month');
-
-        $incomes = [];
-        $costs = [];
-        for ($m = 1; $m <= 12; $m++) {
-            $month = sprintf('%04d-%02d', $year, $m);
-            try {
-                $report = $closings[$month]->snapshot ?? app(SettlementCalculator::class)->calculate($month);
-                $incomes[] = round($report['total_income_cents'] / 100, 2);
-                $costs[] = round($report['total_expense_cents'] / 100, 2);
-            } catch (ValidationException) {
-                $incomes[] = null;
-                $costs[] = null;
+        $totals = $this->monthlyTotals;
+        if ($totals === null) {
+            $year = ctype_digit($this->year) && $this->year >= 2000 && $this->year <= 2100 ? (int) $this->year : (int) now()->format('Y');
+            $months = array_map(fn (int $month): string => sprintf('%04d-%02d', $year, $month), range(1, 12));
+            $closings = MonthlyClosing::whereIn('month', $months)->whereNotNull('closed_at')->get()->keyBy('month');
+            $reports = app(SettlementCalculator::class)->calculateMany(array_values(array_diff($months, $closings->keys()->all())));
+            $totals = [];
+            foreach ($months as $month) {
+                $report = $closings[$month]->snapshot ?? $reports[$month];
+                $totals[] = $report instanceof ValidationException
+                    ? ['income_cents' => null, 'cost_cents' => null]
+                    : ['income_cents' => $report['total_income_cents'], 'cost_cents' => $report['total_expense_cents']];
             }
         }
+        $incomes = array_map(fn (array $total): ?float => $total['income_cents'] === null ? null : round($total['income_cents'] / 100, 2), $totals);
+        $costs = array_map(fn (array $total): ?float => $total['cost_cents'] === null ? null : round($total['cost_cents'] / 100, 2), $totals);
 
         return [
             'datasets' => [

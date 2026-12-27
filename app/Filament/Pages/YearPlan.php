@@ -9,8 +9,10 @@ use App\Services\SettlementCalculator;
 use BackedEnum;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
+use Livewire\Attributes\Locked;
 
 /**
  * Year planning page: lists all twelve months of the chosen year with their
@@ -27,12 +29,29 @@ class YearPlan extends Page
     /** Selected year for the planning view. */
     public string $year = '';
 
+    /** Keep expensive calculations out of the initial page response. */
+    #[Locked]
+    public bool $planningLoaded = false;
+
     /**
      * Default the view to the current year on first load.
      */
     public function mount(): void
     {
         $this->year = $this->year ?: now()->format('Y');
+    }
+
+    /** Start planning after Livewire has displayed the page shell and loading indicator. */
+    public function loadPlanning(): void
+    {
+        abort_unless(Auth::user()?->is_admin === true, 403);
+        $this->planningLoaded = true;
+    }
+
+    /** Show a fresh loading state before calculating a different year. */
+    public function updatedYear(): void
+    {
+        $this->planningLoaded = false;
     }
 
     /**
@@ -67,19 +86,27 @@ class YearPlan extends Page
     protected function getViewData(): array
     {
         $rows = [];
-        if (! ctype_digit($this->year) || $this->year < 2000 || $this->year > 2100) {
+        if (strlen($this->year) !== 4 || ! ctype_digit($this->year) || $this->year < 2000 || $this->year > 2100) {
             return ['rows' => [], 'problem' => __('yearplan.invalid_year'), 'accountForecast' => [], 'accountParticipants' => collect()];
         }
+        if (! $this->planningLoaded) {
+            return ['rows' => [], 'problem' => null, 'accountForecast' => [], 'accountParticipants' => collect()];
+        }
         $closings = MonthlyClosing::where('month', 'like', $this->year.'-%')->whereNotNull('closed_at')->get()->keyBy('month');
-        for ($m = 1; $m <= 12; $m++) {
-            $month = sprintf('%04d-%02d', $this->year, $m);
+        $months = array_map(fn (int $month): string => sprintf('%04d-%02d', $this->year, $month), range(1, 12));
+        $reports = app(SettlementCalculator::class)->calculateMany(array_values(array_diff($months, $closings->keys()->all())));
+        foreach ($months as $month) {
             try {
-                $rows[] = ['month' => $month, 'closed' => isset($closings[$month]), 'report' => $closings[$month]->snapshot ?? app(SettlementCalculator::class)->calculate($month), 'error' => null];
+                $report = $closings[$month]->snapshot ?? $reports[$month];
+                if ($report instanceof ValidationException) {
+                    throw $report;
+                }
+                $rows[] = ['month' => $month, 'closed' => isset($closings[$month]), 'report' => $report, 'error' => null];
             } catch (ValidationException $e) {
                 $rows[] = ['month' => $month, 'closed' => false, 'report' => null, 'error' => collect($e->errors())->flatten()->implode(' ')];
             }
         }
 
-        return ['rows' => $rows, 'problem' => null, 'accountForecast' => app(AccountBalanceForecast::class)->between($this->year.'-01', $this->year.'-12'), 'accountParticipants' => Participant::whereNotNull('account_balance_month')->orderBy('id')->get()];
+        return ['rows' => $rows, 'problem' => null, 'accountForecast' => app(AccountBalanceForecast::class)->between($this->year.'-01', $this->year.'-12', $reports), 'accountParticipants' => Participant::whereNotNull('account_balance_month')->orderBy('id')->get()];
     }
 }

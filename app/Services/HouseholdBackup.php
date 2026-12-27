@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Budget;
 use App\Models\Expense;
 use App\Models\Income;
 use App\Models\Participant;
@@ -208,6 +209,7 @@ final class HouseholdBackup
         $seen = [];
         $jsonFields = match ($table) {
             'expenses' => ['shares', 'price_changes'],
+            'budgets' => ['carryover_resets'],
             'monthly_closings' => ['snapshot'],
             'users' => ['monthly_dashboard_layout'],
             'passkeys' => ['data'],
@@ -255,6 +257,13 @@ final class HouseholdBackup
                 }
             }
             $seen[$id] = true;
+            if ($table === 'budgets') {
+                try {
+                    (new Budget)->setRawAttributes($row)->validateCarryoverResets();
+                } catch (ValidationException) {
+                    throw ValidationException::withMessages(['file' => __('backup.errors.invalid_rows', ['table' => $table])]);
+                }
+            }
             if (in_array($table, ['expenses', 'incomes'], true)) {
                 try {
                     $record = ($table === 'expenses' ? new Expense : new Income)->setRawAttributes($row);

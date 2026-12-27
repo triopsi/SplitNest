@@ -32,6 +32,7 @@ final class CloseMonth
         Validator::make(['month' => $month], ['month' => ['required', 'date_format:Y-m']])->validate();
 
         return DB::transaction(function () use ($month, $userId) {
+            Budget::orderBy('id')->lockForUpdate()->get();
             DB::table('monthly_closings')->insertOrIgnore(['month' => $month, 'created_at' => now(), 'updated_at' => now()]);
             $closing = MonthlyClosing::where('month', $month)->lockForUpdate()->firstOrFail();
             if ($closing->closed_at) {

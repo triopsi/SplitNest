@@ -378,13 +378,14 @@ class HouseholdTest extends TestCase
     /**
      * Open the year planning page.
      *
-     * Expects the monthly costs chart widget to be embedded next to the table.
+     * Expects an immediate loading state and the chart beside the table after deferred calculation.
      */
     public function test_year_plan_page_contains_the_monthly_costs_chart(): void
     {
         $this->actingAs($this->admin());
         Filament::setCurrentPanel(Filament::getPanel('admin'));
-        $this->get('/admin/year-plan')->assertOk()->assertSeeLivewire(MonthlyCostsChart::class);
+        $this->get('/admin/year-plan')->assertOk()->assertSee(__('yearplan.loading'));
+        Livewire::test(YearPlan::class)->call('loadPlanning')->assertSee(__('yearplan.chart.heading'));
     }
 
     /**

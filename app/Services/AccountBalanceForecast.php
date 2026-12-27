@@ -18,9 +18,10 @@ final class AccountBalanceForecast
      * Frozen settlements supply historical changes. Missing months block later projections
      * instead of silently assuming zero. Changing the starting point never rewrites closings.
      *
+     * @param  array<string, array<string, mixed>|ValidationException>  $reports  Reports already calculated in this request, indexed by month.
      * @return array<string, array<int, array<string, mixed>>>
      */
-    public function between(string $fromMonth, string $toMonth): array
+    public function between(string $fromMonth, string $toMonth, array $reports = []): array
     {
         Validator::make(['from' => $fromMonth, 'to' => $toMonth], [
             'from' => ['required', 'date_format:Y-m', 'after_or_equal:2000-01', 'before_or_equal:2100-12'],
@@ -35,11 +36,13 @@ final class AccountBalanceForecast
         $months = [];
         for ($cursor = Carbon::createFromFormat('!Y-m', $firstMonth); $cursor->format('Y-m') <= $toMonth; $cursor->addMonth()) {
             $month = $cursor->format('Y-m');
-            if (! $closings->has($month)) {
+            if (! $closings->has($month) && ! array_key_exists($month, $reports)) {
                 $months[] = $month;
             }
         }
-        $reports = app(SettlementCalculator::class)->calculateMany($months);
+        if ($months !== []) {
+            $reports += app(SettlementCalculator::class)->calculateMany($months);
+        }
         $balances = $recovered = $errors = $result = [];
         for ($cursor = Carbon::createFromFormat('!Y-m', $firstMonth); $cursor->format('Y-m') <= $toMonth; $cursor->addMonth()) {
             $month = $cursor->format('Y-m');
