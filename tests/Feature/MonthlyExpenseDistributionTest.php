@@ -8,6 +8,7 @@ use App\Filament\Widgets\MonthlyExpensesTable;
 use App\Models\Budget;
 use App\Models\Expense;
 use App\Models\Income;
+use App\Models\MonthlyClosing;
 use App\Models\Participant;
 use App\Models\User;
 use App\Services\AccountBalanceForecast;
@@ -380,5 +381,121 @@ class MonthlyExpenseDistributionTest extends TestCase
         } finally {
             unlink($path);
         }
+    }
+
+    /** Forecast a private annual bill and render its bank-balance equation.
+     * Expects every displayed summand, including actual billing timing, to add up exactly to the projected balance.
+     */
+    public function test_forecast_exposes_cash_timing_in_its_displayed_calculation(): void
+    {
+        $payer = Participant::create(['name' => 'Alex', 'account_balance' => '1000', 'account_balance_month' => '2026-12']);
+        $other = Participant::create(['name' => 'Sam']);
+        $this->expense($payer, $other);
+        $forecast = app(AccountBalanceForecast::class)->between('2027-01', '2027-02');
+
+        foreach (['2027-01' => -55000, '2027-02' => 5000] as $month => $adjustment) {
+            $row = $forecast[$month][$payer->id];
+            $this->assertSame($adjustment, $row['cash_adjustment_cents'] ?? null);
+            $this->assertSame($row['balance_cents'], $row['opening_balance_cents'] + $row['income_cents'] - $row['share_cents'] + $row['savings_deposited_cents'] + $row['cash_adjustment_cents']);
+            $html = view('components.account-calculation', ['forecast' => $row])->render();
+            $this->assertStringContainsString(e(__('participants.account.cash_timing')), $html);
+        }
+    }
+
+    /** Distribute a complete year across three income-weighted participants at supported intervals and amount limits.
+     * Expects cycle cents to be conserved, every allocation to balance and cash corrections to equal planning minus billing.
+     */
+    #[DataProvider('annualConservationCases')]
+    public function test_annual_distribution_conserves_costs_shares_and_bank_adjustments(int $interval, int $amount): void
+    {
+        $people = [];
+        foreach ([10000, 20000, 30000] as $index => $income) {
+            $people[] = $person = Participant::create(['name' => 'Person '.$index]);
+            Income::create(['name' => 'Salary', 'participant_id' => $person->id, 'amount_cents' => $income, 'start_month' => '2027-01', 'interval_months' => 1]);
+        }
+        $this->expense($people[1], $people[0], ['interval_months' => $interval, 'amount_cents' => $amount, 'split_mode' => 'income', 'shares' => array_map(fn (Participant $person): array => ['participant_id' => $person->id], $people)]);
+        $months = array_map(fn (int $month): string => sprintf('2027-%02d', $month), range(1, 12));
+
+        $reports = app(SettlementCalculator::class)->calculateMany($months);
+
+        $this->assertSame($amount * intdiv(12, $interval), array_sum(array_column($reports, 'total_expense_cents')));
+        foreach ($reports as $report) {
+            $this->assertSame($report['total_expense_cents'], array_sum(array_column($report['participants'], 'share_cents')));
+            $this->assertSame(0, array_sum(array_column($report['participants'], 'balance_cents')));
+            $this->assertSame($report['expenses'][0]['amount_cents'] - $report['expenses'][0]['billed_cents'], array_sum(array_column($report['participants'], 'cash_adjustment_cents')));
+        }
+    }
+
+    /** Cover free, one-cent and maximum supported bills at every non-monthly interval.
+     * @return array<string, array{int, int}>
+     */
+    public static function annualConservationCases(): array
+    {
+        $cases = [];
+        foreach ([3, 4, 6, 12] as $interval) {
+            foreach ([0, 1, 999999999] as $amount) {
+                $cases[$interval.' months, '.$amount.' cents'] = [$interval, $amount];
+            }
+        }
+
+        return $cases;
+    }
+
+    /** Disable monthly distribution through an edit without changing the annual billing schedule.
+     * Expects the full bill in January and no expense in February after saving the flag as false.
+     */
+    public function test_editing_distribution_off_restores_the_original_billing_rhythm(): void
+    {
+        $person = Participant::create(['name' => 'Alex']);
+        $expense = $this->expense($person, $person, ['shares' => [['participant_id' => $person->id]]]);
+        $this->actingAs(User::factory()->create(['is_admin' => true]));
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+
+        Livewire::test(ManageExpenses::class)->mountAction(TestAction::make('edit')->table($expense))
+            ->fillForm(['monthly_distribution' => false])->callMountedAction()->assertHasNoActionErrors();
+
+        $this->assertFalse($expense->fresh()->monthly_distribution);
+        $this->assertSame(12, $expense->fresh()->interval_months);
+        $this->assertSame(60000, app(SettlementCalculator::class)->calculate('2027-01')['total_expense_cents']);
+        $this->assertSame(0, app(SettlementCalculator::class)->calculate('2027-02')['total_expense_cents']);
+    }
+
+    /** Record a bank balance after the annual bill was already paid in the anchor month.
+     * Expects no second cash correction for that month and only the following month's planned balancing.
+     */
+    public function test_observed_month_does_not_repeat_the_distributed_bills_cash_adjustment(): void
+    {
+        $payer = Participant::create(['name' => 'Alex', 'account_balance' => '1000', 'account_balance_month' => '2027-01']);
+        $other = Participant::create(['name' => 'Sam']);
+        $this->expense($payer, $other);
+
+        $forecast = app(AccountBalanceForecast::class)->between('2027-01', '2027-02');
+
+        $this->assertSame(0, $forecast['2027-01'][$payer->id]['cash_adjustment_cents']);
+        $this->assertSame(100000, $forecast['2027-01'][$payer->id]['balance_cents']);
+        $this->assertSame(102500, $forecast['2027-02'][$payer->id]['balance_cents']);
+    }
+
+    /** Project an old closing that predates cash-adjustment metadata.
+     * Expects the legacy share-based result and a zero adjustment, without consulting changed live bills.
+     */
+    public function test_legacy_closings_without_cash_adjustments_remain_forecastable(): void
+    {
+        $payer = Participant::create(['name' => 'Alex', 'account_balance' => '1000', 'account_balance_month' => '2026-12']);
+        $other = Participant::create(['name' => 'Sam']);
+        $expense = $this->expense($payer, $other, ['monthly_distribution' => false]);
+        $snapshot = app(SettlementCalculator::class)->calculate('2027-01');
+        $snapshot['version'] = 5;
+        foreach ($snapshot['participants'] as &$person) {
+            unset($person['cash_adjustment_cents']);
+        }
+        unset($person);
+        MonthlyClosing::create(['month' => '2027-01', 'closed_at' => now(), 'snapshot' => $snapshot]);
+        $expense->update(['amount_cents' => 99999, 'monthly_distribution' => true]);
+
+        $forecast = app(AccountBalanceForecast::class)->between('2027-01', '2027-01');
+
+        $this->assertSame(0, $forecast['2027-01'][$payer->id]['cash_adjustment_cents']);
+        $this->assertSame(70000, $forecast['2027-01'][$payer->id]['balance_cents']);
     }
 }

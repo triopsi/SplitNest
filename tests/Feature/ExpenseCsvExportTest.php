@@ -228,6 +228,13 @@ class ExpenseCsvExportTest extends TestCase
             'unknown grouping' => [['grouping' => 'notes:asc'], 'grouping'],
             'invalid grouping direction' => [['grouping' => 'payer.name:sideways'], 'grouping'],
             'array search' => [['search' => ['value']], 'search'],
+            'excessive search' => [['search' => str_repeat('a', 1001)], 'search'],
+            'array sort' => [['sort' => ['name:asc']], 'sort'],
+            'array grouping' => [['grouping' => ['interval_months:asc']], 'grouping'],
+            'nested payer' => [['filters' => ['payer' => ['value' => [1]]]], 'filters.payer.value'],
+            'nonexistent payer' => [['filters' => ['payer' => ['value' => 999999]]], 'filters.payer.value'],
+            'unknown joint account' => [['filters' => ['joint_account' => ['value' => 'external']]], 'filters.joint_account.value'],
+            'extra filter properties' => [['filters' => ['payer' => ['value' => null, 'query' => 'injected']]], 'filters.payer'],
             'unknown filter' => [['filters' => ['sql' => ['value' => 'anything']]], 'filters'],
             'unknown split' => [['filters' => ['split_mode' => ['value' => 'unknown']]], 'filters.split_mode.value'],
             'invalid payer' => [['filters' => ['payer' => ['value' => 'not-an-id']]], 'filters.payer.value'],
@@ -326,5 +333,45 @@ class ExpenseCsvExportTest extends TestCase
     {
         $this->get(ExpenseResource::getUrl())->assertRedirect('/admin/login');
         $this->get(route('expenses.export.csv'))->assertRedirect('/admin/login');
+    }
+
+    /** Search for SQL-like text through the actual download URL.
+     * Expects only the literal matching expense, with no broadened query or modified data.
+     */
+    public function test_sql_like_search_text_is_treated_as_literal_input(): void
+    {
+        $this->actingAs(User::factory()->create(['is_admin' => true]));
+        $payer = Participant::create(['name' => 'Alex']);
+        $name = "Needle' OR 1=1 --";
+        $this->expense($payer, ['name' => $name]);
+        $this->expense($payer, ['name' => 'Unrelated private bill']);
+
+        $response = $this->get(route('expenses.export.csv', ['search' => $name]))->assertOk()->assertDownload();
+        $rows = $this->rows($response);
+
+        $this->assertCount(2, $rows);
+        $this->assertSame($name, $rows[1][1]);
+        $this->assertDatabaseCount('expenses', 2);
+    }
+
+    /** Exhaust one administrator's download quota, try a second administrator and advance the clock.
+     * Expects HTTP 429 only for the exhausted account and successful downloads after the cooldown.
+     */
+    public function test_download_throttling_is_per_user_and_recovers_after_the_limit_window(): void
+    {
+        $this->travelTo(Carbon::parse('2027-01-01 12:00:00'));
+        $first = User::factory()->create(['is_admin' => true]);
+        $second = User::factory()->create(['is_admin' => true]);
+        $this->actingAs($first);
+        $url = route('expenses.export.csv');
+        for ($request = 0; $request < 30; $request++) {
+            $this->get($url)->assertOk()->assertDownload();
+        }
+
+        $this->get($url)->assertTooManyRequests()->assertHeaderMissing('Content-Disposition');
+        $this->actingAs($second)->get($url)->assertOk()->assertDownload();
+        $this->actingAs($first);
+        $this->travel(61)->seconds();
+        $this->get($url)->assertOk()->assertDownload();
     }
 }

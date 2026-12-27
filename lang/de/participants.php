@@ -14,6 +14,7 @@ return [
         'explanation' => 'So wird gerechnet',
 
         'opening_reserves' => 'Reservierte Spartöpfe zu Monatsbeginn',
+        'cash_timing' => 'Korrektur für tatsächliche Fälligkeit',
         'opening' => 'Kontostand zu Monatsbeginn',
         'observed' => 'Eingetragener Ausgangsstand',
         'income' => 'Einnahmen',

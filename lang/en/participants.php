@@ -14,6 +14,7 @@ return [
         'explanation' => 'How this is calculated',
 
         'opening_reserves' => 'Reserved savings at start of month',
+        'cash_timing' => 'Actual billing timing adjustment',
         'opening' => 'Balance at start of month',
         'observed' => 'Recorded starting balance',
         'income' => 'Income',
