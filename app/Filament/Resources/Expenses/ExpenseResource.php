@@ -117,7 +117,7 @@ class ExpenseResource extends Resource
                 Section::make(__('expenses.sections.schedule'))
                     ->description(__('expenses.sections.schedule_desc'))
                     ->schema([
-                        ...ScheduleFields::make(),
+                        ...ScheduleFields::make(withMonthlyDistribution: true),
                         Repeater::make('price_changes')->label(__('expenses.prices.title'))->defaultItems(0)->reorderable(false)
                             ->addActionLabel(__('expenses.prices.add'))->helperText(__('expenses.prices.help'))
                             ->schema([
@@ -195,6 +195,8 @@ class ExpenseResource extends Resource
 
                     return $record->price_changes && $next !== null ? __('expenses.prices.next', ['amount' => Money::format($record->amountForMonth($next))]) : null;
                 }),
+            TextColumn::make('monthly_distribution')->label(__('schedule.accounting'))->badge()->toggleable()
+                ->formatStateUsing(fn (bool $state): string => __($state ? 'schedule.monthly_distribution' : 'schedule.on_due_date')),
             TextColumn::make('savingsBudget.name')->label(__('funding.savings_destination'))->placeholder(__('funding.normal_expense'))->toggleable(),
             TextColumn::make('budget.name')->label(__('funding.budget'))->placeholder('–')->toggleable(),
             TextColumn::make('next_billing')->label(__('expenses.table.next_billing'))->toggleable()

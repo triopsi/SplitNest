@@ -22,7 +22,7 @@ final class ExpenseCsvExport
         $query->with(['payer', 'budget', 'savingsBudget']);
         $names = Participant::pluck('name', 'id')->all();
         $locale = app()->getLocale();
-        $columns = ['id', 'name', 'payer', 'amount', 'currency', 'interval', 'start', 'end', 'next', 'next_amount', 'split', 'shares', 'budget', 'savings', 'prices', 'notes'];
+        $columns = ['id', 'name', 'payer', 'amount', 'currency', 'interval', 'start', 'end', 'next', 'next_amount', 'split', 'shares', 'budget', 'savings', 'prices', 'notes', 'accounting'];
         $headers = array_map(fn (string $column): string => __('expenses.export.columns.'.$column), $columns);
 
         return response()->streamDownload(function () use ($query, $names, $month, $locale, $headers): void {
@@ -66,6 +66,7 @@ final class ExpenseCsvExport
             $next !== null ? $this->decimal($expense->amountForMonth($next), $locale) : '',
             Expense::modeLabels()[$expense->split_mode], implode(' | ', $shares),
             $expense->budget?->name ?? '', $expense->savingsBudget?->name ?? '', $prices, $expense->notes ?? '',
+            __($expense->monthly_distribution ? 'schedule.monthly_distribution' : 'schedule.on_due_date'),
         ];
     }
 

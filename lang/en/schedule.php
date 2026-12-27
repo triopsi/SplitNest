@@ -5,6 +5,12 @@
  * expense and income forms, plus the table labels derived from them.
  */
 return [
+    'monthly_distribution' => 'Monthly distribution',
+    'accounting' => 'Settlement calculation',
+    'on_due_date' => 'In the due month',
+    'distribution_help' => 'Optional for intervals longer than one month: divide the bill across every active month for budgets and settlement payments (e.g. EUR 600 yearly = EUR 50/month). The actual bill is unchanged. The payer must save or advance the money. Cent remainders go to the first months of each cycle; price changes apply from their effective month. The last month ends distribution without a catch-up payment.',
+    'distribution_recurring_only' => 'Monthly distribution requires a recurring interval longer than one month.',
+    'distribution_summary' => 'Monthly distribution · Bill: :amount every :count months · Actually due this month: :due',
     'amount' => 'Amount in euros',
     'amount_hint' => 'Amount per occurrence, e.g. 89.99 or 1701.00. Comma or dot are allowed, but no thousands separators.',
     'interval' => 'Repeat',

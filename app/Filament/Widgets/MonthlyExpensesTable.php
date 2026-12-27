@@ -44,7 +44,11 @@ class MonthlyExpensesTable extends TableWidget
             ])
             ->columns([
                 TextColumn::make('name')->label(__('settlement.costs.item'))
-                    ->description(fn (array $record): ?string => ($record['savings_budget_name'] ?? null) ? __('funding.savings_destination').': '.$record['savings_budget_name'] : null),
+                    ->description(fn (array $record): ?string => implode(' · ', array_filter([
+                        ($record['savings_budget_name'] ?? null) ? __('funding.savings_destination').': '.$record['savings_budget_name'] : null,
+                        ($record['monthly_distribution'] ?? false)
+                            ? __('schedule.distribution_summary', ['amount' => Money::format($record['billing_amount_cents']), 'count' => $record['interval_months'], 'due' => Money::format($record['billed_cents'])]) : null,
+                    ])) ?: null),
                 TextColumn::make('payer_id')
                     ->label(__('settlement.costs.payer'))
                     ->state(fn (array $record): int|string => $record['payer_id'] ?? 'joint')

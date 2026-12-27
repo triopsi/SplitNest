@@ -25,6 +25,7 @@ use Illuminate\Validation\ValidationException;
  * @property array<int, array{participant_id: int, percentage?: string}> $shares
  * @property string $start_month First applicable month (Y-m).
  * @property string|null $end_month Last applicable month (Y-m), null = open-ended.
+ * @property bool $monthly_distribution Use a monthly equivalent for settlement rather than billing dates.
  * @property int $interval_months 0 = one-off, otherwise every n months.
  */
 class Expense extends Model
@@ -34,7 +35,9 @@ class Expense extends Model
     /** Available cost-splitting strategies (keys, see {@see Expense::modeLabels()}). */
     public const MODE_KEYS = ['percentage', 'income', 'equal', 'personal'];
 
-    protected $fillable = ['payer_id', 'name', 'amount', 'amount_cents', 'split_mode', 'shares', 'start_month', 'end_month', 'interval_months', 'notes', 'budget_id', 'savings_budget_id', 'price_changes'];
+    protected $fillable = ['payer_id', 'name', 'amount', 'amount_cents', 'split_mode', 'shares', 'start_month', 'end_month', 'interval_months', 'notes', 'budget_id', 'savings_budget_id', 'price_changes', 'monthly_distribution'];
+
+    protected $attributes = ['monthly_distribution' => false];
 
     protected $appends = ['amount'];
 
@@ -45,7 +48,7 @@ class Expense extends Model
      */
     protected function casts(): array
     {
-        return ['amount_cents' => 'integer', 'interval_months' => 'integer', 'shares' => 'array', 'price_changes' => 'array'];
+        return ['amount_cents' => 'integer', 'interval_months' => 'integer', 'shares' => 'array', 'price_changes' => 'array', 'monthly_distribution' => 'boolean'];
     }
 
     /**
@@ -99,6 +102,7 @@ class Expense extends Model
     public function validateAllocation(): void
     {
         $this->validatePriceChanges();
+        $this->validateMonthlyDistribution();
         Validator::make(['payer_id' => $this->payer_id, 'split_mode' => $this->split_mode, 'shares' => $this->shares, 'budget_id' => $this->budget_id, 'savings_budget_id' => $this->savings_budget_id], [
             'budget_id' => ['nullable', 'exists:budgets,id', 'prohibits:savings_budget_id'],
             'savings_budget_id' => ['nullable', 'exists:budgets,id', ...($this->payer_id === null ? ['prohibited'] : [])],
@@ -130,6 +134,46 @@ class Expense extends Model
                 throw ValidationException::withMessages(['shares' => __('expenses.validation.sum_100')]);
             }
         }
+    }
+
+    /** Reject distribution for one-off/monthly entries rather than silently changing their meaning. */
+    public function validateMonthlyDistribution(): void
+    {
+        Validator::make($this->getAttributes(), [
+            'monthly_distribution' => ['sometimes', 'required', 'boolean'],
+        ])->validate();
+        if ($this->monthly_distribution && ! in_array($this->interval_months, [3, 4, 6, 12], true)) {
+            throw ValidationException::withMessages(['monthly_distribution' => __('schedule.distribution_recurring_only')]);
+        }
+    }
+
+    /** Include every active month for distributed bills while keeping physical billing dates unchanged. */
+    public function appliesToSettlement(string $month): bool
+    {
+        return $this->monthly_distribution
+            ? $month >= $this->start_month && (! $this->end_month || $month <= $this->end_month)
+            : $this->appliesTo($month);
+    }
+
+    /**
+     * Resolve the month's planning amount in exact cents, using the price effective that month.
+     * A cycle's first remainder months receive one extra cent so an unchanged full cycle
+     * sums to the original bill. Start/end boundaries truncate distribution without catch-up.
+     */
+    public function settlementAmountForMonth(string $month): int
+    {
+        if (! $this->appliesToSettlement($month)) {
+            return 0;
+        }
+        $amount = $this->amountForMonth($month);
+        if (! $this->monthly_distribution) {
+            return $amount;
+        }
+        $distance = ((int) substr($month, 0, 4) - (int) substr($this->start_month, 0, 4)) * 12
+            + (int) substr($month, 5, 2) - (int) substr($this->start_month, 5, 2);
+
+        return intdiv($amount, $this->interval_months)
+            + ($distance % $this->interval_months < $amount % $this->interval_months ? 1 : 0);
     }
 
     /** Validate unique calendar-month changes while leaving the original billing rhythm untouched. */

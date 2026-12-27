@@ -88,7 +88,7 @@ class ExpenseCsvExportTest extends TestCase
         $budget = Budget::factory()->create(['name' => 'Travel']);
         $expense = $this->expense($first, [
             'name' => 'Water; "München"', 'interval_months' => 3, 'end_month' => '2027-12',
-            'split_mode' => 'percentage', 'budget_id' => $budget->id,
+            'split_mode' => 'percentage', 'budget_id' => $budget->id, 'monthly_distribution' => true,
             'shares' => [['participant_id' => $first->id, 'percentage' => '55'], ['participant_id' => $second->id, 'percentage' => '45']],
             'price_changes' => [['month' => '2027-02', 'amount' => '20.01']], 'notes' => "First; line\nSecond \"line\"",
         ]);
@@ -98,10 +98,10 @@ class ExpenseCsvExportTest extends TestCase
         $rows = $this->rows($page);
 
         $this->assertCount(3, $rows);
-        $this->assertCount(16, $rows[0]);
+        $this->assertCount(17, $rows[0]);
         $this->assertSame([
             (string) $expense->id, 'Water; "München"', 'Jörg', '12.75', 'EUR', '3', '2027-01', '2027-12', '2027-04', '20.01',
-            'Fixed percentages', 'Jörg (55%) | Sam (45%)', 'Travel', '', '2027-02: 20.01 EUR', "First; line\nSecond \"line\"",
+            'Fixed percentages', 'Jörg (55%) | Sam (45%)', 'Travel', '', '2027-02: 20.01 EUR', "First; line\nSecond \"line\"", 'Monthly distribution',
         ], $rows[2]);
         $this->assertSame('Joint account', $rows[1][2]);
         $this->assertSame('4.99', $rows[1][3]);

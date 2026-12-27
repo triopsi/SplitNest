@@ -93,7 +93,7 @@ class Participant extends Model
     /** Reject new or extended scheduled assignments that would outlive this identity's archive boundary. */
     public function validateSchedule(Expense|Income $entry, string $field): void
     {
-        if ($this->archived_from_month && $entry->nextBillingMonth($this->archived_from_month) !== null) {
+        if ($this->archived_from_month && ($entry->nextBillingMonth($this->archived_from_month) !== null || ($entry instanceof Expense && $entry->appliesToSettlement($this->archived_from_month)))) {
             throw ValidationException::withMessages([$field => __('participants.archive.assignment_invalid', ['name' => $this->name])]);
         }
     }

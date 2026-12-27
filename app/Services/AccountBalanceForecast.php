@@ -14,6 +14,7 @@ final class AccountBalanceForecast
     /**
      * Replay monthly cash changes after each participant's observed month-end balance.
      * Savings held by that person stay on their account; available cash excludes reserves.
+     * Distributed costs adjust the payer's cash for actual invoice timing.
      * Frozen settlements supply historical changes. Missing months block later projections
      * instead of silently assuming zero. Changing the starting point never rewrites closings.
      *
@@ -67,7 +68,7 @@ final class AccountBalanceForecast
                 } elseif ($problem !== null || $person === null) {
                     $errors[$id] ??= $problem ?? __('participants.account.missing_month');
                 } elseif (! isset($errors[$id])) {
-                    $balances[$id] += $person['income_cents'] - $person['share_cents'] + ($person['savings_deposited_cents'] ?? 0);
+                    $balances[$id] += $person['income_cents'] - $person['share_cents'] + ($person['savings_deposited_cents'] ?? 0) + ($person['cash_adjustment_cents'] ?? 0);
                 }
                 if (! isset($errors[$id]) && $participant->account_balance_cents < 0 && $balances[$id] >= 0) {
                     $recovered[$id] ??= $month;

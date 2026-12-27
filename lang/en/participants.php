@@ -34,7 +34,7 @@ return [
         'as_of' => 'As of end of :month',
         'projected' => 'Account balance at month end',
         'available' => 'Available after savings pools',
-        'forecast_help' => 'Projected from the recorded month-end balance using all recorded incomes, costs and balancing transfers. Savings pools remain part of the account balance; available money excludes reserved pools. Assumes planned payments take place. Unplanned spending and interest are not included. Even for closed months, the forecast is derived from the current starting point.',
+        'forecast_help' => 'Projected from the recorded month-end balance using all recorded incomes, costs and balancing transfers. Savings pools remain part of the account balance; available money excludes reserved pools. Distributed bills use their actual billing dates for the payer’s cash balance, even though settlement shares are monthly. Assumes planned payments take place. Unplanned spending and interest are not included. Even for closed months, the forecast is derived from the current starting point.',
         'setup' => 'Under Participants → Edit, enter an account balance and its reference month end. Example: -€500 at the end of January and a €200 monthly surplus give -€300 in February, -€100 in March and +€100 in April.',
         'recovered' => 'Overdraft first cleared',
         'missing_month' => 'A previous monthly settlement is missing; a reliable projection is not possible.',
