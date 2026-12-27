@@ -64,6 +64,7 @@ class SystemSettings extends Page implements HasSchemas
     public function mount(): void
     {
         $this->form->fill([
+            'dashboard_open_month' => Settings::preferOpenSettlementMonth(),
             'gravatar_enabled' => Settings::gravatarEnabled(),
             'gravatar_style' => Settings::gravatarStyle(),
             'mail_body' => Settings::mailBody(),
@@ -80,6 +81,16 @@ class SystemSettings extends Page implements HasSchemas
                 ->extraAttributes(['class' => 'sn-settings-tabs'])
                 ->columnSpanFull()
                 ->tabs([
+                    Tab::make(__('settings.dashboard'))
+                        ->icon(Heroicon::OutlinedHome)
+                        ->schema([
+                            Section::make(__('settings.dashboard'))
+                                ->contained(false)
+                                ->schema([
+                                    Toggle::make('dashboard_open_month')->label(__('settings.dashboard_open_month'))
+                                        ->helperText(__('settings.dashboard_open_month_hint')),
+                                ]),
+                        ]),
                     Tab::make(__('settings.avatars'))
                         ->icon(Heroicon::OutlinedUserCircle)
                         ->schema([
@@ -115,6 +126,7 @@ class SystemSettings extends Page implements HasSchemas
     public function save(): void
     {
         $state = $this->form->getState();
+        Settings::set('dashboard_open_month', ($state['dashboard_open_month'] ?? true) ? '1' : '0');
         Settings::set('gravatar_enabled', ($state['gravatar_enabled'] ?? false) ? '1' : '0');
         Settings::set('gravatar_style', $state['gravatar_style'] ?? Settings::gravatarStyle());
         Settings::set('mail_body', $state['mail_body'] ?? __('mail.default_body'));

@@ -8,7 +8,9 @@ use App\Models\User;
 use App\Services\CloseMonth;
 use App\Services\ReopenMonth;
 use App\Services\SettlementCalculator;
+use App\Support\Month;
 use App\Support\MonthlyDashboardLayout;
+use App\Support\Settings;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
@@ -17,8 +19,10 @@ use Filament\Schemas\Components\Component;
 use Filament\Schemas\Components\View;
 use Filament\Support\Icons\Heroicon;
 use Filament\Widgets\Widget;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Renderless;
@@ -49,12 +53,71 @@ class Settlement extends Dashboard
     public string $yearPicker = '';
 
     /**
-     * Default the view to the current month on first load and sync the dropdowns.
+     * Default to the configured open/calendar month while respecting explicit bookmarked months.
      */
     public function mount(): void
     {
-        $this->month = $this->month ?: now()->format('Y-m');
+        $this->selectMonth($this->month ?: $this->defaultMonth());
+    }
+
+    /** Find the first open month at or after today, without jumping over a gap in closings. */
+    private function defaultMonth(): string
+    {
+        $month = now()->startOfMonth();
+        if (Settings::preferOpenSettlementMonth()) {
+            $closed = MonthlyClosing::whereNotNull('closed_at')->where('month', '>=', $month->format('Y-m'))
+                ->orderBy('month')->pluck('month');
+            foreach ($closed as $closedMonth) {
+                if ($closedMonth !== $month->format('Y-m') || $closedMonth === '2100-12') {
+                    break;
+                }
+                $month->addMonth();
+            }
+        }
+
+        return $month->format('Y-m');
+    }
+
+    /** Validate a navigation target, synchronize selectors and refresh all month-specific widget data. */
+    public function selectMonth(string $month): void
+    {
+        Validator::make(['month' => $month], [
+            'month' => ['required', 'date_format:Y-m', 'after_or_equal:2000-01', 'before_or_equal:2100-12'],
+        ])->validate();
+        $this->month = $month;
         $this->syncPickers();
+        unset($this->settlementData, $this->monthNavigation);
+    }
+
+    /** Validate URL/history changes while retaining the last synchronized month if validation fails. */
+    public function updatedMonth(): void
+    {
+        $requestedMonth = $this->month;
+        $this->month = sprintf('%04d-%02d', (int) $this->yearPicker, (int) $this->monthPicker);
+        $this->selectMonth($requestedMonth);
+    }
+
+    /** Build accessible previous/next targets and the selected plus six upcoming calendar months.
+     * @return array{previous: string|null, next: string|null, months: list<array{value: string, label: string}>}
+     */
+    #[Computed]
+    public function monthNavigation(): array
+    {
+        $selected = Carbon::createFromFormat('!Y-m', $this->month);
+        $months = [];
+        for ($offset = 0; $offset <= 6; $offset++) {
+            $month = $selected->copy()->addMonths($offset)->format('Y-m');
+            if ($month > '2100-12') {
+                break;
+            }
+            $months[] = ['value' => $month, 'label' => Month::format($month)];
+        }
+
+        return [
+            'previous' => $this->month > '2000-01' ? $selected->copy()->subMonth()->format('Y-m') : null,
+            'next' => $this->month < '2100-12' ? $selected->copy()->addMonth()->format('Y-m') : null,
+            'months' => $months,
+        ];
     }
 
     /**
@@ -113,7 +176,7 @@ class Settlement extends Dashboard
     private function updateMonthFromPickers(): void
     {
         if (ctype_digit($this->monthPicker) && ctype_digit($this->yearPicker)) {
-            $this->month = sprintf('%04d-%02d', (int) $this->yearPicker, (int) $this->monthPicker);
+            $this->selectMonth(sprintf('%04d-%02d', (int) $this->yearPicker, (int) $this->monthPicker));
         }
     }
 

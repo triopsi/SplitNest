@@ -8,6 +8,7 @@ use App\Models\Expense;
 use App\Services\SettlementCalculator;
 use App\Support\Money;
 use Filament\Actions\Action;
+use Filament\Tables\Columns\Summarizers\Summarizer;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget;
@@ -33,7 +34,7 @@ class MonthlyExpensesTable extends TableWidget
     {
         return $table
             ->heading(__('settlement.costs.title'))
-            ->description(__('funding.cost_allocation_help'))
+            ->description(__('funding.cost_allocation_help').' '.__('settlement.costs.sum_hint'))
             ->records(fn (): array => collect($this->settlementReport['expenses'])->keyBy('id')->all())
             ->paginated(false)
             ->emptyStateHeading(__('settlement.costs.empty'))
@@ -62,7 +63,8 @@ class MonthlyExpensesTable extends TableWidget
                 TextColumn::make('amount_cents')
                     ->label(__('settlement.costs.total'))
                     ->alignEnd()
-                    ->formatStateUsing(fn (int $state): string => Money::format($state)),
+                    ->formatStateUsing(fn (int $state): string => Money::format($state))
+                    ->summarize($this->costSummary()),
                 TextColumn::make('funded_cents')->label(__('funding.financing_and_remainder'))
                     ->state(fn (array $record): int => ($record['budget_cents'] ?? 0) + ($record['reimbursed_cents'] ?? 0))
                     ->alignEnd()->formatStateUsing(fn (array $record): View => view('filament.widgets.monthly-expense-funding', compact('record')))->toggleable(),
@@ -73,8 +75,19 @@ class MonthlyExpensesTable extends TableWidget
                     ]))
                     ->alignEnd()
                     ->state(fn (array $record): int => $record['allocations'][$participant['id']] ?? 0)
-                    ->formatStateUsing(fn (array $record): View => $this->allocationCell($record, $participant['id'])), $this->settlementReport['participants']),
+                    ->formatStateUsing(fn (array $record): View => $this->allocationCell($record, $participant['id']))
+                    ->summarize($this->costSummary($participant['id'])), $this->settlementReport['participants']),
             ]);
+    }
+
+    /** Sum exact cents from the displayed live/frozen report without querying changed expense records. */
+    private function costSummary(?int $participantId = null): Summarizer
+    {
+        return Summarizer::make('total')->label(__('settlement.costs.sum'))
+            ->using(fn (): int => collect($this->settlementReport['expenses'])->sum(
+                fn (array $expense): int => $participantId === null ? $expense['amount_cents'] : ($expense['allocations'][$participantId] ?? 0),
+            ))
+            ->formatStateUsing(fn (int $state): string => Money::format($state));
     }
 
     /** Explain saved totals using only the snapshot's remaining amount and original split weights.

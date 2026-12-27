@@ -3,6 +3,7 @@
     <x-filament::section :heading="__('settlement.transfers.title')" :description="__('funding.payment_count', ['count' => count($payments)])">
         <div class="hh-payments">
             <p class="hh-muted">{{ __('settlement.planned_note') }}</p>
+            <p class="hh-muted">{{ __('funding.settlement_explanation') }}</p>
             @if(collect($payments)->contains(fn (array $payment): bool => $payment['to_id'] === null))
                 <p class="hh-muted">{{ __('expenses.joint_account.balance_help') }}</p>
             @endif

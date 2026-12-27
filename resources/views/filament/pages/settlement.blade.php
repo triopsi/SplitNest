@@ -2,8 +2,14 @@
     <div class="hh-stack">
         <div class="hh-hero">
             <div><div class="hh-kicker">{{ __('settlement.hero.kicker') }}</div><h2>{{ __('settlement.hero.title') }}</h2><p>{{ __('settlement.hero.text') }}</p></div>
-            <div class="hh-picker">
-                @php $selectedYear = (int) substr($month, 0, 4); $years = range(min(2020, $selectedYear), max((int) now()->format('Y') + 3, $selectedYear)); @endphp
+            @php $navigation = $this->monthNavigation; @endphp
+            <div class="hh-picker hh-month-picker">
+                @if($navigation['previous'])
+                    <a class="hh-month-arrow" href="{{ static::getUrl(['month' => $navigation['previous']]) }}" wire:click.prevent="selectMonth('{{ $navigation['previous'] }}')" aria-label="{{ __('settlement.picker.previous') }}" title="{{ __('settlement.picker.previous') }}">
+                        <x-filament::icon icon="heroicon-o-chevron-left" class="hh-icon" />
+                    </a>
+                @endif
+                @php $selectedYear = (int) substr($month, 0, 4); $years = range(min(2020, $selectedYear), min(2100, max((int) now()->format('Y') + 3, $selectedYear))); @endphp
                 <label>{{ __('settlement.picker.month') }}<br><select aria-label="{{ __('settlement.picker.month') }}" class="hh-input" wire:model.live="monthPicker">
                     @foreach(__('settlement.months') as $i => $name)
                         <option value="{{ $i + 1 }}">{{ $name }}</option>
@@ -14,7 +20,17 @@
                         <option value="{{ $year }}">{{ $year }}</option>
                     @endforeach
                 </select></label>
+                @if($navigation['next'])
+                    <a class="hh-month-arrow" href="{{ static::getUrl(['month' => $navigation['next']]) }}" wire:click.prevent="selectMonth('{{ $navigation['next'] }}')" aria-label="{{ __('settlement.picker.next') }}" title="{{ __('settlement.picker.next') }}">
+                        <x-filament::icon icon="heroicon-o-chevron-right" class="hh-icon" />
+                    </a>
+                @endif
             </div>
+            <nav class="hh-month-shortcuts" aria-label="{{ __('settlement.picker.shortcuts') }}">
+                @foreach($navigation['months'] as $shortcut)
+                    <a href="{{ static::getUrl(['month' => $shortcut['value']]) }}" wire:click.prevent="selectMonth('{{ $shortcut['value'] }}')" @if($shortcut['value'] === $month) aria-current="date" @endif>{{ $shortcut['label'] }}</a>
+                @endforeach
+            </nav>
         </div>
         @if($problem)
             <div role="alert" class="hh-warning">{{ $problem }} <a class="hh-link" href="{{ \App\Filament\Resources\Participants\ParticipantResource::getUrl() }}">{{ __('settlement.manage_participants') }}</a></div>

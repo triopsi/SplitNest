@@ -5,6 +5,9 @@
  */
 return [
     'title' => 'Einstellungen',
+    'dashboard' => 'Monatsübersicht',
+    'dashboard_open_month' => 'Standardmäßig den nächsten offenen Monat anzeigen',
+    'dashboard_open_month_hint' => 'Beim Öffnen der Monatsübersicht ohne Monatsauswahl wird ab heute der erste offene Monat angezeigt. Bereits abgeschlossene Folgemonate werden übersprungen. Deaktivieren, um immer mit dem aktuellen Kalendermonat zu starten. Manuelle Auswahl und Lesezeichen bleiben erhalten.',
     'save' => 'Speichern',
     'avatars' => 'Avatare',
     'avatars_desc' => 'Profilbilder anhand der hinterlegten E-Mail-Adresse anzeigen.',
