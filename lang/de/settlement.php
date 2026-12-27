@@ -4,6 +4,12 @@
  * Monatsübersicht, Monatsabschluss/-eröffnung und Abrechnungsberechnung.
  */
 return [
+    'preview' => [
+        'label' => 'PDF-Vorschau',
+        'household' => 'Gesamter Haushalt',
+        'participant' => 'Für :name',
+        'help' => 'Haushaltsabrechnung oder PDF eines Empfängers in einem neuen Tab prüfen. Teilnehmer-Vorschauen berücksichtigen die Einstellung „Nur eigener Monatsbericht“. Es wird kein Monat abgeschlossen und keine E-Mail versendet.',
+    ],
     'title' => 'Monatsübersicht',
     'layout' => [
         'edit' => 'Ansicht anpassen',

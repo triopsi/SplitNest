@@ -4,6 +4,15 @@
  * PDF-Abrechnung eines abgeschlossenen Monats.
  */
 return [
+    'preview' => [
+        'label' => 'PDF-Vorschau',
+        'open' => 'Entwurf: Dieser Monat ist noch nicht abgeschlossen. Werte können sich bis zum Abschluss ändern. Durch diese Vorschau wurde keine Abrechnung versendet.',
+        'closed' => 'Vorschau der gespeicherten Monatsabrechnung.',
+        'footer' => 'Unverbindliche Vorschau in EUR. Werte können sich bis zum Monatsabschluss ändern. Das Öffnen speichert keinen Abschluss und versendet keine E-Mails.',
+        'error' => 'PDF-Vorschau nicht möglich',
+        'error_help' => 'Bitte korrigiere die folgenden Planungsprobleme und öffne die Vorschau erneut.',
+        'back' => 'Zurück zur Monatsübersicht',
+    ],
     'personal' => [
         'title' => 'Deine Monatsabrechnung :month',
         'scope' => 'Diese Abrechnung enthält nur deine eigenen Kosten, Beiträge und Überweisungen.',

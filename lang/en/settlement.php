@@ -4,6 +4,12 @@
  * Monthly overview page, month closing/reopening and settlement calculation.
  */
 return [
+    'preview' => [
+        'label' => 'PDF preview',
+        'household' => 'Entire household',
+        'participant' => 'For :name',
+        'help' => 'Preview the household statement or a recipient’s PDF in a new tab. Recipient previews follow their “Only own monthly statement” setting. No month is closed and no email is sent.',
+    ],
     'title' => 'Monthly overview',
     'layout' => [
         'edit' => 'Customize view',

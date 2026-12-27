@@ -36,6 +36,21 @@
             <div role="alert" class="hh-warning">{{ $problem }} <a class="hh-link" href="{{ \App\Filament\Resources\Participants\ParticipantResource::getUrl() }}">{{ __('settlement.manage_participants') }}</a></div>
         @else
             <div class="hh-control">
+                <x-filament::dropdown placement="bottom-start" :teleport="true" :shift="true" max-height="24rem">
+                    <x-slot name="trigger">
+                        <x-filament::button color="gray" icon="heroicon-o-eye" :title="__('settlement.preview.help')">{{ __('settlement.preview.label') }}</x-filament::button>
+                    </x-slot>
+                    <x-filament::dropdown.list>
+                        <x-filament::dropdown.list.item tag="a" target="_blank" :href="route('settlements.preview.pdf', ['month' => $month])" icon="heroicon-o-document-text">
+                            {{ __('settlement.preview.household') }}
+                        </x-filament::dropdown.list.item>
+                        @foreach($report['participants'] as $participant)
+                            <x-filament::dropdown.list.item tag="a" target="_blank" :href="route('settlements.participant.preview.pdf', ['month' => $month, 'participant' => $participant['id']])" icon="heroicon-o-user">
+                                {{ __('settlement.preview.participant', ['name' => $participant['name']]) }}
+                            </x-filament::dropdown.list.item>
+                        @endforeach
+                    </x-filament::dropdown.list>
+                </x-filament::dropdown>
                 @if($closing)
                     <span class="hh-badge">{{ __('settlement.closed_badge', ['date' => $closing->closed_at->format('d.m.Y H:i')]) }}</span>
                     <x-filament::button tag="a" href="{{ route('closings.pdf', $closing) }}" icon="heroicon-o-arrow-down-tray">{{ __('settlement.pdf_button') }}</x-filament::button>
