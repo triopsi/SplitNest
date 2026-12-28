@@ -78,13 +78,16 @@ class MonthlyCostSharesChart extends ChartWidget
     }
 
     /**
-     * Chart.js options: legend on the right, euro-formatted tooltips.
+     * Keep the legend beneath narrow charts and format tooltips as euro amounts.
      */
     protected function getOptions(): RawJs
     {
         return RawJs::make(<<<'JS'
             {
                 maintainAspectRatio: false,
+                onResize: (chart, size) => {
+                    chart.options.plugins.legend.position = size.width < 600 ? 'bottom' : 'right';
+                },
                 plugins: {
                     legend: { position: 'right' },
                     tooltip: {

@@ -36,10 +36,9 @@ export const createMonthlyDashboard = (GridStack, initialLayout, messages) => {
                     handle: '.hh-widget-drag',
                     resizable: { handles: 'se' },
                     alwaysShowResizeHandle: true,
-                    columnOpts: { breakpointForWindow: true, breakpoints: [{ w: 767, c: 1 }] },
                 }, this.$refs.grid);
 
-                media = window.matchMedia('(max-width: 767px)');
+                media = window.matchMedia('(max-width: 1279px)');
                 onBreakpoint = () => {
                     if (destroyed || !grid) return;
                     this.mobile = media.matches;
@@ -110,7 +109,7 @@ export const createMonthlyDashboard = (GridStack, initialLayout, messages) => {
 
         /** Restore and persist this user's default layout without affecting any other account. */
         async reset() {
-            if (!grid || this.saving) return;
+            if (!grid || this.saving || this.mobile) return;
             await this.persist(() => this.$wire.resetDashboardLayout());
         },
 
@@ -171,10 +170,10 @@ export const createMonthlyDashboard = (GridStack, initialLayout, messages) => {
 
         /** Fit content-driven cards and close empty rows after content, width or disclosure changes. */
         fitContentWidgets() {
-            if (destroyed || !grid) return;
+            if (destroyed || !grid || this.mobile) return;
             cancelAnimationFrame(contentFrame);
             contentFrame = requestAnimationFrame(() => {
-                if (destroyed || !grid) return;
+                if (destroyed || !grid || this.mobile) return;
                 for (const id of contentWidgets) {
                     const element = this.findWidget(id);
                     if (element) grid.resizeToContent(element);

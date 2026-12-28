@@ -4,12 +4,13 @@ import { createRequire } from 'node:module';
 import { createMonthlyDashboard } from '../resources/js/monthly-dashboard.js';
 
 /** Provide deterministic browser scheduling and a GridStack boundary that rejects use after destruction. */
-function dashboardHarness(t, items = [], { Engine, heights = {} } = {}) {
+function dashboardHarness(t, items = [], { Engine, heights = {}, mobile = false } = {}) {
     const ticks = [];
     const frames = new Map();
     const fitted = [];
     const updates = [];
     const loads = [];
+    const staticStates = [];
     const mediaListeners = new Set();
     let observer;
     let frameId = 0;
@@ -27,7 +28,7 @@ function dashboardHarness(t, items = [], { Engine, heights = {} } = {}) {
         });
     });
     const media = {
-        matches: false,
+        matches: mobile,
         addEventListener: (_event, handler) => mediaListeners.add(handler),
         removeEventListener: (_event, handler) => mediaListeners.delete(handler),
     };
@@ -43,7 +44,7 @@ function dashboardHarness(t, items = [], { Engine, heights = {} } = {}) {
     const grid = {
         getGridItems() { alive(); return items; },
         on() { alive(); },
-        setStatic() { alive(); },
+        setStatic(value) { alive(); staticStates.push(value); },
         resizeToContent(item) {
             alive();
             fitted.push(item.gridstackNode.id);
@@ -65,11 +66,12 @@ function dashboardHarness(t, items = [], { Engine, heights = {} } = {}) {
     component.$refs = { grid: {} };
     component.$nextTick = (callback) => ticks.push(callback);
     return {
-        component, fitted, updates, loads, frames, mediaListeners, layout,
+        component, fitted, updates, loads, frames, mediaListeners, layout, staticStates,
         get observer() { return observer; },
         get initialized() { return initialized; },
         get destroyed() { return destroyed; },
         mount() { component.init(); ticks.splice(0).forEach((callback) => callback()); },
+        breakpoint(matches) { media.matches = matches; mediaListeners.forEach((handler) => handler()); },
         flushFrames() { const queued = [...frames.values()]; frames.clear(); queued.forEach((callback) => callback()); },
     };
 }
@@ -88,6 +90,44 @@ test('content fitting tolerates widgets whose GridStack node has been removed', 
     harness.flushFrames();
 
     assert.deepEqual(harness.fitted, ['transfers', 'participants', 'participants']);
+});
+
+/** Small screens use CSS document flow without measuring or writing desktop grid coordinates. */
+test('mobile mounting never fits desktop rows or saves and resets personal layouts', async (t) => {
+    const item = { gridstackNode: { id: 'income' }, querySelector: () => ({}) };
+    const harness = dashboardHarness(t, [item], { mobile: true });
+    harness.mount();
+    harness.flushFrames();
+    harness.component.edit();
+    await harness.component.save();
+    await harness.component.reset();
+    harness.observer.callback();
+    harness.flushFrames();
+
+    assert.equal(harness.component.editing, false);
+    assert.deepEqual(harness.fitted, []);
+    assert.deepEqual(harness.loads, []);
+    assert.deepEqual(harness.staticStates, [true]);
+});
+
+/** A pending desktop fit must stop on mobile and resume after rotation without discarding unsaved edits. */
+test('breakpoints suspend editing and queued measurements without reloading saved geometry', (t) => {
+    const item = { gridstackNode: { id: 'income' }, querySelector: () => ({}) };
+    const harness = dashboardHarness(t, [item]);
+    harness.mount();
+    harness.component.edit();
+    harness.breakpoint(true);
+    harness.flushFrames();
+    assert.deepEqual(harness.fitted, []);
+    assert.equal(harness.component.mobile, true);
+    assert.equal(harness.component.editing, true);
+    assert.equal(harness.staticStates.at(-1), true);
+
+    harness.breakpoint(false);
+    harness.flushFrames();
+    assert.equal(harness.staticStates.at(-1), false);
+    assert.deepEqual(harness.fitted, ['income']);
+    assert.deepEqual(harness.loads, []);
 });
 
 /** Use the installed layout engine to verify actual repacking after content grows and shrinks. */
