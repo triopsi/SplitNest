@@ -52,6 +52,9 @@ phpunit.xml
 coverage
 coverage.xml
 junit.xml
+test-results
+playwright-report
+playwright.config.js
 
 # Editor, IDE and AI-assistant files are not needed at runtime
 .codex

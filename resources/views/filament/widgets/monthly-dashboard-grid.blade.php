@@ -21,7 +21,7 @@
             <x-filament::button color="gray" icon="heroicon-o-adjustments-horizontal" x-show="!editing && !mobile" x-on:click="edit()" x-bind:disabled="saving">
                 {{ __('settlement.layout.edit') }}
             </x-filament::button>
-            <div class="hh-dashboard-actions" x-show="editing" x-cloak>
+            <div class="hh-dashboard-actions" x-show="editing && !mobile" x-cloak>
                 <x-filament::button icon="heroicon-o-check" x-on:click="save()" x-bind:disabled="saving || mobile">
                     {{ __('settlement.layout.save') }}
                 </x-filament::button>
@@ -46,9 +46,6 @@
                 gs-w="{{ $item['w'] }}" gs-h="{{ $item['h'] }}"
                 gs-min-w="{{ $definition['minW'] }}" gs-min-h="{{ $definition['minH'] }}"
                 gs-max-h="20"
-                @if($item['id'] === 'transfers')
-                    gs-size-to-content="true"
-                @endif
             >
                 <div class="grid-stack-item-content" wire:ignore.self>
                     <button
