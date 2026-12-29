@@ -18,6 +18,7 @@ export default defineConfig({
         command: 'php tests/browser-server.php',
         url: 'http://127.0.0.1:8081/up',
         reuseExistingServer: false,
+        gracefulShutdown: { signal: 'SIGTERM', timeout: 5000 },
         timeout: 60_000,
     },
 });

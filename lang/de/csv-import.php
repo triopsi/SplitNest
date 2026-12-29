@@ -1,0 +1,32 @@
+<?php
+
+/** CSV-Import, Zuordnungsregeln und Fehlermeldungen für Administratoren. */
+return [
+    'uploading' => 'Datei wird hochgeladen…',
+    'title' => 'CSV importieren', 'upload' => '1. Kosten hochladen', 'file' => 'CSV-Datei', 'delimiter' => 'Trennzeichen', 'read' => 'Datei einlesen',
+    'format' => 'UTF-8-CSV mit maximal 1 MiB, 500 Kosten und 50 Spalten. Standard ist das Semikolon des SplitNest-Exports; Komma wird ebenfalls unterstützt. Anführungszeichen, Semikolons und Zeilenumbrüche innerhalb korrekt zitierter Felder bleiben erhalten. Beträge mit Komma oder Punkt ohne Tausendertrennzeichen. Text wird wörtlich gespeichert; Formeln werden niemals ausgeführt. Schutz-Apostrophe aus einem Export bleiben als Text erhalten.',
+    'columns' => '2. Spalten zuordnen', 'columns_help' => 'Pflichtfelder sind mit * markiert. Deutsche/englische Exportüberschriften und technische Feldnamen werden erkannt. ID, nächste Abrechnung und nächster Betrag werden ignoriert. Fehlende optionale Spalten bedeuten: kein Budget, keine Preisänderungen/Notizen/Endmonat und Berechnung bei Fälligkeit. Anteile: Alex | Sam bzw. Alex (60%) | Sam (40%). Preisänderungen: 2027-03: 25,99 EUR | 2027-09: 28,00 EUR. Aufteilung: equal, income, percentage, personal; Berechnung: due oder monthly. Übersetzte Exportwerte funktionieren ebenfalls.',
+    'unmapped' => 'Diese Spalte nicht importieren', 'map' => 'Weiter zu den Zuordnungen', 'references' => '3. Personen und Budgets zuordnen',
+    'references_help' => 'Jede Zuordnung prüfen. Nur eindeutige Namen werden vorgeschlagen, unabhängig von Großschreibung und äußeren Leerzeichen. Doppelte Namen benötigen eine bewusste Auswahl. Zahlen aus der CSV sind Bezeichnungen, niemals lokale IDs. Doppelte Namen in der Datei bei Bedarf unterschiedlich benennen; Namen mit | sind aus einer mehrdeutigen exportierten Personenliste nicht auflösbar. Fehlende Personen/Budgets separat anlegen und diesen Schritt erneut laden.',
+    'choose' => 'Lokales Ziel auswählen', 'kinds' => ['payer' => 'Bezahler', 'participant' => 'Teilnehmer', 'budget' => 'Budget / Spartopf'],
+    'mode' => 'Importmodus', 'modes' => ['new' => 'Nur neue Kosten hinzufügen (empfohlen)', 'all' => 'Alle Kosten hinzufügen', 'replace' => 'Alle Kosten ersetzen'],
+    'mode_help' => ['new' => 'Vorhandene Treffer bleiben unverändert. Identische Wiederholungen in der Datei werden ebenfalls übersprungen.', 'all' => 'Jede gültige Zeile wird als eigener Kostenpunkt angelegt, auch bei bewussten Duplikaten.', 'replace' => 'Eindeutige Treffer aktualisieren, neue Kosten anlegen und alle übrigen Kosten entfernen. Verknüpfte Erstattungen verhindern das Entfernen.'],
+    'matching' => 'Ein Treffer benötigt denselben Kostennamen (ohne Großschreibung/äußere Leerzeichen), zugeordneten Bezahler, ersten Monat und dasselbe Intervall. CSV-IDs werden nie übernommen. Betrag, Anteile, Notizen und Budgets ändern diese Identität nicht. Mehrdeutige vorhandene Treffer oder widersprüchliche Wiederholungen müssen korrigiert werden; Ersetzen erlaubt keine wiederholte Identität. Eindeutige Treffer behalten beim Ersetzen ihre lokale ID und Erstattungen. Eine geänderte Identität erzeugt neue Kosten und verschiebt keine Erstattungen.',
+    'preview' => '4. Importvorschau', 'preview_help' => 'Es wurde noch nichts gespeichert. Jede Zeile, ihre Konfiguration und alle geplanten Entfernungen prüfen. Alle Zeilen müssen gültig sein; bei einem Fehler bleibt alles unverändert. Gespeicherte Monatsabschlüsse bleiben erhalten.',
+    'row' => 'CSV-Zeile', 'result' => 'Ergebnis', 'details' => 'Konfiguration / Fehler', 'configuration' => 'Importierte Konfiguration anzeigen',
+    'actions' => ['create' => 'Anlegen', 'update' => 'Bestehenden Eintrag ersetzen', 'skip' => 'Überspringen', 'error' => 'Fehler', 'remove' => 'Entfernen'],
+    'apply' => 'Diese Vorschau übernehmen', 'cancel' => 'Import abbrechen', 'confirm_replace' => 'Ich habe alle Ersetzungen und Entfernungen geprüft und möchte die gesamte Kostenkonfiguration ersetzen.',
+    'confirm_heading' => 'Geprüften CSV-Import übernehmen?', 'confirm_description' => 'Die gesamte Vorschau wird in einer Transaktion übernommen. Bei geänderten Dateien, Zuordnungen oder Haushaltsdaten ist eine neue Vorschau erforderlich.',
+    'confirm_required' => 'Das Ersetzen der gesamten Kostenkonfiguration zuerst ausdrücklich bestätigen.', 'preview_required' => 'Vor dem Import eine gültige Vorschau erstellen.',
+    'success' => 'Kosten erfolgreich importiert.', 'failed' => 'Der Import ist fehlgeschlagen. Alle Änderungen wurden zurückgenommen. Bitte erneut eine Vorschau erstellen und versuchen.',
+    'expired' => 'Die Upload-Sitzung ist abgelaufen. Bitte die Datei erneut einlesen.', 'stale' => 'Datei, Zuordnungen oder Haushaltsdaten wurden geändert. Bitte eine neue Vorschau erstellen und prüfen.',
+    'fix_errors' => 'Alle Zeilenfehler und geschützten Entfernungen vor dem Import auflösen. Es wurde nichts geändert.',
+    'invalid_file' => 'Eine UTF-8-CSV bis 1 MiB ohne NUL-Zeichen und mit unterstütztem Trennzeichen verwenden.',
+    'quoting' => 'Ungültige CSV-Anführungszeichen. Ganze Felder zitieren und Anführungszeichen darin verdoppeln.', 'limits' => 'Grenze überschritten: 500 Kosten, 50 Spalten und 16 KiB pro Feld.',
+    'headers_error' => 'Die Datei benötigt eindeutige, nicht leere Überschriften und mindestens eine Kostenzeile.', 'column_count' => 'Die Feldanzahl stimmt nicht mit der Kopfzeile überein.',
+    'line' => 'Zeile :line', 'duplicate_column' => 'Jede Quellspalte höchstens einem Konfigurationsfeld zuordnen.',
+    'reference_error' => 'Ein vorhandenes lokales Ziel für „:name“ auswählen.', 'ambiguous' => 'Mehrdeutige Kostenidentität. Doppelte Namen/Zeitpläne korrigieren oder bewusst alle Zeilen hinzufügen.',
+    'linked' => '„:name“ kann wegen verknüpfter Erstattungen nicht entfernt werden. Eine passende Zeile beibehalten oder die Erstattungen zuerst neu zuordnen.', 'protected' => 'Entfernen wegen verknüpfter Erstattungen gesperrt',
+    'currency_error' => 'Nur EUR wird unterstützt.', 'interval_error' => 'Intervall 0, 1, 3, 4, 6 oder 12 verwenden.', 'prices_error' => 'Preisänderungen wie 2027-03: 25,99 EUR verwenden, getrennt durch |.',
+    'accounting_error' => 'due oder monthly bzw. die exportierte Berechnungsbezeichnung verwenden.',
+];

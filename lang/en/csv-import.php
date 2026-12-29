@@ -1,0 +1,32 @@
+<?php
+
+/** Administrator-facing CSV workflow, matching policy and validation messages. */
+return [
+    'uploading' => 'Uploading file…',
+    'title' => 'Import CSV', 'upload' => '1. Upload costs', 'file' => 'CSV file', 'delimiter' => 'Separator', 'read' => 'Read file',
+    'format' => 'UTF-8 CSV, up to 1 MiB, 500 costs and 50 columns. Semicolon is the default SplitNest export format; comma is also supported. Quotes, semicolons and line breaks inside quoted cells are preserved. Amounts use comma or dot decimals without thousands separators. Text is stored literally; formulas are never executed. Spreadsheet-protection apostrophes from an export remain literal text.',
+    'columns' => '2. Assign columns', 'columns_help' => 'Required fields are marked *. German/English SplitNest export headers and canonical field names are recognized. ID, next billing and next amount are ignored. Missing optional columns use no budget/price changes/notes/end date and billing on the due date. Shares: Alex | Sam, or Alex (60%) | Sam (40%) for percentages. Price changes: 2027-03: 25.99 EUR | 2027-09: 28.00 EUR. Split values: equal, income, percentage, personal; calculation: due or monthly. Exported translated values also work.',
+    'unmapped' => 'Do not import this column', 'map' => 'Continue to references', 'references' => '3. Assign people and budgets',
+    'references_help' => 'Review every assignment. Only a unique name (ignoring case and surrounding whitespace) is suggested. Duplicate names need an explicit selection. Numbers in CSV are labels, never local IDs. For duplicate names, rename labels in the CSV to distinguish them; names containing | cannot be resolved from an ambiguous exported share list. Create missing people/budgets separately, then reload this step.',
+    'choose' => 'Choose a local destination', 'kinds' => ['payer' => 'Payer', 'participant' => 'Participant', 'budget' => 'Budget / savings pot'],
+    'mode' => 'Import mode', 'modes' => ['new' => 'Add only new costs (recommended)', 'all' => 'Add all costs', 'replace' => 'Replace all costs'],
+    'mode_help' => ['new' => 'Skip existing matches unchanged; identical repeated CSV rows are skipped too.', 'all' => 'Create a separate cost for every valid row, including deliberate duplicates.', 'replace' => 'Update unique matches in place, create new costs and remove every unmatched current cost. Linked reimbursements block removal.'],
+    'matching' => 'Matching uses cost name (ignoring case and surrounding whitespace), assigned payer, first month and interval. CSV IDs are never trusted. Amounts, shares, notes and budgets do not change this identity. Multiple existing matches or conflicting repeated input rows require correction; replacement rejects repeated identities. Unique replacement matches retain their local IDs and reimbursements. Changing an identity creates a new cost; it does not move reimbursements to it.',
+    'preview' => '4. Preview import', 'preview_help' => 'Nothing has been written yet. Review every row, its configuration and all proposed removals. All rows must be valid; a failure writes nothing. Saved monthly statements stay unchanged.',
+    'row' => 'CSV line', 'result' => 'Result', 'details' => 'Configuration / errors', 'configuration' => 'Show imported configuration',
+    'actions' => ['create' => 'Create', 'update' => 'Replace in place', 'skip' => 'Skip', 'error' => 'Error', 'remove' => 'Remove'],
+    'apply' => 'Apply this preview', 'cancel' => 'Cancel import', 'confirm_replace' => 'I have reviewed all replacements and removals and want to replace the entire cost configuration.',
+    'confirm_heading' => 'Apply the reviewed CSV import?', 'confirm_description' => 'This applies the complete preview in one transaction. If the file, assignments or current household data changed, you must preview again.',
+    'confirm_required' => 'Explicitly confirm replacement of the complete cost configuration first.', 'preview_required' => 'Create a valid preview before importing.',
+    'success' => 'Costs imported successfully.', 'failed' => 'The import failed. All changes were rolled back. Please create a new preview and try again.',
+    'expired' => 'The upload session expired. Please read the file again.', 'stale' => 'The source, assignments or household data changed. Create and review a new preview.',
+    'fix_errors' => 'Resolve every row error and protected removal before importing. Nothing has been changed.',
+    'invalid_file' => 'Use a UTF-8 CSV file no larger than 1 MiB without NUL bytes and a supported separator.',
+    'quoting' => 'Malformed CSV quoting. Quote complete fields and escape a quote as two quotes.', 'limits' => 'Limit exceeded: 500 costs, 50 columns and 16 KiB per cell.',
+    'headers_error' => 'The file needs unique, nonempty headers and at least one cost row.', 'column_count' => 'The number of fields does not match the header.',
+    'line' => 'Line :line', 'duplicate_column' => 'Assign each source column to at most one configuration field.',
+    'reference_error' => 'Select an existing local destination for “:name”.', 'ambiguous' => 'Ambiguous cost identity. Correct duplicate names/schedules or use append-all deliberately.',
+    'linked' => '“:name” cannot be removed because reimbursements reference it. Keep a matching row or reassign those reimbursements first.', 'protected' => 'Removal blocked: linked reimbursements',
+    'currency_error' => 'Only EUR is supported.', 'interval_error' => 'Use interval 0, 1, 3, 4, 6 or 12.', 'prices_error' => 'Use price changes such as 2027-03: 25.99 EUR, separated by |.',
+    'accounting_error' => 'Use due or monthly, or an exported calculation label.',
+];

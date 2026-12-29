@@ -18,8 +18,13 @@ $database = tempnam(sys_get_temp_dir(), 'splitnest-browser-');
 if ($database === false) {
     throw new RuntimeException('Cannot create a disposable browser database.');
 }
+foreach (['app/private', 'app/public', 'framework/views', 'framework/cache/data', 'framework/sessions', 'logs'] as $directory) {
+    mkdir($database.'.storage/'.$directory, 0700, true);
+}
 foreach ([
-    'APP_ENV' => 'testing',
+    'APP_ENV' => 'browser',
+    'LARAVEL_STORAGE_PATH' => $database.'.storage',
+    'FILESYSTEM_DISK' => 'local',
     'APP_URL' => 'http://127.0.0.1:8081',
     'ASSET_URL' => 'http://127.0.0.1:8081',
     'APP_LOCALE' => 'de',
@@ -40,6 +45,14 @@ foreach ([
 }
 register_shutdown_function(static function () use ($database): void {
     foreach (glob($database.'*') as $file) {
+        if (is_dir($file)) {
+            foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($file, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::CHILD_FIRST) as $entry) {
+                $entry->isDir() ? rmdir($entry->getPathname()) : unlink($entry->getPathname());
+            }
+            rmdir($file);
+
+            continue;
+        }
         @unlink($file);
     }
 });
