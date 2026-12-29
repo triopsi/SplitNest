@@ -193,6 +193,26 @@ class ExpenseCsvImportPageTest extends TestCase
         $this->assertDatabaseCount('expenses', 2);
     }
 
+    /** The session must contain only an owned temporary-file reference, keeping CSV bodies out of cookie sessions. */
+    public function test_session_keeps_only_small_source_metadata(): void
+    {
+        $page = $this->upload();
+        $draft = session()->get('expense-csv-import.'.auth()->id().'.'.$page->get('token'));
+        $this->assertSame(['file', 'delimiter'], array_keys($draft));
+        $this->assertLessThan(1024, strlen(json_encode($draft)));
+        $this->assertArrayNotHasKey('csv', $draft);
+        $page->call('mapReferences')->call('previewImport')->assertHasNoErrors();
+    }
+
+    /** Removed temporary uploads must report expiry without applying the formerly accepted preview. */
+    public function test_removed_temporary_source_cannot_be_applied(): void
+    {
+        $page = $this->upload()->call('mapReferences')->call('previewImport');
+        $page->get('file')->delete();
+        $page->callAction('applyImport')->assertHasErrors(['file']);
+        $this->assertDatabaseCount('expenses', 0);
+    }
+
     /** A stale server draft must report a useful error rather than applying a remembered browser preview. */
     public function test_expired_upload_draft_cannot_be_applied(): void
     {

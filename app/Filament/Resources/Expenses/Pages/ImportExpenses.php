@@ -17,6 +17,7 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Locked;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\WithFileUploads;
 use Throwable;
 
@@ -29,6 +30,7 @@ class ImportExpenses extends Page
 
     protected string $view = 'filament.expense-csv-import';
 
+    /** @var TemporaryUploadedFile|null */
     public $file;
 
     public string $delimiter = ';';
@@ -77,9 +79,9 @@ class ImportExpenses extends Page
     {
         $this->administrator();
         $this->validate(['file' => ['required', 'file', 'max:1024', 'extensions:csv,txt'], 'delimiter' => ['required', Rule::in([';', ','])]]);
-        $csv = file_get_contents($this->file->getRealPath());
+        $csv = $this->file->get();
         $document = app(ExpenseCsvReader::class)->read($csv, $this->delimiter);
-        session()->put($this->sessionKey(), ['csv' => $csv, 'delimiter' => $this->delimiter]);
+        session()->put($this->sessionKey(), ['file' => $this->file->getFilename(), 'delimiter' => $this->delimiter]);
         $this->headers = $document['headers'];
         $this->columns = app(ExpenseCsvImport::class)->columns($this->headers);
         $this->referenceLabels = $this->references = [];
@@ -197,11 +199,15 @@ class ImportExpenses extends Page
     {
         $this->administrator();
         $draft = session()->get($this->sessionKey());
-        if (! is_array($draft) || ! isset($draft['csv'], $draft['delimiter'])) {
+        if (! is_array($draft) || ! isset($draft['file'], $draft['delimiter'])) {
+            throw ValidationException::withMessages(['file' => __('csv-import.expired')]);
+        }
+        $file = TemporaryUploadedFile::createFromLivewire($draft['file']);
+        if (! $file->exists()) {
             throw ValidationException::withMessages(['file' => __('csv-import.expired')]);
         }
 
-        return $draft;
+        return ['csv' => $file->get(), 'delimiter' => $draft['delimiter'], ...isset($draft['digest']) ? ['digest' => $draft['digest']] : []];
     }
 
     /** Enforce administrator access on every mutating action, including direct Livewire requests. */
