@@ -11,9 +11,14 @@ use App\Models\User;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Exceptions;
+use Illuminate\Support\Facades\Storage;
+use Livewire\Features\SupportFileUploads\FileUploadConfiguration;
 use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
+use Mockery;
+use RuntimeException;
 use Tests\TestCase;
 
 /** Exercise the real administrator CSV workflow, including cancellation, preview integrity and upload boundaries. */
@@ -67,11 +72,39 @@ class ExpenseCsvImportPageTest extends TestCase
             ->assertSet('referencesMapped', true)->call('previewImport')->assertHasNoErrors()
             ->assertSet('preview.counts.create', 1);
         $this->assertDatabaseCount('expenses', 0);
+        $source = $page->get('file');
+        $storage = FileUploadConfiguration::storage();
+        $path = FileUploadConfiguration::path($source->getFilename(), false);
+        $storage->assertExists([$path, $path.'.json']);
+        $token = $page->get('token');
+
+        $page->callAction('applyImport')->assertHasNoErrors()->assertRedirect(ExpenseResource::getUrl());
+
+        $storage->assertMissing([$path, $path.'.json']);
+        $this->assertNull(session()->get('expense-csv-import.'.auth()->id().'.'.$token));
+
+        $this->assertDatabaseCount('expenses', 1);
+        $this->assertSame(1250, Expense::sole()->amount_cents);
+    }
+
+    /** A storage failure after commit must be reported without falsely reporting a failed import. */
+    public function test_cleanup_failure_does_not_invalidate_a_committed_import(): void
+    {
+        $page = $this->upload()->call('mapReferences')->call('previewImport')->assertHasNoErrors();
+        $token = $page->get('token');
+        $path = FileUploadConfiguration::path($page->get('file')->getFilename(), false);
+        $storage = FileUploadConfiguration::storage();
+        $failingStorage = Mockery::mock($storage);
+        $failingStorage->shouldReceive('delete')->once()->with([$path, $path.'.json'])->andReturn(false);
+        Storage::set(FileUploadConfiguration::disk(), $failingStorage);
+        Exceptions::fake();
 
         $page->callAction('applyImport')->assertHasNoErrors()->assertRedirect(ExpenseResource::getUrl());
 
         $this->assertDatabaseCount('expenses', 1);
-        $this->assertSame(1250, Expense::sole()->amount_cents);
+        $this->assertNull(session()->get('expense-csv-import.'.auth()->id().'.'.$token));
+        $storage->assertExists([$path, $path.'.json']);
+        Exceptions::assertReported(RuntimeException::class);
     }
 
     /** Reading, mapping and cancelling must leave the entire household unchanged and discard the draft. */
@@ -79,11 +112,50 @@ class ExpenseCsvImportPageTest extends TestCase
     {
         $page = $this->upload()->call('mapReferences')->call('previewImport')->assertHasNoErrors();
         $token = $page->get('token');
+        $storage = FileUploadConfiguration::storage();
+        $path = FileUploadConfiguration::path($page->get('file')->getFilename(), false);
+        $storage->assertExists([$path, $path.'.json']);
+        $unrelatedPath = FileUploadConfiguration::path('unrelated.csv', false);
+        $storage->put($unrelatedPath, 'another draft');
 
         $page->call('cancelImport')->assertRedirect(ExpenseResource::getUrl());
 
         $this->assertDatabaseCount('expenses', 0);
         $this->assertNull(session()->get('expense-csv-import.'.auth()->id().'.'.$token));
+        $storage->assertMissing([$path, $path.'.json']);
+        $storage->assertExists($unrelatedPath);
+    }
+
+    /** Cancelling a component from another authenticated user must not delete its source. */
+    public function test_another_administrator_cannot_delete_someone_elses_draft(): void
+    {
+        $page = $this->upload();
+        $storage = FileUploadConfiguration::storage();
+        $path = FileUploadConfiguration::path($page->get('file')->getFilename(), false);
+        $storage->assertExists([$path, $path.'.json']);
+        $this->actingAs(User::factory()->create(['is_admin' => true]));
+
+        $page->call('cancelImport')->assertRedirect(ExpenseResource::getUrl());
+
+        $storage->assertExists([$path, $path.'.json']);
+        $this->assertDatabaseCount('expenses', 0);
+    }
+
+    /** Cancelling an expired upload must be harmless and clear its former draft. */
+    public function test_cancel_clears_an_already_missing_source(): void
+    {
+        $page = $this->upload();
+        $token = $page->get('token');
+        $source = $page->get('file');
+        $storage = FileUploadConfiguration::storage();
+        $path = FileUploadConfiguration::path($source->getFilename(), false);
+        $source->delete();
+
+        $page->call('cancelImport')->assertRedirect(ExpenseResource::getUrl());
+
+        $storage->assertMissing([$path, $path.'.json']);
+        $this->assertNull(session()->get('expense-csv-import.'.auth()->id().'.'.$token));
+        $this->assertDatabaseCount('expenses', 0);
     }
 
     /** A forged apply action without a preview must fail even when called directly by an administrator. */
@@ -184,13 +256,17 @@ class ExpenseCsvImportPageTest extends TestCase
     public function test_stale_preview_can_be_reviewed_and_retried_without_a_stuck_modal(): void
     {
         $page = $this->upload()->call('mapReferences')->call('previewImport');
+        $storage = FileUploadConfiguration::storage();
+        $path = FileUploadConfiguration::path($page->get('file')->getFilename(), false);
         $person = Participant::sole();
         Expense::create(['name' => 'Concurrent cost', 'payer_id' => $person->id, 'amount_cents' => 100, 'interval_months' => 1, 'start_month' => '2027-01', 'split_mode' => 'personal', 'shares' => [['participant_id' => $person->id]]]);
         $page->callAction('applyImport')->assertHasErrors(['preview'])->assertSet('mountedActions', []);
         $this->assertDatabaseCount('expenses', 1);
+        $storage->assertExists([$path, $path.'.json']);
         $page->call('previewImport')->assertHasNoErrors()->callAction('applyImport')
             ->assertHasNoErrors()->assertRedirect(ExpenseResource::getUrl());
         $this->assertDatabaseCount('expenses', 2);
+        $storage->assertMissing([$path, $path.'.json']);
     }
 
     /** The session must contain only an owned temporary-file reference, keeping CSV bodies out of cookie sessions. */
