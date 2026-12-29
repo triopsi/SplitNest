@@ -17,8 +17,10 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Locked;
+use Livewire\Features\SupportFileUploads\FileUploadConfiguration;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\WithFileUploads;
+use RuntimeException;
 use Throwable;
 
 /** Guide administrators through upload, column/reference mapping and an explicitly confirmed CSV preview. */
@@ -158,7 +160,7 @@ class ImportExpenses extends Page
                     $this->unmountAction();
                     throw ValidationException::withMessages(['preview' => __('csv-import.failed')]);
                 }
-                session()->forget($this->sessionKey());
+                $this->discardDraft();
                 Notification::make()->success()->title(__('csv-import.success'))->send();
                 $this->redirect(ExpenseResource::getUrl());
             });
@@ -168,8 +170,30 @@ class ImportExpenses extends Page
     public function cancelImport(): void
     {
         $this->administrator();
-        session()->forget($this->sessionKey());
+        $this->discardDraft();
         $this->redirect(ExpenseResource::getUrl());
+    }
+
+    /** Remove only the authenticated page's accepted source and its upload metadata, without undoing a committed import. */
+    protected function discardDraft(): void
+    {
+        $draft = session()->pull($this->sessionKey());
+        $this->file = null;
+        $filename = is_array($draft) ? ($draft['file'] ?? null) : null;
+
+        if (! is_string($filename) || $filename === '' || basename($filename) !== $filename) {
+            return;
+        }
+
+        try {
+            $path = FileUploadConfiguration::path($filename, false);
+
+            if (! FileUploadConfiguration::storage()->delete([$path, $path.'.json'])) {
+                report(new RuntimeException('Unable to delete the temporary expense CSV draft.'));
+            }
+        } catch (Throwable $exception) {
+            report($exception);
+        }
     }
 
     /** Supply local choices and canonical import fields without exposing arbitrary database queries.
