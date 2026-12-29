@@ -39,6 +39,9 @@ class ManageExpenses extends ManageRecords
     {
         return [
             CreateAction::make(),
+            Action::make('importCsv')->label(__('csv-import.title'))
+                ->icon('heroicon-o-arrow-up-tray')->color('gray')
+                ->url(ExpenseResource::getUrl('import')),
             Action::make('exportCsv')->label(__('expenses.export.label'))
                 ->icon('heroicon-o-arrow-down-tray')->color('gray')
                 ->tooltip(__('expenses.export.help'))

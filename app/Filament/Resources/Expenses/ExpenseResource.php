@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Expenses;
 
+use App\Filament\Resources\Expenses\Pages\ImportExpenses;
 use App\Filament\Resources\Expenses\Pages\ManageExpenses;
 use App\Filament\Support\ScheduleFields;
 use App\Models\Expense;
@@ -237,6 +238,6 @@ class ExpenseResource extends Resource
      */
     public static function getPages(): array
     {
-        return ['index' => ManageExpenses::route('/')];
+        return ['index' => ManageExpenses::route('/'), 'import' => ImportExpenses::route('/import')];
     }
 }
