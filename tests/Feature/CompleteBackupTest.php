@@ -117,10 +117,12 @@ class CompleteBackupTest extends TestCase
         $this->assertGreaterThan(61, Budget::factory()->create()->id);
     }
 
-    /** Every application table must be backed up or explicitly classified as disposable runtime state. */
+    /** Every application table must be backed up or explicitly classified as installation-specific runtime state.
+     * Expects reminder leases and delivery history to stay on their originating installation, like queued mail jobs.
+     */
     public function test_backup_inventory_accounts_for_every_application_table(): void
     {
-        $runtimeTables = ['migrations', 'cache', 'cache_locks', 'jobs', 'job_batches', 'failed_jobs', 'sessions', 'password_reset_tokens'];
+        $runtimeTables = ['migrations', 'cache', 'cache_locks', 'jobs', 'job_batches', 'failed_jobs', 'sessions', 'password_reset_tokens', 'closing_reminder_deliveries'];
         $durableTables = array_values(array_diff(Schema::getTableListing(schemaQualified: false), $runtimeTables));
         sort($durableTables);
         $backedUpTables = HouseholdBackup::TABLES;

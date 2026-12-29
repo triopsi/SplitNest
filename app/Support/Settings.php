@@ -32,6 +32,21 @@ final class Settings
     }
 
     /**
+     * Read the opt-in schedule without silently correcting invalid persisted values.
+     *
+     * @return array{enabled: bool, day: string, time: string, target: string}
+     */
+    public static function closingReminder(): array
+    {
+        return [
+            'enabled' => self::get('closing_reminder_enabled', '0') === '1',
+            'day' => self::get('closing_reminder_day', '1'),
+            'time' => self::get('closing_reminder_time', '09:00'),
+            'target' => self::get('closing_reminder_target', 'previous'),
+        ];
+    }
+
+    /**
      * Whether Gravatar avatars are shown for users and participants.
      */
     public static function gravatarEnabled(): bool

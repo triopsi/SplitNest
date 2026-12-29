@@ -6,6 +6,7 @@ use App\Support\Settings;
 use BackedEnum;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
@@ -18,6 +19,7 @@ use Filament\Schemas\Contracts\HasSchemas;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 /**
  * System settings page: household-wide switches such as Gravatar avatars.
@@ -69,6 +71,7 @@ class SystemSettings extends Page implements HasSchemas
             'gravatar_enabled' => Settings::gravatarEnabled(),
             'gravatar_style' => Settings::gravatarStyle(),
             'mail_body' => Settings::mailBody(),
+            ...collect(Settings::closingReminder())->mapWithKeys(fn (mixed $value, string $key): array => ['closing_reminder_'.$key => $value])->all(),
         ]);
     }
 
@@ -107,6 +110,30 @@ class SystemSettings extends Page implements HasSchemas
                                         ->helperText(__('settings.gravatar_style_hint')),
                                 ]),
                         ]),
+                    Tab::make(__('settings.closing_reminders'))
+                        ->icon(Heroicon::OutlinedBell)
+                        ->schema([
+                            Section::make(__('settings.closing_reminders'))
+                                ->contained(false)
+                                ->description(__('settings.closing_reminder_hint', ['timezone' => config('app.timezone')]))
+                                ->schema([
+                                    Toggle::make('closing_reminder_enabled')
+                                        ->label(__('settings.closing_reminder_enabled'))->live(),
+                                    Select::make('closing_reminder_target')
+                                        ->label(__('settings.closing_reminder_target'))
+                                        ->options(__('settings.closing_reminder_targets'))->required()
+                                        ->visible(fn (Get $get): bool => (bool) $get('closing_reminder_enabled')),
+                                    Select::make('closing_reminder_day')
+                                        ->label(__('settings.closing_reminder_day'))
+                                        ->options(array_combine(range(1, 31), range(1, 31)))->required()
+                                        ->rules(['integer', 'between:1,31'])
+                                        ->visible(fn (Get $get): bool => (bool) $get('closing_reminder_enabled')),
+                                    TextInput::make('closing_reminder_time')->type('time')
+                                        ->label(__('settings.closing_reminder_time'))
+                                        ->required()->rules(['date_format:H:i'])
+                                        ->visible(fn (Get $get): bool => (bool) $get('closing_reminder_enabled')),
+                                ]),
+                        ]),
                     Tab::make(__('settings.closing_mail'))
                         ->icon(Heroicon::OutlinedEnvelope)
                         ->schema([
@@ -128,10 +155,20 @@ class SystemSettings extends Page implements HasSchemas
     {
         abort_unless(Auth::user()?->is_admin === true, 403);
         $state = $this->form->getState();
-        Settings::set('dashboard_open_month', ($state['dashboard_open_month'] ?? true) ? '1' : '0');
-        Settings::set('gravatar_enabled', ($state['gravatar_enabled'] ?? false) ? '1' : '0');
-        Settings::set('gravatar_style', $state['gravatar_style'] ?? Settings::gravatarStyle());
-        Settings::set('mail_body', $state['mail_body'] ?? __('mail.default_body'));
+        DB::transaction(function () use ($state): void {
+            Settings::set('dashboard_open_month', ($state['dashboard_open_month'] ?? true) ? '1' : '0');
+            Settings::set('gravatar_enabled', ($state['gravatar_enabled'] ?? false) ? '1' : '0');
+            Settings::set('gravatar_style', $state['gravatar_style'] ?? Settings::gravatarStyle());
+            Settings::set('mail_body', $state['mail_body'] ?? __('mail.default_body'));
+            $previous = Settings::closingReminder();
+            Settings::set('closing_reminder_enabled', ($state['closing_reminder_enabled'] ?? false) ? '1' : '0');
+            foreach (['day', 'time', 'target'] as $key) {
+                Settings::set('closing_reminder_'.$key, (string) ($state['closing_reminder_'.$key] ?? $previous[$key]));
+            }
+            if (Settings::closingReminder() !== $previous) {
+                DB::table('closing_reminder_deliveries')->whereNull('sent_at')->delete();
+            }
+        });
         Notification::make()->success()->title(__('settings.saved'))->send();
     }
 }

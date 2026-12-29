@@ -20,7 +20,7 @@ SplitNest helps shared households split expenses fairly, track their budget and 
 
 [![SplitNest preview: monthly overview, shared cost breakdown, year planning, PDF statements and passkey sign-in](.github/assets/splitnest-preview.png)](.github/assets/splitnest-preview.png)
 
-[Quick start](#quick-start) · [Budgets & transfers](#budgets-reimbursements-and-planned-transfers) · [Joint account](#joint-account-contributions) · [Account forecasts](#account-balances-and-overdraft-forecasts) · [Monthly statements](#personal-monthly-statements) · [HTTPS & reverse proxy](#https--reverse-proxy) · [Updates](#updates) · [User management](#user-management-from-the-console) · [Backups](#backups) · [Development](#development)
+[Quick start](#quick-start) · [Budgets & transfers](#budgets-reimbursements-and-planned-transfers) · [Joint account](#joint-account-contributions) · [Account forecasts](#account-balances-and-overdraft-forecasts) · [Monthly statements](#personal-monthly-statements) · [HTTPS & reverse proxy](#https--reverse-proxy) · [Reminders](#optional-closing-reminders) · [Updates](#updates) · [User management](#user-management-from-the-console) · [Backups](#backups) · [Development](#development)
 
 ## Quick start
 
@@ -78,6 +78,7 @@ The example is for a local HTTP setup. For a server or passkeys, continue with H
 - **Export costs as CSV** — download all costs matching the current search and filters under **Costs → Export CSV**, across all pages and in the current grouping and sort order. The file streams directly over an administrator-protected download link. Includes payers, schedules, split rules, budgets, notes and price changes. UTF-8 CSV with a semicolon separator and localized decimal amounts works with Excel and LibreOffice; this exports expense configuration, not a monthly settlement or backup.
 - **Preview statements before closing** — use **PDF preview** in the monthly overview to open the household PDF or the PDF a participant would receive in a new tab. Recipient previews respect the **Only own monthly statement** preference. Drafts are clearly marked; opening a preview creates no closing and sends no email. A closed month uses its saved snapshot.
 - **Close a month** — save a snapshot, generate a PDF statement and send it by e-mail. Reopen a month when something needs correcting.
+- **Remember open monthly plans** — opt into administrator e-mail reminders for the current or previous month, with a configurable day and time. Closed months are skipped and successful reminders are deduplicated.
 - **Limit a participant's statement** — send only their own cost shares, contributions and directly involving transfers.
 - **Navigate monthly plans** — use previous/next arrows and links to the next six months. By default, opening the overview starts with the first open month from today; change this under **Settings → Monthly overview**. Explicit month selections and saved statement links still work.
 - **Understand the settlement** — the cost table totals all assigned shares per person, including budget funds and reimbursements, alongside the full cost total. The payment widget explains how private balancing relates to those shares and joint-account contributions.
@@ -259,6 +260,31 @@ To send invitations, password resets and monthly statements, add your SMTP setti
 
 Port `587` typically uses `smtp` with automatic STARTTLS; for implicit TLS on port `465`, use `smtps`. Without SMTP settings, messages are written to the container log instead of sent.
 
+### Optional closing reminders
+
+In **Settings → Closing reminders**, enable reminders and choose the **current calendar month** (for example, on the 25th as an advance reminder) or the **previous calendar month** (for example, on the 1st to catch unfinished closings). They are **disabled by default**. Only administrators receive reminders, individually, in their account language, with a link to the monthly overview. Reminders never close a month and contain no financial amounts or statement PDFs. The existing closing e-mails remain unchanged.
+
+Set a day from **1–31** and a time. The app uses `APP_TIMEZONE` (default `Europe/Berlin`). Days missing from a short month fall on its last day: day 31 means February 28 or 29. A missed run is caught up when the scheduler next runs during that calendar month. If the scheduler is offline for the whole month, it does not generate reminders retrospectively for every missed month. During a daylight-saving gap, the reminder becomes due at the first available time after the chosen time.
+
+Closed months are skipped. A successful reminder is recorded per target month and administrator e-mail address, so repeated runs, repeated clock hours and schedule edits do not send it again. New administrator mailboxes can receive their own reminder. Failed sends are logged without financial data and retried after **15 minutes**, including over a month/year boundary. Disabling reminders or changing their schedule cancels pending retries. After SMTP accepts a message, a process crash before recording success can still cause a retry; delivery cannot be guaranteed exactly once across an external mail server and the database.
+
+**Enable the scheduler on your server.** Configure [SMTP](#e-mail), then add this to the Docker host's crontab, adjusting the Compose directory and log path:
+
+```cron
+* * * * * cd /opt/splitnest && docker compose exec -T app php artisan schedule:run >> /var/log/splitnest-scheduler.log 2>&1
+```
+
+The app container does not start a scheduler automatically. No queue worker is required. Native Laravel installations can call `php artisan schedule:run` from their project directory every minute; for local development, use `php artisan schedule:work`. See the [Laravel scheduler documentation](https://laravel.com/docs/13.x/scheduling#running-the-scheduler).
+
+To check the registered schedule or run the due reminders manually:
+
+```sh
+docker compose exec app php artisan schedule:list
+docker compose exec app php artisan splitnest:remind-closings
+```
+
+The manual command respects the same opt-in, due time, closed-month checks and deduplication. It does not force an early reminder. Check `docker compose logs app` or the application's configured log destination for failed sends. Reminder delivery history belongs to the installation and is excluded from the portable application ZIP; full database backups include it.
+
 ### Language
 
 ```yaml
@@ -328,6 +354,7 @@ Run `docker compose up -d`, then open [localhost:8080/admin](http://localhost:80
 | `APP_NAME` | `SplitNest`; branding and sender name |
 | `APP_KEY` | Generated in `storage/app.key` when omitted; keep your existing value on upgrades |
 | `APP_URL` | Set to the URL used in your browser; also used in e-mails and passkey configuration |
+| `APP_TIMEZONE` | `Europe/Berlin`; IANA timezone used for calendar calculations and closing reminders |
 | `APP_LOCALE` | `en`; use `de` for German |
 | `TRUSTED_PROXIES` | Your reverse proxy IP address(es), comma-separated |
 | `AUTO_MIGRATE` | `false`; the quick start enables it to migrate before starting the server |

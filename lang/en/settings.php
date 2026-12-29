@@ -28,5 +28,12 @@ return [
     'closing_mail' => 'Closing e-mail',
     'mail_body' => 'E-mail text',
     'mail_body_hint' => 'When a month is closed, all participants with an e-mail address receive the statement as a PDF and their payment plan by e-mail. Placeholders: {name} = participant name, {monat} = settlement month, {ueberweisungen} = list of the participant\'s payments.',
+    'closing_reminders' => 'Closing reminders',
+    'closing_reminder_enabled' => 'Remind administrators about open monthly plans',
+    'closing_reminder_target' => 'Month to remind about',
+    'closing_reminder_targets' => ['current' => 'Current calendar month (advance reminder)', 'previous' => 'Previous calendar month (retrospective reminder)'],
+    'closing_reminder_day' => 'Day of the month',
+    'closing_reminder_time' => 'Time',
+    'closing_reminder_hint' => 'Disabled by default. Requires configured e-mail and a running Laravel scheduler (see README). Uses :timezone. Missing days fall on the last day of the month. Missed times are caught up during that calendar month. Closed months are skipped. Successful reminders are sent once per month and administrator e-mail address; failures retry after 15 minutes. Changing or disabling this schedule cancels pending retries.',
     'saved' => 'Settings saved.',
 ];
