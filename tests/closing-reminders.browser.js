@@ -44,6 +44,11 @@ test('administrators can configure and disable closing reminders on a phone', as
     await expect(page.getByRole('combobox', { name: 'Tag im Monat', exact: true })).toHaveValue('25');
     await expect(page.getByRole('textbox', { name: 'Uhrzeit', exact: true })).toHaveValue('18:30');
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+    for (const element of await page.locator('.sn-settings-tabs .fi-sc-tabs-tab.fi-active .fi-section, .sn-settings-tabs .fi-sc-tabs-tab.fi-active .fi-input-wrp').all()) {
+        const box = await element.boundingBox();
+        expect(box.x + box.width).toBeLessThanOrEqual(391);
+    }
+    await expect.poll(() => page.locator('.sn-settings-tabs .fi-sc-tabs-tab.fi-active .fi-section-header-description').evaluateAll((items) => items.map((item) => item.scrollWidth - item.clientWidth))).toEqual([0]);
     await page.screenshot({ path: test.info().outputPath('closing-reminder-settings.png'), fullPage: true });
     await enabled.click();
     await expect(page.getByRole('textbox', { name: 'Uhrzeit', exact: true })).toBeHidden();
