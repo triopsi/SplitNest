@@ -6,6 +6,7 @@
 return [
     'label' => 'Kostenposition',
     'plural' => 'Kosten',
+    'without_budget' => 'Ohne Budget / Spartopf',
     'export' => [
         'label' => 'CSV exportieren',
         'help' => 'Alle passenden Kosten mit der aktuellen Suche, Filterung, Gruppierung und Sortierung über sämtliche Seiten herunterladen.',

@@ -30,6 +30,8 @@ To plan a forwarded subsidy or external contribution, choose a **household payer
 
 The **Budgets & savings pools at month end** dashboard widget shows carryovers, additions, spending and remaining reserves. Open months are projections; closing a month freezes its amounts. To correct earlier months, reopen later closed months first so their budget carryovers can be recalculated. Reserved funds are excluded from freely available money.
 
+In **Costs**, choose **Group → Budget / savings pool** to see spending and savings contributions for each pot together. Costs without an assignment appear in a separate group. The CSV export follows the selected grouping and sort order.
+
 ## Joint account contributions
 
 Under **Costs → Create / Edit → Paid by**, choose **Joint account** for bills debited from your shared bank account. Keep each bill’s intended split rule, such as income-weighted rent or equal subscription shares. The monthly transfer plan shows how much each participant should transfer to the joint account. Privately paid costs continue to produce separate balancing payments between participants. No extra participant or income entry is needed for the joint account.

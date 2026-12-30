@@ -22,7 +22,7 @@ class ExpenseCsvExportRequest extends FormRequest
     {
         $sorts = collect(['name', 'payer.name', 'amount_cents', 'start_month'])
             ->flatMap(fn (string $column): array => [$column.':asc', $column.':desc'])->all();
-        $groups = collect(['interval_months', 'split_mode', 'payer.name'])
+        $groups = collect(['interval_months', 'split_mode', 'payer.name', 'budget_pool'])
             ->flatMap(fn (string $column): array => [$column.':asc', $column.':desc'])->prepend('none')->all();
 
         return [
