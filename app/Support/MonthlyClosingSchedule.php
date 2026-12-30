@@ -1,0 +1,76 @@
+<?php
+
+namespace App\Support;
+
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\Validator;
+
+/** Share local-calendar rules between monthly reminders and automatic closing deadlines. */
+final class MonthlyClosingSchedule
+{
+    /** Validate a persisted monthly schedule before allowing any automated action.
+     * @param  array{enabled: bool, day: string, time: string, target: string}  $settings
+     */
+    public static function isValid(array $settings): bool
+    {
+        return ! Validator::make($settings, [
+            'day' => ['required', 'integer', 'between:1,31'],
+            'time' => ['required', 'date_format:H:i'],
+            'target' => ['required', 'in:current,previous'],
+        ])->fails();
+    }
+
+    /** Resolve this run's target only after its local day/time, clamping missing month days.
+     * @param  array{enabled: bool, day: string, time: string, target: string}  $settings
+     */
+    public static function dueMonth(array $settings, CarbonImmutable $now): ?string
+    {
+        if (! $settings['enabled'] || ! self::isValid($settings)) {
+            return null;
+        }
+        $now = $now->setTimezone(config('app.timezone'));
+        $day = min((int) $settings['day'], $now->daysInMonth);
+        if ($now->day < $day || ($now->day === $day && $now->format('H:i') < $settings['time'])) {
+            return null;
+        }
+
+        return ($settings['target'] === 'previous' ? $now->startOfMonth()->subMonth() : $now->startOfMonth())->format('Y-m');
+    }
+
+    /** Require the reminder to precede closing for the same target, including February and cross-month schedules.
+     * @param  array{enabled: bool, day: string, time: string, target: string}  $reminder
+     * @param  array{enabled: bool, day: string, time: string, target: string}  $closing
+     */
+    public static function hasReminderBeforeClosing(array $reminder, array $closing): bool
+    {
+        if (! $reminder['enabled'] || ! $closing['enabled']) {
+            return true;
+        }
+        if (! self::isValid($reminder) || ! self::isValid($closing)) {
+            return false;
+        }
+        if ($reminder['target'] !== $closing['target']) {
+            return $reminder['target'] === 'current';
+        }
+        foreach ([28, 29, 30, 31] as $days) {
+            if ([min((int) $reminder['day'], $days), $reminder['time']] >= [min((int) $closing['day'], $days), $closing['time']]) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /** Display the configured local deadline for a particular target month without inventing UTC offsets.
+     * @param  array{enabled: bool, day: string, time: string, target: string}  $settings
+     */
+    public static function deadlineLabel(string $month, array $settings): string
+    {
+        $date = CarbonImmutable::createFromFormat('!Y-m', $month, config('app.timezone'));
+        if ($settings['target'] === 'previous') {
+            $date = $date->addMonth();
+        }
+
+        return $date->format('Y-m').'-'.sprintf('%02d', min((int) $settings['day'], $date->daysInMonth)).' '.$settings['time'].' '.config('app.timezone');
+    }
+}

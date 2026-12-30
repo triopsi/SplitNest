@@ -16,7 +16,7 @@ Start with the Docker Compose example in the project README. These guides cover 
 | Guide | Topics |
 | --- | --- |
 | [Household planning](household-planning.md) | Incomes, split rules, budgets, savings, reimbursements, transfers, joint accounts, account forecasts and recurring costs. |
-| [Monthly statements](monthly-statements.md) | Draft PDF previews, closing/reopening months, participant visibility and optional reminders. |
+| [Monthly statements](monthly-statements.md) | Draft PDF previews, closing/reopening months, participant visibility, reminders and optional automatic closing. |
 | [CSV import and export](csv.md) | File format, column/reference mapping, import modes and reviewed replacement. |
 
 ## Maintain and contribute

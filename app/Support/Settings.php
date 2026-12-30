@@ -47,6 +47,22 @@ final class Settings
     }
 
     /**
+     * Read the opt-in automatic closing deadline and its explicitly selected administrator.
+     *
+     * @return array{enabled: bool, day: string, time: string, target: string, user_id: string}
+     */
+    public static function automaticClosing(): array
+    {
+        return [
+            'enabled' => self::get('automatic_closing_enabled', '0') === '1',
+            'day' => self::get('automatic_closing_day', '5'),
+            'time' => self::get('automatic_closing_time', '09:00'),
+            'target' => self::get('automatic_closing_target', 'previous'),
+            'user_id' => self::get('automatic_closing_user_id', ''),
+        ];
+    }
+
+    /**
      * Whether Gravatar avatars are shown for users and participants.
      */
     public static function gravatarEnabled(): bool

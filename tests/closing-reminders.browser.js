@@ -2,6 +2,8 @@ import { test, expect } from '@playwright/test';
 
 /** Wait for the actual Livewire save before navigating away from the settings form. */
 async function saveSettings(page) {
+    await page.getByRole('heading', { name: 'Einstellungen', exact: true }).click();
+    await page.waitForLoadState('networkidle');
     const saved = page.waitForResponse((response) => response.request().method() === 'POST'
         && response.url().includes('/livewire')
         && response.request().postDataJSON()?.components?.some((component) => component.calls?.some((call) => call.method === 'save')));
@@ -12,8 +14,8 @@ async function saveSettings(page) {
     await page.waitForLoadState('networkidle');
 }
 
-/** Live toggle rendering and native mobile time/select controls must survive saving and reloading. */
-test('administrators can configure and disable closing reminders on a phone', async ({ page }) => {
+/** Native mobile controls must persist settings; a second tab verifies fresh state without canceling notification requests. */
+test('administrators can configure reminders and automatic closing on a phone', async ({ page, context }) => {
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
     page.on('console', (message) => {
@@ -26,6 +28,9 @@ test('administrators can configure and disable closing reminders on a phone', as
     await page.getByRole('button', { name: 'Anmelden', exact: true }).click();
     await page.waitForURL(/\/admin(?:\?|$)/);
     await page.goto('/admin/system-settings');
+    const persisted = await context.newPage();
+    await persisted.setViewportSize({ width: 390, height: 844 });
+    persisted.on('pageerror', (error) => errors.push(error.message));
     const tab = page.getByRole('tab', { name: 'Abschlusserinnerungen', exact: true });
     await tab.click();
     const enabled = page.getByRole('switch', { name: 'Administratoren an offene Monatspläne erinnern', exact: true });
@@ -37,12 +42,12 @@ test('administrators can configure and disable closing reminders on a phone', as
     await page.getByRole('combobox', { name: 'Tag im Monat', exact: true }).selectOption('25');
     await page.getByRole('textbox', { name: 'Uhrzeit', exact: true }).fill('18:30');
     await saveSettings(page);
-    await page.reload();
-    await tab.click();
-    await expect(enabled).toBeChecked();
-    await expect(page.getByRole('combobox', { name: 'Monat für die Erinnerung', exact: true })).toHaveValue('current');
-    await expect(page.getByRole('combobox', { name: 'Tag im Monat', exact: true })).toHaveValue('25');
-    await expect(page.getByRole('textbox', { name: 'Uhrzeit', exact: true })).toHaveValue('18:30');
+    await persisted.goto('/admin/system-settings');
+    await persisted.getByRole('tab', { name: 'Abschlusserinnerungen', exact: true }).click();
+    await expect(persisted.getByRole('switch', { name: 'Administratoren an offene Monatspläne erinnern', exact: true })).toBeChecked();
+    await expect(persisted.getByRole('combobox', { name: 'Monat für die Erinnerung', exact: true })).toHaveValue('current');
+    await expect(persisted.getByRole('combobox', { name: 'Tag im Monat', exact: true })).toHaveValue('25');
+    await expect(persisted.getByRole('textbox', { name: 'Uhrzeit', exact: true })).toHaveValue('18:30');
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
     for (const element of await page.locator('.sn-settings-tabs .fi-sc-tabs-tab.fi-active .fi-section, .sn-settings-tabs .fi-sc-tabs-tab.fi-active .fi-input-wrp').all()) {
         const box = await element.boundingBox();
@@ -50,11 +55,39 @@ test('administrators can configure and disable closing reminders on a phone', as
     }
     await expect.poll(() => page.locator('.sn-settings-tabs .fi-sc-tabs-tab.fi-active .fi-section-header-description').evaluateAll((items) => items.map((item) => item.scrollWidth - item.clientWidth))).toEqual([0]);
     await page.screenshot({ path: test.info().outputPath('closing-reminder-settings.png'), fullPage: true });
+    const automaticTab = page.getByRole('tab', { name: 'Automatischer Abschluss', exact: true });
+    await automaticTab.click();
+    const automaticPanel = page.getByRole('tabpanel', { name: 'Automatischer Abschluss', exact: true });
+    const automaticEnabled = page.getByRole('switch', { name: 'Offene Monatspläne automatisch abschließen und Abrechnungen versenden', exact: true });
+    await expect(automaticEnabled).not.toBeChecked();
+    await automaticEnabled.click();
+    await page.getByRole('combobox', { name: 'Abzuschließender Monat', exact: true }).selectOption('current');
+    await page.getByRole('combobox', { name: 'Abschlusstag', exact: true }).selectOption('25');
+    await page.getByRole('textbox', { name: 'Abschlusszeit', exact: true }).fill('17:30');
+    await saveSettings(page);
+    await expect(automaticPanel.getByText(/Der automatische Abschluss muss nach der Erinnerung/)).toBeVisible();
+    await page.getByRole('textbox', { name: 'Abschlusszeit', exact: true }).fill('19:30');
+    await saveSettings(page);
+    await expect(automaticPanel.getByText(/Der automatische Abschluss muss nach der Erinnerung/)).toBeHidden();
+    await persisted.goto('/admin/system-settings');
+    await persisted.getByRole('tab', { name: 'Automatischer Abschluss', exact: true }).click();
+    await expect(persisted.getByRole('switch', { name: 'Offene Monatspläne automatisch abschließen und Abrechnungen versenden', exact: true })).toBeChecked();
+    await expect(persisted.getByRole('textbox', { name: 'Abschlusszeit', exact: true })).toHaveValue('19:30');
+    for (const element of await automaticPanel.locator('.fi-section, .fi-input-wrp').all()) {
+        const box = await element.boundingBox();
+        expect(box.x + box.width).toBeLessThanOrEqual(391);
+    }
+    await page.screenshot({ path: test.info().outputPath('automatic-closing-settings.png'), fullPage: true });
+    await automaticEnabled.click();
+    await saveSettings(page);
+    await tab.click();
     await enabled.click();
     await expect(page.getByRole('textbox', { name: 'Uhrzeit', exact: true })).toBeHidden();
     await saveSettings(page);
-    await page.reload();
-    await tab.click();
-    await expect(enabled).not.toBeChecked();
+    await persisted.goto('/admin/system-settings');
+    await persisted.getByRole('tab', { name: 'Abschlusserinnerungen', exact: true }).click();
+    await expect(persisted.getByRole('switch', { name: 'Administratoren an offene Monatspläne erinnern', exact: true })).not.toBeChecked();
+    await persisted.getByRole('tab', { name: 'Automatischer Abschluss', exact: true }).click();
+    await expect(persisted.getByRole('switch', { name: 'Offene Monatspläne automatisch abschließen und Abrechnungen versenden', exact: true })).not.toBeChecked();
     expect(errors).toEqual([]);
 });

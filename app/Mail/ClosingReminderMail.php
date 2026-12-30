@@ -13,8 +13,8 @@ class ClosingReminderMail extends Mailable
 {
     use Queueable, SerializesModels;
 
-    /** Keep only the target month and its authenticated dashboard link in the message. */
-    public function __construct(public string $month, public string $url) {}
+    /** Keep the target month, its authenticated overview link and an optional automatic closing deadline. */
+    public function __construct(public string $month, public string $url, public ?string $automaticClosingDeadline = null) {}
 
     /** Translate the subject using the recipient's selected mail language. */
     public function envelope(): Envelope

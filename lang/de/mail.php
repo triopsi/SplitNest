@@ -12,6 +12,7 @@ return [
     'no_transfers' => 'Keine — du bist ausgeglichen.',
     'transfer_line' => '- :amount an :name',
     'closing_reminder' => [
+        'automatic_deadline' => 'Eingestellter automatischer Abschluss: :deadline. Bitte prüfe den Monatsplan vorher.',
         'subject' => ':app – Offener Monatsplan :month',
         'title' => 'Euer Monatsplan ist noch offen',
         'body' => 'Der Monatsplan für :month ist noch nicht abgeschlossen. Prüfe ihn in der Monatsübersicht und schließe ihn ab, sobald alles stimmt.',

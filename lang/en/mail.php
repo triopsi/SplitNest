@@ -12,6 +12,7 @@ return [
     'no_transfers' => 'None — you are even.',
     'transfer_line' => '- :amount to :name',
     'closing_reminder' => [
+        'automatic_deadline' => 'Configured automatic closing deadline: :deadline. Please review the monthly plan beforehand.',
         'subject' => ':app – Open monthly plan :month',
         'title' => 'Your monthly plan is still open',
         'body' => 'The monthly plan for :month has not been closed yet. Review it in the monthly overview and close it when you are ready.',

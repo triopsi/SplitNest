@@ -6,13 +6,13 @@ use App\Filament\Pages\Settlement;
 use App\Mail\ClosingReminderMail;
 use App\Models\MonthlyClosing;
 use App\Models\User;
+use App\Support\MonthlyClosingSchedule;
 use App\Support\Settings;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Throwable;
 
@@ -31,11 +31,7 @@ class SendClosingReminders
         if (! $settings['enabled']) {
             return $result;
         }
-        if (Validator::make($settings, [
-            'day' => ['required', 'integer', 'between:1,31'],
-            'time' => ['required', 'date_format:H:i'],
-            'target' => ['required', 'in:current,previous'],
-        ])->fails()) {
+        if (! MonthlyClosingSchedule::isValid($settings)) {
             Log::warning('Closing reminders skipped: invalid schedule settings.');
             $result['failed']++;
 
@@ -44,14 +40,12 @@ class SendClosingReminders
 
         $configurationKey = hash('sha256', json_encode($settings, JSON_THROW_ON_ERROR));
         $localNow = CarbonImmutable::now(config('app.timezone'));
-        $dueDay = min((int) $settings['day'], $localNow->daysInMonth);
-        $isDue = $localNow->day > $dueDay || ($localNow->day === $dueDay && $localNow->format('H:i') >= $settings['time']);
+        $month = MonthlyClosingSchedule::dueMonth($settings, $localNow);
         $admins = User::query()->where('is_admin', true)->orderBy('id')->get()
             ->filter(fn (User $admin): bool => filter_var($admin->email, FILTER_VALIDATE_EMAIL) !== false)
             ->keyBy(fn (User $admin): string => Str::lower(trim($admin->email)));
 
-        if ($isDue) {
-            $month = ($settings['target'] === 'previous' ? $localNow->startOfMonth()->subMonth() : $localNow->startOfMonth())->format('Y-m');
+        if ($month !== null) {
             if (! $this->isClosed($month)) {
                 foreach ($admins->keys() as $recipient) {
                     DB::table('closing_reminder_deliveries')->insertOrIgnore([
@@ -93,9 +87,13 @@ class SendClosingReminders
             }
             try {
                 $locale = in_array($admin->locale, ['en', 'de'], true) ? $admin->locale : config('app.locale');
+                $automatic = Settings::automaticClosing();
+                $deadline = $automatic['enabled'] && MonthlyClosingSchedule::isValid($automatic) && MonthlyClosingSchedule::hasReminderBeforeClosing($settings, $automatic)
+                    ? MonthlyClosingSchedule::deadlineLabel($delivery->month, $automatic) : null;
                 Mail::to($admin->email)->locale($locale)->send(new ClosingReminderMail(
                     $delivery->month,
                     Settlement::getUrl(['month' => $delivery->month], panel: 'admin'),
+                    $deadline,
                 ));
                 DB::table('closing_reminder_deliveries')->where('id', $delivery->id)->where('claim_token', $token)
                     ->update(['sent_at' => CarbonImmutable::now('UTC'), 'claim_token' => null, 'updated_at' => CarbonImmutable::now('UTC')]);

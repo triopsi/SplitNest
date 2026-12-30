@@ -39,6 +39,24 @@ docker compose exec app php artisan splitnest:remind-closings
 
 The manual command respects the same opt-in, due time, closed-month checks and deduplication. It does not force an early reminder. Check `docker compose logs app` or the application's configured log destination for failed sends. Reminder delivery history belongs to the installation and is excluded from the portable application ZIP; full database backups include it.
 
+## Optional automatic closing
+
+Under **Settings → Automatic closing**, enable automatic closing, choose the current or previous calendar month, set its day/time and select a responsible administrator. This is **off by default** and independent of reminder opt-in. The selected account must retain administrator access; automation stops if it is revoked. Closing uses the same calculations, budget-order checks, frozen snapshots and participant PDF/e-mail delivery as the manual action.
+
+For example, remind about the previous month on the **1st at 09:00** and automatically close it on the **5th at 09:00** if still open. To remind in advance, choose the current month on the 25th and close the previous month on the 1st of the following calendar month. When both features are enabled, settings reject a reminder at or after the closing deadline for the same target, including days that coincide in February. Reminder e-mails include the configured automatic closing deadline.
+
+An already passed deadline is processed at the next scheduler run in that calendar month. Missing month days use the last day; the app timezone and daylight-saving catch-up rules match reminders. When both operations are overdue, closing runs first and reminders are sent only for plans still open. Completed deadlines are recorded once per target month. If you reopen a processed month for correction, finish it manually; automatic closing will not immediately freeze it again. Completion markers are included in portable backups with settings.
+
+Calculation/validation failures keep the month open and are retried after 15 minutes, including across month/year boundaries. Earlier pending failures hold back later automatic closings. Changing or disabling automatic closing cancels pending attempts; completion markers remain. Work already in progress may finish.
+
+A mail error after the closing has committed leaves its frozen snapshot intact and is logged. The complete statement batch is not automatically resent because some recipients may already have received it. Inspect the error and use the saved PDF previews to follow up with affected recipients. Existing manual closing and reminder-only operation remain available.
+
+To process due closings and then reminders manually, respecting their enabled settings and deadlines:
+
+```sh
+docker compose exec app php artisan splitnest:process-closings
+```
+
 ---
 
 [Household planning](household-planning.md) · [E-mail configuration](configuration.md#e-mail) · [Backups](administration.md#backups)

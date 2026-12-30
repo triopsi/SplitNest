@@ -28,7 +28,7 @@ SplitNest helps shared households split expenses fairly, track their budget and 
 - **Household planning:** recurring costs, scheduled price changes, monthly distribution and annual forecasts.
 - **Budgets and savings:** earmarked receipts, reimbursements, reserves and joint-account contributions.
 - **Clear dashboards:** monthly/yearly overviews, account-balance forecasts and a customizable widget layout that works on phones and tablets.
-- **Monthly statements:** PDF previews, saved closings, participant-specific e-mails and optional reminders.
+- **Monthly statements:** PDF previews, saved closings, participant-specific e-mails, reminders and optional automatic closing.
 - **CSV import/export:** move cost configurations with a reviewed import and a choice of import modes.
 - **Household administration:** invitations, participant archiving, backups and console user management.
 - **English and German**, plus passwordless sign-in with passkeys.
@@ -82,7 +82,7 @@ The [documentation home](doc/README.md) links all guides:
 | [Installation](doc/installation.md) | Ports, HTTPS, reverse proxies and MariaDB. |
 | [Configuration](doc/configuration.md) | E-mail, language and environment settings. |
 | [Household planning](doc/household-planning.md) | Budgets, savings, reimbursements, joint accounts and forecasts. |
-| [Monthly statements](doc/monthly-statements.md) | PDF previews, closings, privacy and reminders. |
+| [Monthly statements](doc/monthly-statements.md) | PDF previews, closings, reminders and optional automation. |
 | [CSV import/export](doc/csv.md) | Formats, mapping and import modes. |
 | [Administration](doc/administration.md) | Updates, backups, recovery commands and troubleshooting. |
 | [Development](doc/development.md) | Devcontainer, tests, releases and translations. |

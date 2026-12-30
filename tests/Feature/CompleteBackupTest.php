@@ -118,11 +118,11 @@ class CompleteBackupTest extends TestCase
     }
 
     /** Every application table must be backed up or explicitly classified as installation-specific runtime state.
-     * Expects reminder leases and delivery history to stay on their originating installation, like queued mail jobs.
+     * Expects reminder delivery history and retry leases to stay on their originating installation; automatic-closing completion markers travel with settings.
      */
     public function test_backup_inventory_accounts_for_every_application_table(): void
     {
-        $runtimeTables = ['migrations', 'cache', 'cache_locks', 'jobs', 'job_batches', 'failed_jobs', 'sessions', 'password_reset_tokens', 'closing_reminder_deliveries'];
+        $runtimeTables = ['migrations', 'cache', 'cache_locks', 'jobs', 'job_batches', 'failed_jobs', 'sessions', 'password_reset_tokens', 'closing_reminder_deliveries', 'automatic_closing_attempts'];
         $durableTables = array_values(array_diff(Schema::getTableListing(schemaQualified: false), $runtimeTables));
         sort($durableTables);
         $backedUpTables = HouseholdBackup::TABLES;
