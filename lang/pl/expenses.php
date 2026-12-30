@@ -49,10 +49,10 @@ return [
         'payer_text' => 'Płatnik to osoba, z której konta opłacany jest rachunek. Opłacenie czynszu nie oznacza, że dana osoba ponosi cały koszt samodzielnie. Osoby uczestniczące w podziale kosztów wybiera się osobno w polach „Podział” i „Osoby”.',
 
         'schedule_title' => 'Kwota, interwał i następna płatność',
-        'schedule_text' => 'Kwota oznacza pełną wartość pojedynczego rachunku, a niekoniecznie kwotę miesięczną. Na przykład 120 € płatne co trzy miesiące jest uwzględniane jako 120 € w miesiącu płatności, a nie jako 40 € każdego miesiąca. Pola „Od” i „Do” określają okres obowiązywania. „Bezterminowo” oznacza brak miesiąca zakończenia. „Następna płatność” wskazuje kolejny miesiąc zgodny z harmonogramem, a nie potwierdzone obciążenie rachunku bankowego. Początkowo tabela grupuje pozycje według interwału. Grupy można zwijać.',
+        'schedule_text' => 'Kwota oznacza pełną wartość pojedynczego rachunku, a niekoniecznie kwotę miesięczną. Na przykład 120 PLN płatne co trzy miesiące jest uwzględniane jako 120 PLN w miesiącu płatności, a nie jako 40 PLN każdego miesiąca. Pola „Od” i „Do” określają okres obowiązywania. „Bezterminowo” oznacza brak miesiąca zakończenia. „Następna płatność” wskazuje kolejny miesiąc zgodny z harmonogramem, a nie potwierdzone obciążenie rachunku bankowego. Początkowo tabela grupuje pozycje według interwału. Grupy można zwijać.',
 
         'split_title' => 'Podział: Kto ponosi poszczególne koszty?',
-        'split_text' => 'Zasada podziału dotyczy wybranych osób i kwoty, która pozostaje do pokrycia po uwzględnieniu zwrotów kosztów oraz środków z budżetu. Przykłady dla kwoty 100 € bez dodatkowego finansowania:',
+        'split_text' => 'Zasada podziału dotyczy wybranych osób i kwoty, która pozostaje do pokrycia po uwzględnieniu zwrotów kosztów oraz środków z budżetu. Przykłady dla kwoty 100 PLN bez dodatkowego finansowania:',
 
         'examples' => [
             'percentage' => 'Ustal udziały samodzielnie. Przy udziale 60% jednej osoby i 40% drugiej ponoszą one odpowiednio 60 PLN i 40 PLN. Suma udziałów musi wynosić 100%.',
@@ -62,7 +62,7 @@ return [
         ],
 
         'funding_title' => 'Budżety i zwroty kosztów: najpierw finansowanie, potem podział',
-        'funding_text' => 'Budżet jest opcjonalny. Przypisanie opłat za żłobek i świadczenia na dziecko do tego samego budżetu powoduje, że dostępne środki są najpierw wykorzystywane na opłaty za żłobek. Dopiero pozostała do pokrycia kwota jest dzielona między uczestników. Bez przypisanego budżetu kwota pozostała po uwzględnieniu zwrotów jest rozdzielana zgodnie z wybraną zasadą podziału. Zwroty kosztów zapisuj w przychodach, wybierając rachunek w polu „Zwrot kosztów za”. Przykład: abonament kosztuje 20 €, a inny płatnik dokłada 4,99 €. Do podziału pozostaje 15,01 €. Zachowaj pełną kwotę rachunku, aby składka nie została odjęta dwukrotnie.',
+        'funding_text' => 'Budżet jest opcjonalny. Przypisanie opłat za żłobek i świadczenia na dziecko do tego samego budżetu powoduje, że dostępne środki są najpierw wykorzystywane na opłaty za żłobek. Dopiero pozostała do pokrycia kwota jest dzielona między uczestników. Bez przypisanego budżetu kwota pozostała po uwzględnieniu zwrotów jest rozdzielana zgodnie z wybraną zasadą podziału. Zwroty kosztów zapisuj w przychodach, wybierając rachunek w polu „Zwrot kosztów za”. Przykład: abonament kosztuje 20 PLN, a inny płatnik dokłada 4,99 PLN. Do podziału pozostaje 15,01 PLN. Zachowaj pełną kwotę rachunku, aby składka nie została odjęta dwukrotnie.',
 
         'settlement_title' => 'Udział w kosztach a kwota przelewu to dwie różne rzeczy',
         'settlement_text' => 'Zestawienie miesięczne uwzględnia zarówno udziały w kosztach, jak i rachunki, które zgodnie z harmonogramem masz opłacić. Na tej podstawie obliczane są rozliczenia między domownikami. Nie przelewaj swojego udziału w kosztach dodatkowo do wyliczonej kwoty rozliczenia. Osobno wykazywane są wyraźnie zaplanowane dopłaty i składki. Kwoty mają charakter planowany — rzeczywiste przelewy bankowe nie są oznaczane jako wykonane.',
@@ -94,7 +94,7 @@ return [
         'payer_hint' => 'Kto opłaca rachunek, czyli z czyjego konta wychodzą pieniądze? Przykładowo wybierz osobę, która wykonuje przelew za czynsz.',
 
         'split_mode' => 'Podział',
-        'split_hint' => 'W jaki sposób dzielona jest kwota? Przykłady dla 100 €: Stałe udziały procentowe — samodzielnie ustalasz udziały, np. 60% i 40% dla dwóch uczestników. Według dochodów — osoba zarabiająca więcej płaci więcej: przy dochodach rozliczeniowych 3000 € i 2000 € udziały wynoszą 60 € i 40 €. Równy podział — po 50 € na osobę przy dwóch uczestnikach. Indywidualny — całość ponosi jeden wybrany uczestnik, np. w przypadku własnego abonamentu telefonicznego.',
+        'split_hint' => 'W jaki sposób dzielona jest kwota? Przykłady dla 100 PLN: Stałe udziały procentowe — samodzielnie ustalasz udziały, np. 60% i 40% dla dwóch uczestników. Według dochodów — osoba zarabiająca więcej płaci więcej: przy dochodach rozliczeniowych 3000 PLN i 2000 PLN udziały wynoszą 60 PLN i 40 PLN. Równy podział — po 50 PLN na osobę przy dwóch uczestnikach. Indywidualny — całość ponosi jeden wybrany uczestnik, np. w przypadku własnego abonamentu telefonicznego.',
 
         'shares' => 'Osoby',
         'add_person' => 'Dodaj kolejną osobę',
