@@ -105,7 +105,7 @@ jobs:
           }
 
           wait_for_task() {
-            for attempt in $(seq 1 80); do
+            for _attempt in $(seq 1 80); do
               if docker exec splitnest-smoke test -s storage/scheduler-smoke.txt; then
                 return 0
               fi
@@ -150,7 +150,7 @@ jobs:
             }
             exit(1);
           '
-          for attempt in $(seq 1 20); do
+          for _attempt in $(seq 1 20); do
             if [ "$(docker inspect -f '{{.State.Running}}' splitnest-smoke)" = false ]; then break; fi
             sleep 1
           done
