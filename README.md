@@ -268,13 +268,17 @@ Set a day from **1–31** and a time. The app uses `APP_TIMEZONE` (default `Euro
 
 Closed months are skipped. A successful reminder is recorded per target month and administrator e-mail address, so repeated runs, repeated clock hours and schedule edits do not send it again. New administrator mailboxes can receive their own reminder. Failed sends are logged without financial data and retried after **15 minutes**, including over a month/year boundary. Disabling reminders or changing their schedule cancels pending retries. After SMTP accepts a message, a process crash before recording success can still cause a retry; delivery cannot be guaranteed exactly once across an external mail server and the database.
 
-**Enable the scheduler on your server.** Configure [SMTP](#e-mail), then add this to the Docker host's crontab, adjusting the Compose directory and log path:
+**The production Docker image starts the scheduler automatically** alongside Apache, after initialization and optional migrations. Configure [SMTP](#e-mail), enable reminders in Settings, and keep the container running. No host cronjob, separate scheduler container or queue worker is required. Scheduler output appears in `docker compose logs app`; if Apache or the scheduler exits unexpectedly, the container stops so `restart: unless-stopped` can restart both. Container stop/restart also stops the scheduler and its active child processes.
+
+Remove any existing host cronjob for `schedule:run` when using this image's automatic scheduler. For an externally managed scheduler or multiple web replicas, set `SCHEDULER_ENABLED: "false"` on the web containers and run one scheduler separately. This switch applies to normal Apache startup; one-off commands such as `docker compose run --rm app php artisan schedule:list` do not start a background scheduler.
+
+Native Laravel installations still need `php artisan schedule:run` every minute, for example:
 
 ```cron
-* * * * * cd /opt/splitnest && docker compose exec -T app php artisan schedule:run >> /var/log/splitnest-scheduler.log 2>&1
+* * * * * cd /opt/splitnest && php artisan schedule:run >> /var/log/splitnest-scheduler.log 2>&1
 ```
 
-The app container does not start a scheduler automatically. No queue worker is required. Native Laravel installations can call `php artisan schedule:run` from their project directory every minute; for local development, use `php artisan schedule:work`. See the [Laravel scheduler documentation](https://laravel.com/docs/13.x/scheduling#running-the-scheduler).
+For local development, use `php artisan schedule:work`. See the [Laravel scheduler documentation](https://laravel.com/docs/13.x/scheduling#running-the-scheduler).
 
 To check the registered schedule or run the due reminders manually:
 
@@ -357,6 +361,7 @@ Run `docker compose up -d`, then open [localhost:8080/admin](http://localhost:80
 | `APP_TIMEZONE` | `Europe/Berlin`; IANA timezone used for calendar calculations and closing reminders |
 | `APP_LOCALE` | `en`; use `de` for German |
 | `TRUSTED_PROXIES` | Your reverse proxy IP address(es), comma-separated |
+| `SCHEDULER_ENABLED` | `true`; automatically start the scheduler with Apache in the production image. Set `false` when scheduling is managed externally |
 | `AUTO_MIGRATE` | `false`; the quick start enables it to migrate before starting the server |
 | `SESSION_SECURE_COOKIE` | `false` for the local HTTP example, `true` with HTTPS |
 | `SESSION_LIFETIME` | `120` minutes |
