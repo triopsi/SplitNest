@@ -11,6 +11,14 @@ return [
     'default_body' => "Hallo {name},\n\ndie Abrechnung für {monat} ist fertig und hängt als PDF an.\n\nDeine Ausgleichszahlungen:\n{ueberweisungen}\n\nViele Grüße\nSplitNest",
     'no_transfers' => 'Keine — du bist ausgeglichen.',
     'transfer_line' => '- :amount an :name',
+    'closing_reminder' => [
+        'automatic_deadline' => 'Eingestellter automatischer Abschluss: :deadline. Bitte prüfe den Monatsplan vorher.',
+        'subject' => ':app – Offener Monatsplan :month',
+        'title' => 'Euer Monatsplan ist noch offen',
+        'body' => 'Der Monatsplan für :month ist noch nicht abgeschlossen. Prüfe ihn in der Monatsübersicht und schließe ihn ab, sobald alles stimmt.',
+        'button' => 'Monatsplan prüfen',
+        'footer' => 'Du erhältst diese Erinnerung als Administrator. Unter Einstellungen → Abschlusserinnerungen kannst du sie ändern oder deaktivieren.',
+    ],
     'password_reset' => [
         'subject' => ':app – Passwort zurücksetzen',
         'title' => 'Passwort zurücksetzen',

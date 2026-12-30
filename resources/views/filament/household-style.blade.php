@@ -18,6 +18,7 @@
 .sn-settings-tabs{border-radius:.85rem;overflow:hidden}
 .sn-settings-tabs > .fi-tabs{padding:.65rem .75rem}
 .sn-settings-tabs .fi-tabs-item{min-height:2.25rem}
+.sn-settings-tabs .fi-section{min-width:0}.sn-settings-tabs .fi-section-header-text-ctn{width:100%;min-width:0}
 .dark .sn-settings-tabs{background:#18181b}
 .dark .sn-settings-tabs > .fi-tabs{border-color:#303034}
 .dark .sn-settings-tabs .fi-tabs-item.fi-active{background:#27272a}

@@ -6,6 +6,7 @@
 return [
     'label' => 'Expense',
     'plural' => 'Costs',
+    'without_budget' => 'Without budget / savings pool',
     'export' => [
         'label' => 'Export CSV',
         'help' => 'Download all matching costs with the current search, filters, grouping and sort order, across all pages.',

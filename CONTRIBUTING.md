@@ -59,7 +59,7 @@ The recommended environment uses Docker, VS Code and its Dev Containers extensio
 2. The setup script installs Composer dependencies, creates the development application key, runs migrations and publishes Filament assets.
 3. Open [localhost:8080/admin](http://localhost:8080/admin) and create the first administrator in the browser.
 
-The root [compose.yaml](compose.yaml) is the PostgreSQL development stack. [compose.production.yaml](compose.production.yaml) runs a released image and is intended for deployment. See the [README](README.md#development) for more context.
+The root [compose.yaml](compose.yaml) is the PostgreSQL development stack. [compose.production.yaml](compose.production.yaml) runs a released image and is intended for deployment. See the [development guide](doc/development.md) for more context.
 
 For frontend changes, use Node.js 22 as in CI, install the locked dependencies with `npm ci`, then run `npm run build`. Run these commands in an environment with Node.js available. Rebuild assets after changing JavaScript, styles or templates that affect Tailwind output. Generated files in `public/build` are not committed.
 
@@ -152,7 +152,7 @@ The release automation reads commit messages on `main`. When using **Squash and 
 
 Translations live in `lang/<locale>/`. For a new language, copy `lang/en`, translate the values and preserve all keys and placeholders such as `:name` and `{month}`. Add the language's native display name to `App\Support\Locales` when needed.
 
-Run `php artisan test --compact tests/Feature/LocalizationTest.php` after translation changes. See [Translations in the README](README.md#translations) for more details.
+Run `php artisan test --compact tests/Feature/LocalizationTest.php` after translation changes. See the [translation guide](doc/development.md#translations) for more details.
 
 ## License
 

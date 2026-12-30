@@ -137,6 +137,9 @@ ENV APP_ENV=production \
     COMPOSER_ALLOW_SUPERUSER=1 \
     APP_VERSION=${APP_VERSION}
 
+# The runtime supervisor uses Bash and setsid already provided by the base image.
+RUN command -v bash && command -v setsid
+
 # -- PHP-Produktions-Einstellungen --------------------------------------------
 # php.ini-production: u. a. display_errors=Off. Danach OPcache für gebakten
 # Code optimieren (validate_timestamps=0: Code liegt unveränderlich im Image).

@@ -11,6 +11,14 @@ return [
     'default_body' => "Hello {name},\n\nthe statement for {monat} is ready and attached as a PDF.\n\nYour balancing payments:\n{ueberweisungen}\n\nBest regards\nSplitNest",
     'no_transfers' => 'None — you are even.',
     'transfer_line' => '- :amount to :name',
+    'closing_reminder' => [
+        'automatic_deadline' => 'Configured automatic closing deadline: :deadline. Please review the monthly plan beforehand.',
+        'subject' => ':app – Open monthly plan :month',
+        'title' => 'Your monthly plan is still open',
+        'body' => 'The monthly plan for :month has not been closed yet. Review it in the monthly overview and close it when you are ready.',
+        'button' => 'Review monthly plan',
+        'footer' => 'You receive this reminder as an administrator. You can change or disable reminders in Settings → Closing reminders.',
+    ],
     'password_reset' => [
         'subject' => ':app – Reset your password',
         'title' => 'Reset your password',

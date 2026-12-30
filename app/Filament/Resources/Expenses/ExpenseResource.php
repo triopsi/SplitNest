@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Expenses;
 use App\Filament\Resources\Expenses\Pages\ImportExpenses;
 use App\Filament\Resources\Expenses\Pages\ManageExpenses;
 use App\Filament\Support\ScheduleFields;
+use App\Models\Budget;
 use App\Models\Expense;
 use App\Models\Income;
 use App\Models\Participant;
@@ -29,6 +30,8 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Grouping\Group;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Query\Builder as QueryBuilder;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -228,6 +231,22 @@ class ExpenseResource extends Resource
                 ->collapsible()
                 ->label(__('expenses.table.payer'))
                 ->getTitleFromRecordUsing(fn (Expense $record): string => $record->payer?->name ?? __('expenses.joint_account.name')),
+            Group::make('budget_pool')
+                ->collapsible()
+                ->label(__('funding.budget'))
+                ->getKeyFromRecordUsing(fn (Expense $record): string => (string) ($record->budget_id ?? $record->savings_budget_id ?? 'none'))
+                ->getTitleFromRecordUsing(fn (Expense $record): string => $record->budget?->name ?? $record->savingsBudget?->name ?? __('expenses.without_budget'))
+                ->orderQueryUsing(fn (Builder $query, string $direction): Builder => $query
+                    ->with(['budget', 'savingsBudget'])
+                    ->orderByRaw('CASE WHEN COALESCE(expenses.budget_id, expenses.savings_budget_id) IS NULL THEN 1 ELSE 0 END')
+                    ->orderBy(Budget::query()->select('name')->whereRaw('budgets.id = COALESCE(expenses.budget_id, expenses.savings_budget_id)'), $direction)
+                    ->orderBy(DB::raw('COALESCE(expenses.budget_id, expenses.savings_budget_id)'), $direction))
+                ->groupQueryUsing(fn (QueryBuilder $query): QueryBuilder => $query->groupByRaw('COALESCE(budget_id, savings_budget_id)'))
+                ->scopeQueryByKeyUsing(fn (Builder $query, ?string $key): Builder => in_array($key, [null, 'none'], true)
+                    ? $query->whereNull('expenses.budget_id')->whereNull('expenses.savings_budget_id')
+                    : $query->where(fn (Builder $query): Builder => $query
+                        ->where('expenses.budget_id', $key)
+                        ->orWhere(fn (Builder $query): Builder => $query->whereNull('expenses.budget_id')->where('expenses.savings_budget_id', $key)))),
         ])->defaultGroup('interval_months');
     }
 
