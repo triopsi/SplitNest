@@ -49,5 +49,5 @@ return [
     'incomes_title' => 'Uwzględnione dochody',
     'income' => 'Dochód',
     'amount' => 'Kwota',
-    'footer' => 'Kwoty w PLN. Podział każdej pozycji kosztowej odbywa się z dokładnością do pełnych centów; pozostałe centy są przydzielane według największej części ułamkowej (remisy rozstrzygane według identyfikatora uczestnika). Późniejsze zmiany danych podstawowych nie wpływają na zapisany stan zestawienia.',
+    'footer' => 'Kwoty w PLN. Podział każdej pozycji kosztowej odbywa się z dokładnością do pełnych groszy; pozostałe grosze są przydzielane według największej części ułamkowej (remisy rozstrzygane według identyfikatora uczestnika). Późniejsze zmiany danych podstawowych nie wpływają na zapisany stan zestawienia.',
 ];
