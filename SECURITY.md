@@ -57,4 +57,4 @@ When a fix is released, affected versions, upgrade instructions and relevant mit
 
 ## Updating an installation
 
-Review the [release notes](https://github.com/triopsi/SplitNest/releases) and the [update instructions](README.md#updates). Back up your data before upgrading, retain your application key and persistent volumes, and apply any documented migration steps. If you pin a Docker image version, update the tag to the fixed release rather than pulling the same old tag.
+Review the [release notes](https://github.com/triopsi/SplitNest/releases) and the [update instructions](doc/administration.md#updates). Back up your data before upgrading, retain your application key and persistent volumes, and apply any documented migration steps. If you pin a Docker image version, update the tag to the fixed release rather than pulling the same old tag.
