@@ -107,6 +107,6 @@ return [
     'shares_chart' => [
         'heading' => 'Udziały w kosztach',
         'description' => 'Kto i w jakim stopniu ponosi koszty w tym miesiącu?',
-        'dataset' => 'Udział w kosztach w PLN',
+        'dataset' => 'Udział w kosztach w EUR',
     ],
 ];
