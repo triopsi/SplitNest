@@ -69,9 +69,17 @@ final class MonthlyClosingSchedule
      */
     public static function deadlineLabel(string $month, array $settings): string
     {
+        return self::deadlineDate($month, $settings)->format('Y-m-d').' '.$settings['time'].' '.config('app.timezone');
+    }
+
+    /** Resolve the local execution date for a valid schedule and target month, clamping missing month days.
+     * @param  array{enabled: bool, day: string, time: string, target: string}  $settings
+     */
+    public static function deadlineDate(string $month, array $settings): CarbonImmutable
+    {
         $date = CarbonImmutable::createFromFormat('!Y-m', $month, config('app.timezone'))
             ->subMonths(self::TARGET_OFFSETS[$settings['target']]);
 
-        return $date->format('Y-m').'-'.sprintf('%02d', min((int) $settings['day'], $date->daysInMonth)).' '.$settings['time'].' '.config('app.timezone');
+        return $date->day(min((int) $settings['day'], $date->daysInMonth));
     }
 }

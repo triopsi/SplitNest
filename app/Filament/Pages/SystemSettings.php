@@ -3,9 +3,11 @@
 namespace App\Filament\Pages;
 
 use App\Models\User;
+use App\Support\ClosingSchedulePreview;
 use App\Support\MonthlyClosingSchedule;
 use App\Support\Settings;
 use BackedEnum;
+use Carbon\CarbonImmutable;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -16,6 +18,7 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\View;
 use Filament\Schemas\Concerns\InteractsWithSchemas;
 use Filament\Schemas\Contracts\HasSchemas;
 use Filament\Schemas\Schema;
@@ -40,6 +43,9 @@ class SystemSettings extends Page implements HasSchemas
 
     /** Form state, keyed by field name. */
     public ?array $data = [];
+
+    /** Read-only example month for the timeline; never persisted with household settings. */
+    public string $closingPreviewMonth = '';
 
     /**
      * Page title (translated).
@@ -72,6 +78,9 @@ class SystemSettings extends Page implements HasSchemas
     {
         $automatic = Settings::automaticClosing();
         $automatic['user_id'] = $automatic['user_id'] ?: (string) Auth::id();
+        $reference = $automatic['enabled'] ? $automatic : Settings::closingReminder();
+        $this->closingPreviewMonth = MonthlyClosingSchedule::dueMonth($reference, CarbonImmutable::now(config('app.timezone'))->endOfMonth())
+            ?? CarbonImmutable::now(config('app.timezone'))->format('Y-m');
         $this->form->fill([
             'dashboard_open_month' => Settings::preferOpenSettlementMonth(),
             'gravatar_enabled' => Settings::gravatarEnabled(),
@@ -128,19 +137,20 @@ class SystemSettings extends Page implements HasSchemas
                                         ->label(__('settings.closing_reminder_enabled'))->live(),
                                     Select::make('closing_reminder_target')
                                         ->label(__('settings.closing_reminder_target'))
-                                        ->options(__('settings.closing_reminder_targets'))->required()
+                                        ->options(__('settings.closing_reminder_targets'))->required()->live()
                                         ->helperText(__('settings.closing_target_hint'))
                                         ->visible(fn (Get $get): bool => (bool) $get('closing_reminder_enabled')),
                                     Select::make('closing_reminder_day')
-                                        ->label(__('settings.closing_reminder_day'))
+                                        ->label(__('settings.closing_reminder_day'))->live()
                                         ->options(array_combine(range(1, 31), range(1, 31)))->required()
                                         ->rules(['integer', 'between:1,31'])
                                         ->visible(fn (Get $get): bool => (bool) $get('closing_reminder_enabled')),
-                                    TextInput::make('closing_reminder_time')->type('time')
+                                    TextInput::make('closing_reminder_time')->type('time')->live(onBlur: true)
                                         ->label(__('settings.closing_reminder_time'))
                                         ->required()->rules(['date_format:H:i'])
                                         ->visible(fn (Get $get): bool => (bool) $get('closing_reminder_enabled')),
                                 ]),
+                            View::make('filament.closing-schedule-timeline')->viewData(['previewId' => 'reminder']),
                         ]),
                     Tab::make(__('settings.automatic_closing'))
                         ->icon(Heroicon::OutlinedClock)
@@ -151,13 +161,13 @@ class SystemSettings extends Page implements HasSchemas
                                 ->schema([
                                     Toggle::make('automatic_closing_enabled')->label(__('settings.automatic_closing_enabled'))->live(),
                                     Select::make('automatic_closing_target')->label(__('settings.automatic_closing_target'))
-                                        ->options(__('settings.automatic_closing_targets'))->required()
+                                        ->options(__('settings.automatic_closing_targets'))->required()->live()
                                         ->helperText(__('settings.closing_target_hint'))
                                         ->visible(fn (Get $get): bool => (bool) $get('automatic_closing_enabled')),
-                                    Select::make('automatic_closing_day')->label(__('settings.automatic_closing_day'))
+                                    Select::make('automatic_closing_day')->label(__('settings.automatic_closing_day'))->live()
                                         ->options(array_combine(range(1, 31), range(1, 31)))->required()->rules(['integer', 'between:1,31'])
                                         ->visible(fn (Get $get): bool => (bool) $get('automatic_closing_enabled')),
-                                    TextInput::make('automatic_closing_time')->type('time')->label(__('settings.automatic_closing_time'))
+                                    TextInput::make('automatic_closing_time')->type('time')->live(onBlur: true)->label(__('settings.automatic_closing_time'))
                                         ->required()->rules(['date_format:H:i'])->helperText(__('settings.automatic_closing_order_hint'))
                                         ->visible(fn (Get $get): bool => (bool) $get('automatic_closing_enabled')),
                                     Select::make('automatic_closing_user_id')->label(__('settings.automatic_closing_user'))
@@ -166,6 +176,7 @@ class SystemSettings extends Page implements HasSchemas
                                         ->required()->rules(['integer', Rule::exists('users', 'id')->where('is_admin', true)])
                                         ->visible(fn (Get $get): bool => (bool) $get('automatic_closing_enabled')),
                                 ]),
+                            View::make('filament.closing-schedule-timeline')->viewData(['previewId' => 'closing']),
                         ]),
                     Tab::make(__('settings.closing_mail'))
                         ->icon(Heroicon::OutlinedEnvelope)
@@ -179,6 +190,24 @@ class SystemSettings extends Page implements HasSchemas
                         ]),
                 ]),
         ])->statePath('data');
+    }
+
+    /** Render unsaved form choices without running automation or writing settings.
+     * @return array{month: string, validMonth: bool, invalid: bool, conflict: bool, months: list<array{label: string, width: float, target: bool}>, events: list<array{kind: string, datetime: string, label: string, position: float, clamped: bool}>}
+     */
+    public function closingSchedulePreview(): array
+    {
+        $schedules = [];
+        foreach (['closing_reminder', 'automatic_closing'] as $prefix) {
+            $schedules[] = [
+                'enabled' => (bool) ($this->data[$prefix.'_enabled'] ?? false),
+                'day' => $this->data[$prefix.'_day'] ?? '',
+                'time' => $this->data[$prefix.'_time'] ?? '',
+                'target' => $this->data[$prefix.'_target'] ?? '',
+            ];
+        }
+
+        return ClosingSchedulePreview::make($this->closingPreviewMonth, ...$schedules);
     }
 
     /**
