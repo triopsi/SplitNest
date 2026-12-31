@@ -1,3 +1,5 @@
+
+```php
 <?php
 
 /**
@@ -31,19 +33,47 @@ return [
     'closing_reminders' => 'Przypomnienia o zamknięciu',
     'closing_reminder_enabled' => 'Przypominaj administratorom o otwartych planach miesięcznych',
     'closing_reminder_target' => 'Miesiąc, którego dotyczy przypomnienie',
-    'closing_reminder_targets' => ['current' => 'Bieżący miesiąc kalendarzowy (przypomnienie z wyprzedzeniem)', 'previous' => 'Poprzedni miesiąc kalendarzowy (przypomnienie po terminie)'],
+    'closing_reminder_targets' => [
+        'current' => 'Bieżący miesiąc kalendarzowy (przypomnienie z wyprzedzeniem)',
+        'previous' => 'Poprzedni miesiąc kalendarzowy (przypomnienie po terminie)',
+        'next' => 'Następny miesiąc kalendarzowy (przed rozpoczęciem miesiąca)',
+    ],
+    'closing_target_hint' => 'Dzień i godzina określają termin wykonania działania. Na przykład wybór następnego miesiąca w styczniu oznacza plan lutowy.',
     'closing_reminder_day' => 'Dzień miesiąca',
     'closing_reminder_time' => 'Godzina',
     'closing_reminder_hint' => 'Domyślnie wyłączone. Wymaga skonfigurowanej poczty e-mail i działającego harmonogramu Laravel (zobacz README). Korzysta ze strefy czasowej :timezone. Jeśli wybrany dzień nie istnieje w danym miesiącu, przypomnienie zostanie wysłane ostatniego dnia miesiąca. Pominięte terminy są nadrabiane w trakcie tego samego miesiąca kalendarzowego. Zamknięte miesiące są pomijane. Pomyślne przypomnienia są wysyłane raz w miesiącu na każdy adres e-mail administratora; niepowodzenia są ponawiane po 15 minutach. Zmiana lub wyłączenie harmonogramu anuluje oczekujące ponowienia.',
     'automatic_closing' => 'Automatyczne zamykanie',
     'automatic_closing_enabled' => 'Automatycznie zamykaj zaległe plany miesięczne i wysyłaj zestawienia e-mailem',
     'automatic_closing_target' => 'Miesiąc do zamknięcia',
-    'automatic_closing_targets' => ['current' => 'Bieżący miesiąc kalendarzowy', 'previous' => 'Poprzedni miesiąc kalendarzowy'],
+    'automatic_closing_targets' => [
+        'current' => 'Bieżący miesiąc kalendarzowy',
+        'previous' => 'Poprzedni miesiąc kalendarzowy',
+        'next' => 'Następny miesiąc kalendarzowy (przed rozpoczęciem miesiąca)',
+    ],
     'automatic_closing_day' => 'Dzień zamknięcia',
     'automatic_closing_time' => 'Godzina zamknięcia',
     'automatic_closing_user' => 'Odpowiedzialny administrator',
-    'automatic_closing_order_hint' => 'Jeśli przypomnienia są włączone, ich termin dla tego samego miesiąca musi przypadać przed terminem automatycznego zamknięcia, również w krótkich miesiącach.',
+    'automatic_closing_order_hint' => 'Jeśli przypomnienia są włączone, ich termin dla tego samego miesiąca musi przypadać przed terminem automatycznego zamknięcia, również w krótkich miesiącach. Na przykład przy dniach 29 i 30 ustaw przypomnienie na 09:00, a zamknięcie na 10:00, ponieważ w lutym oba terminy mogą przypadać tego samego dnia.',
     'automatic_closing_order_error' => 'Termin automatycznego zamknięcia musi przypadać po przypomnieniu dotyczącym tego samego miesiąca, również w lutym. Wybierz wcześniejszy dzień lub godzinę przypomnienia albo ustaw zamknięcie na kolejny miesiąc.',
     'automatic_closing_hint' => 'Domyślnie wyłączone. Korzysta ze strefy czasowej :timezone i standardowych kontroli zamknięcia, zapisuje niezmienny stan rozliczenia i wysyła uczestnikom zestawienia. Jeśli wybrany dzień nie istnieje w danym miesiącu, zamknięcie nastąpi ostatniego dnia miesiąca. Termin, który już minął, zostanie obsłużony podczas następnego uruchomienia harmonogramu. Automatycznie zamknięte miesiące pozostają otwarte, jeśli ponownie je otworzysz w celu wprowadzenia poprawek — takie zamknięcia należy dokończyć ręcznie. Zmiana tych ustawień anuluje oczekujące ponowienia.',
+    'timeline' => [
+        'title' => 'Podgląd harmonogramu',
+        'month' => 'Przykładowy miesiąc rozliczeniowy',
+        'description' => 'Podgląd uwzględnia aktualnie wprowadzone dane. Zmiany zaczną obowiązywać dopiero po zapisaniu.',
+        'target' => 'Miesiąc rozliczeniowy',
+        'previous' => 'Poprzedni miesiąc',
+        'next' => 'Następny miesiąc',
+        'reminder' => 'Przypomnienie',
+        'closing' => 'Automatyczne zamknięcie',
+        'reminder_disabled' => 'Przypomnienia wyłączone',
+        'closing_disabled' => 'Automatyczne zamknięcie wyłączone',
+        'empty' => 'Włącz przypomnienia lub automatyczne zamknięcie, aby zobaczyć terminy na osi czasu.',
+        'invalid_month' => 'Wybierz prawidłowy miesiąc od stycznia 2000 do grudnia 2100.',
+        'invalid_schedule' => 'Uzupełnij dzień, godzinę i miesiąc docelowy, aby zobaczyć terminy.',
+        'clamped' => 'Termin przesunięty na ostatni dzień miesiąca',
+        'note' => 'Planowane godziny w strefie czasowej :timezone. Zamknięte już miesiące są pomijane. Opóźnienia harmonogramu i zmiany czasu letniego mogą przesunąć faktyczne wykonanie.',
+        'date_format' => 'd.m.Y',
+    ],
     'saved' => 'Ustawienia zostały zapisane.',
 ];
+```
