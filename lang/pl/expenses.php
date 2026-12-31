@@ -49,20 +49,20 @@ return [
         'payer_text' => 'Płatnik to osoba, z której konta opłacany jest rachunek. Opłacenie czynszu nie oznacza, że dana osoba ponosi cały koszt samodzielnie. Osoby uczestniczące w podziale kosztów wybiera się osobno w polach „Podział” i „Osoby”.',
 
         'schedule_title' => 'Kwota, interwał i następna płatność',
-        'schedule_text' => 'Kwota oznacza pełną wartość pojedynczego rachunku, a niekoniecznie kwotę miesięczną. Na przykład 120 EUR płatne co trzy miesiące jest uwzględniane jako 120 EUR w miesiącu płatności, a nie jako 40 EUR każdego miesiąca. Pola „Od” i „Do” określają okres obowiązywania. „Bezterminowo” oznacza brak miesiąca zakończenia. „Następna płatność” wskazuje kolejny miesiąc zgodny z harmonogramem, a nie potwierdzone obciążenie rachunku bankowego. Początkowo tabela grupuje pozycje według interwału. Grupy można zwijać.',
+        'schedule_text' => 'Kwota oznacza pełną wartość pojedynczego rachunku, a niekoniecznie kwotę miesięczną. Na przykład 120 PLN płatne co trzy miesiące jest uwzględniane jako 120 PLN w miesiącu płatności, a nie jako 40 PLN każdego miesiąca. Pola „Od” i „Do” określają okres obowiązywania. „Bezterminowo” oznacza brak miesiąca zakończenia. „Następna płatność” wskazuje kolejny miesiąc zgodny z harmonogramem, a nie potwierdzone obciążenie rachunku bankowego. Początkowo tabela grupuje pozycje według interwału. Grupy można zwijać.',
 
         'split_title' => 'Podział: Kto ponosi poszczególne koszty?',
-        'split_text' => 'Zasada podziału dotyczy wybranych osób i kwoty, która pozostaje do pokrycia po uwzględnieniu zwrotów kosztów oraz środków z budżetu. Przykłady dla kwoty 100 EUR bez dodatkowego finansowania:',
+        'split_text' => 'Zasada podziału dotyczy wybranych osób i kwoty, która pozostaje do pokrycia po uwzględnieniu zwrotów kosztów oraz środków z budżetu. Przykłady dla kwoty 100 PLN bez dodatkowego finansowania:',
 
         'examples' => [
-            'percentage' => 'Ustal udziały samodzielnie. Przy udziale 60% jednej osoby i 40% drugiej ponoszą one odpowiednio 60 EUR i 40 EUR. Suma udziałów musi wynosić 100%.',
-            'income' => 'Proporcje są obliczane na podstawie dochodów rozliczeniowych wybranych osób. Przy dochodach 3000 EUR i 2000 EUR udziały wynoszą odpowiednio 60 EUR i 40 EUR. Wyłączone wpływy, takie jak świadczenie na dziecko, nie zmieniają tych proporcji.',
-            'equal' => 'Każda wybrana osoba ponosi taki sam koszt. Przy dwóch osobach każda pokrywa 50 EUR.',
+            'percentage' => 'Ustal udziały samodzielnie. Przy udziale 60% jednej osoby i 40% drugiej ponoszą one odpowiednio 60 PLN i 40 PLN. Suma udziałów musi wynosić 100%.',
+            'income' => 'Proporcje są obliczane na podstawie dochodów rozliczeniowych wybranych osób. Przy dochodach 3000 PLN i 2000 PLN udziały wynoszą odpowiednio 60 PLN i 40 PLN. Wyłączone wpływy, takie jak świadczenie na dziecko, nie zmieniają tych proporcji.',
+            'equal' => 'Każda wybrana osoba ponosi taki sam koszt. Przy dwóch osobach każda pokrywa 50 PLN.',
             'personal' => 'Cały koszt ponosi dokładnie jedna wybrana osoba. Nie musi to być płatnik — przykładowo rachunek osobisty może zostać opłacony przez inną osobę w imieniu uczestnika.',
         ],
 
         'funding_title' => 'Budżety i zwroty kosztów: najpierw finansowanie, potem podział',
-        'funding_text' => 'Budżet jest opcjonalny. Przypisanie opłat za żłobek i świadczenia na dziecko do tego samego budżetu powoduje, że dostępne środki są najpierw wykorzystywane na opłaty za żłobek. Dopiero pozostała do pokrycia kwota jest dzielona między uczestników. Bez przypisanego budżetu kwota pozostała po uwzględnieniu zwrotów jest rozdzielana zgodnie z wybraną zasadą podziału. Zwroty kosztów zapisuj w przychodach, wybierając rachunek w polu „Zwrot kosztów za”. Przykład: abonament kosztuje 20 EUR, a inny płatnik dokłada 4,99 EUR. Do podziału pozostaje 15,01 EUR. Zachowaj pełną kwotę rachunku, aby składka nie została odjęta dwukrotnie.',
+        'funding_text' => 'Budżet jest opcjonalny. Przypisanie opłat za żłobek i świadczenia na dziecko do tego samego budżetu powoduje, że dostępne środki są najpierw wykorzystywane na opłaty za żłobek. Dopiero pozostała do pokrycia kwota jest dzielona między uczestników. Bez przypisanego budżetu kwota pozostała po uwzględnieniu zwrotów jest rozdzielana zgodnie z wybraną zasadą podziału. Zwroty kosztów zapisuj w przychodach, wybierając rachunek w polu „Zwrot kosztów za”. Przykład: abonament kosztuje 20 PLN, a inny płatnik dokłada 4,99 PLN. Do podziału pozostaje 15,01 PLN. Zachowaj pełną kwotę rachunku, aby składka nie została odjęta dwukrotnie.',
 
         'settlement_title' => 'Udział w kosztach a kwota przelewu to dwie różne rzeczy',
         'settlement_text' => 'Zestawienie miesięczne uwzględnia zarówno udziały w kosztach, jak i rachunki, które zgodnie z harmonogramem masz opłacić. Na tej podstawie obliczane są rozliczenia między domownikami. Nie przelewaj swojego udziału w kosztach dodatkowo do wyliczonej kwoty rozliczenia. Osobno wykazywane są wyraźnie zaplanowane dopłaty i składki. Kwoty mają charakter planowany — rzeczywiste przelewy bankowe nie są oznaczane jako wykonane.',
@@ -94,7 +94,7 @@ return [
         'payer_hint' => 'Kto opłaca rachunek, czyli z czyjego konta wychodzą pieniądze? Przykładowo wybierz osobę, która wykonuje przelew za czynsz.',
 
         'split_mode' => 'Podział',
-        'split_hint' => 'W jaki sposób dzielona jest kwota? Przykłady dla 100 EUR: Stałe udziały procentowe — samodzielnie ustalasz udziały, np. 60% i 40% dla dwóch uczestników. Według dochodów — osoba zarabiająca więcej płaci więcej: przy dochodach rozliczeniowych 3000 EUR i 2000 EUR udziały wynoszą 60 EUR i 40 EUR. Równy podział — po 50 EUR na osobę przy dwóch uczestnikach. Indywidualny — całość ponosi jeden wybrany uczestnik, np. w przypadku własnego abonamentu telefonicznego.',
+        'split_hint' => 'W jaki sposób dzielona jest kwota? Przykłady dla 100 PLN: Stałe udziały procentowe — samodzielnie ustalasz udziały, np. 60% i 40% dla dwóch uczestników. Według dochodów — osoba zarabiająca więcej płaci więcej: przy dochodach rozliczeniowych 3000 PLN i 2000 PLN udziały wynoszą 60 PLN i 40 PLN. Równy podział — po 50 PLN na osobę przy dwóch uczestnikach. Indywidualny — całość ponosi jeden wybrany uczestnik, np. w przypadku własnego abonamentu telefonicznego.',
 
         'shares' => 'Osoby',
         'add_person' => 'Dodaj kolejną osobę',

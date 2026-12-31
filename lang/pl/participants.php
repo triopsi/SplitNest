@@ -36,7 +36,7 @@ return [
         'projected' => 'Saldo konta na koniec miesiąca',
         'available' => 'Dostępne środki po odjęciu pul oszczędności',
         'forecast_help' => 'Prognoza jest obliczana na podstawie zapisanego salda na koniec miesiąca oraz wszystkich zarejestrowanych dochodów, kosztów i przelewów rozliczeniowych. Pule oszczędności pozostają częścią salda konta, ale dostępne środki nie obejmują zarezerwowanych kwot. W przypadku rachunków rozliczanych według harmonogramu uwzględniane są rzeczywiste terminy płatności przy obliczaniu salda gotówkowego płatnika, mimo że udziały w kosztach są rozliczane miesięcznie. Prognoza zakłada realizację zaplanowanych płatności. Nie uwzględnia nieplanowanych wydatków ani odsetek. Nawet w przypadku zamkniętych miesięcy prognoza jest obliczana na podstawie aktualnego punktu początkowego.',
-        'setup' => 'W sekcji Uczestnicy → Edytuj wprowadź saldo konta i miesiąc, na koniec którego ono obowiązuje. Przykład: saldo -500 EUR na koniec stycznia i miesięczna nadwyżka 200 EUR dają -300 EUR w lutym, -100 EUR w marcu i +100 EUR w kwietniu.',
+        'setup' => 'W sekcji Uczestnicy → Edytuj wprowadź saldo konta i miesiąc, na koniec którego ono obowiązuje. Przykład: saldo -500 PLN na koniec stycznia i miesięczna nadwyżka 200 PLN dają -300 PLN w lutym, -100 PLN w marcu i +100 PLN w kwietniu.',
         'recovered' => 'Najpierw spłacono debet',
         'missing_month' => 'Brakuje wcześniejszego rozliczenia miesięcznego, dlatego nie można przygotować wiarygodnej prognozy.',
     ],

@@ -27,8 +27,8 @@ return [
     ],
     'chart' => [
         'heading' => 'Dochody i koszty w poszczególnych miesiącach',
-        'incomes' => 'Dochody w EUR',
-        'costs' => 'Koszty w EUR',
+        'incomes' => 'Dochody w PLN',
+        'costs' => 'Koszty w PLN',
         'months' => ['Sty', 'Lut', 'Mar', 'Kwi', 'Maj', 'Cze', 'Lip', 'Sie', 'Wrz', 'Paź', 'Lis', 'Gru'],
     ],
 ];
