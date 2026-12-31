@@ -41,6 +41,10 @@ test('administrators can configure reminders and automatic closing on a phone', 
     await page.getByRole('combobox', { name: 'Monat für die Erinnerung', exact: true }).selectOption('next');
     await page.getByRole('combobox', { name: 'Tag im Monat', exact: true }).selectOption('29');
     await page.getByRole('textbox', { name: 'Uhrzeit', exact: true }).fill('09:00');
+    const timeline = page.locator('.sn-closing-timeline:visible');
+    await timeline.getByLabel('Beispiel-Abrechnungsmonat').fill('2027-02');
+    await expect(timeline.locator('[data-schedule-event]')).toHaveCount(1);
+    await expect(timeline.locator('time')).toHaveAttribute('datetime', '2027-01-29T09:00');
     await saveSettings(page);
     await persisted.goto('/admin/system-settings');
     await persisted.getByRole('tab', { name: 'Abschlusserinnerungen', exact: true }).click();
@@ -65,10 +69,10 @@ test('administrators can configure reminders and automatic closing on a phone', 
     await page.getByRole('combobox', { name: 'Abschlusstag', exact: true }).selectOption('30');
     await page.getByRole('textbox', { name: 'Abschlusszeit', exact: true }).fill('08:00');
     await saveSettings(page);
-    await expect(automaticPanel.getByText(/Der automatische Abschluss muss nach der Erinnerung/)).toBeVisible();
+    await expect(automaticPanel.locator('[data-validation-error]').filter({ hasText: /Der automatische Abschluss muss nach der Erinnerung/ })).toBeVisible();
     await page.getByRole('textbox', { name: 'Abschlusszeit', exact: true }).fill('10:00');
     await saveSettings(page);
-    await expect(automaticPanel.getByText(/Der automatische Abschluss muss nach der Erinnerung/)).toBeHidden();
+    await expect(automaticPanel.locator('[data-validation-error]').filter({ hasText: /Der automatische Abschluss muss nach der Erinnerung/ })).toBeHidden();
     await persisted.goto('/admin/system-settings');
     await persisted.getByRole('tab', { name: 'Automatischer Abschluss', exact: true }).click();
     await expect(persisted.getByRole('switch', { name: 'Offene Monatspläne automatisch abschließen und Abrechnungen versenden', exact: true })).toBeChecked();
@@ -79,8 +83,23 @@ test('administrators can configure reminders and automatic closing on a phone', 
         const box = await element.boundingBox();
         expect(box.x + box.width).toBeLessThanOrEqual(391);
     }
+    await expect(timeline.locator('[data-schedule-event]')).toHaveCount(2);
+    await expect(timeline.locator('[data-schedule-event="closing"] time')).toHaveAttribute('datetime', '2027-01-30T10:00');
+    await timeline.getByLabel('Beispiel-Abrechnungsmonat').fill('2027-03');
+    await expect(timeline.locator('[data-schedule-event="reminder"] time')).toHaveAttribute('datetime', '2027-02-28T09:00');
+    await expect(timeline.locator('[data-schedule-event="closing"] time')).toHaveAttribute('datetime', '2027-02-28T10:00');
+    await expect(timeline.getByText('Auf den Monatsletzten verschoben')).toHaveCount(2);
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+    await timeline.screenshot({ path: test.info().outputPath('closing-schedule-timeline.png') });
+    for (const width of [820, 1280]) {
+        await page.setViewportSize({ width, height: 1180 });
+        await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+        await expect(timeline.locator('[data-schedule-event]')).toHaveCount(2);
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
     await page.screenshot({ path: test.info().outputPath('automatic-closing-settings.png'), fullPage: true });
     await automaticEnabled.click();
+    await expect(timeline.locator('[data-schedule-event]')).toHaveCount(1);
     await saveSettings(page);
     await tab.click();
     await enabled.click();
