@@ -38,16 +38,16 @@ test('administrators can configure reminders and automatic closing on a phone', 
     await expect(page.getByRole('textbox', { name: 'Uhrzeit', exact: true })).toBeHidden();
     await enabled.click();
     await expect(page.getByRole('textbox', { name: 'Uhrzeit', exact: true })).toBeVisible();
-    await page.getByRole('combobox', { name: 'Monat für die Erinnerung', exact: true }).selectOption('current');
-    await page.getByRole('combobox', { name: 'Tag im Monat', exact: true }).selectOption('25');
-    await page.getByRole('textbox', { name: 'Uhrzeit', exact: true }).fill('18:30');
+    await page.getByRole('combobox', { name: 'Monat für die Erinnerung', exact: true }).selectOption('next');
+    await page.getByRole('combobox', { name: 'Tag im Monat', exact: true }).selectOption('29');
+    await page.getByRole('textbox', { name: 'Uhrzeit', exact: true }).fill('09:00');
     await saveSettings(page);
     await persisted.goto('/admin/system-settings');
     await persisted.getByRole('tab', { name: 'Abschlusserinnerungen', exact: true }).click();
     await expect(persisted.getByRole('switch', { name: 'Administratoren an offene Monatspläne erinnern', exact: true })).toBeChecked();
-    await expect(persisted.getByRole('combobox', { name: 'Monat für die Erinnerung', exact: true })).toHaveValue('current');
-    await expect(persisted.getByRole('combobox', { name: 'Tag im Monat', exact: true })).toHaveValue('25');
-    await expect(persisted.getByRole('textbox', { name: 'Uhrzeit', exact: true })).toHaveValue('18:30');
+    await expect(persisted.getByRole('combobox', { name: 'Monat für die Erinnerung', exact: true })).toHaveValue('next');
+    await expect(persisted.getByRole('combobox', { name: 'Tag im Monat', exact: true })).toHaveValue('29');
+    await expect(persisted.getByRole('textbox', { name: 'Uhrzeit', exact: true })).toHaveValue('09:00');
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
     for (const element of await page.locator('.sn-settings-tabs .fi-sc-tabs-tab.fi-active .fi-section, .sn-settings-tabs .fi-sc-tabs-tab.fi-active .fi-input-wrp').all()) {
         const box = await element.boundingBox();
@@ -61,18 +61,20 @@ test('administrators can configure reminders and automatic closing on a phone', 
     const automaticEnabled = page.getByRole('switch', { name: 'Offene Monatspläne automatisch abschließen und Abrechnungen versenden', exact: true });
     await expect(automaticEnabled).not.toBeChecked();
     await automaticEnabled.click();
-    await page.getByRole('combobox', { name: 'Abzuschließender Monat', exact: true }).selectOption('current');
-    await page.getByRole('combobox', { name: 'Abschlusstag', exact: true }).selectOption('25');
-    await page.getByRole('textbox', { name: 'Abschlusszeit', exact: true }).fill('17:30');
+    await page.getByRole('combobox', { name: 'Abzuschließender Monat', exact: true }).selectOption('next');
+    await page.getByRole('combobox', { name: 'Abschlusstag', exact: true }).selectOption('30');
+    await page.getByRole('textbox', { name: 'Abschlusszeit', exact: true }).fill('08:00');
     await saveSettings(page);
     await expect(automaticPanel.getByText(/Der automatische Abschluss muss nach der Erinnerung/)).toBeVisible();
-    await page.getByRole('textbox', { name: 'Abschlusszeit', exact: true }).fill('19:30');
+    await page.getByRole('textbox', { name: 'Abschlusszeit', exact: true }).fill('10:00');
     await saveSettings(page);
     await expect(automaticPanel.getByText(/Der automatische Abschluss muss nach der Erinnerung/)).toBeHidden();
     await persisted.goto('/admin/system-settings');
     await persisted.getByRole('tab', { name: 'Automatischer Abschluss', exact: true }).click();
     await expect(persisted.getByRole('switch', { name: 'Offene Monatspläne automatisch abschließen und Abrechnungen versenden', exact: true })).toBeChecked();
-    await expect(persisted.getByRole('textbox', { name: 'Abschlusszeit', exact: true })).toHaveValue('19:30');
+    await expect(persisted.getByRole('combobox', { name: 'Abzuschließender Monat', exact: true })).toHaveValue('next');
+    await expect(persisted.getByRole('combobox', { name: 'Abschlusstag', exact: true })).toHaveValue('30');
+    await expect(persisted.getByRole('textbox', { name: 'Abschlusszeit', exact: true })).toHaveValue('10:00');
     for (const element of await automaticPanel.locator('.fi-section, .fi-input-wrp').all()) {
         const box = await element.boundingBox();
         expect(box.x + box.width).toBeLessThanOrEqual(391);
