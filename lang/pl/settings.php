@@ -1,5 +1,3 @@
-
-```php
 <?php
 
 /**
@@ -76,4 +74,3 @@ return [
     ],
     'saved' => 'Ustawienia zostały zapisane.',
 ];
-```
