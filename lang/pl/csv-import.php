@@ -12,7 +12,7 @@ return [
     'format' => 'Plik CSV w kodowaniu UTF-8, maksymalnie 1 MiB, 500 wydatków i 50 kolumn. Średnik jest domyślnym separatorem w plikach eksportowanych przez SplitNest; obsługiwany jest również przecinek. Cudzysłowy, średniki i podziały wierszy wewnątrz ujętych w cudzysłowy komórek są zachowywane. Kwoty mogą używać przecinka lub kropki jako separatora dziesiętnego, bez separatorów tysięcy. Tekst jest zapisywany dosłownie; formuły nigdy nie są wykonywane. Apostrofy zabezpieczające arkusze kalkulacyjne, dodane podczas eksportu, pozostają zwykłym tekstem.',
 
     'columns' => '2. Przypisz kolumny',
-    'columns_help' => 'Pola wymagane są oznaczone symbolem *. Rozpoznawane są nagłówki eksportowe SplitNest w języku niemieckim, angielskim i polskim oraz standardowe nazwy pól. Kolumny ID, następny termin płatności i następna kwota są ignorowane. Brakujące kolumny opcjonalne oznaczają: brak przypisanego budżetu, brak zmian cen, brak notatek, brak daty zakończenia oraz rozliczenie w dniu terminu płatności. Udziały: Alex | Sam lub Alex (60%) | Sam (40%) w przypadku udziałów procentowych. Zmiany cen: 2027-03: 25.99 PLN | 2027-09: 28.00 PLN. Wartości podziału: równy, według dochodów, procentowy, indywidualny; sposób naliczania: termin płatności lub miesięcznie. Obsługiwane są również wyeksportowane wartości przetłumaczone.',
+    'columns_help' => 'Pola wymagane są oznaczone symbolem *. Rozpoznawane są nagłówki eksportowe SplitNest w języku niemieckim, angielskim i polskim oraz standardowe nazwy pól. Kolumny ID, następny termin płatności i następna kwota są ignorowane. Brakujące kolumny opcjonalne oznaczają: brak przypisanego budżetu, brak zmian cen, brak notatek, brak daty zakończenia oraz rozliczenie w dniu terminu płatności. Udziały: Alex | Sam lub Alex (60%) | Sam (40%) w przypadku udziałów procentowych. Zmiany cen: 2027-03: 25.99 EUR | 2027-09: 28.00 EUR. Wartości podziału: równy, według dochodów, procentowy, indywidualny; sposób naliczania: termin płatności lub miesięcznie. Obsługiwane są również wyeksportowane wartości przetłumaczone.',
 
     'unmapped' => 'Nie importuj tej kolumny',
     'map' => 'Przejdź do przypisywania pozycji',
@@ -93,8 +93,8 @@ return [
     'linked' => 'Nie można usunąć pozycji „:name”, ponieważ są z nią powiązane zwroty kosztów. Pozostaw odpowiadający jej wiersz lub najpierw przypisz te zwroty do innej pozycji.',
     'protected' => 'Usunięcie zablokowane: powiązane zwroty kosztów.',
 
-    'currency_error' => 'Obsługiwana jest wyłącznie waluta PLN.',
+    'currency_error' => 'Obsługiwana jest wyłącznie waluta EUR.',
     'interval_error' => 'Użyj interwału: 0, 1, 3, 4, 6 lub 12.',
-    'prices_error' => 'Wprowadź zmiany cen w formacie np. 2027-03: 25.99 PLN, oddzielając kolejne wartości znakiem |.',
+    'prices_error' => 'Wprowadź zmiany cen w formacie np. 2027-03: 25.99 EUR, oddzielając kolejne wartości znakiem |.',
     'accounting_error' => 'Użyj wartości „termin płatności” lub „miesięcznie”, albo wyeksportowanej etykiety sposobu naliczania.',
 ];
