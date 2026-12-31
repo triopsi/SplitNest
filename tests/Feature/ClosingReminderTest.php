@@ -47,7 +47,7 @@ class ClosingReminderTest extends TestCase
     }
 
     /** Exercise local calendar boundaries, catch-up and DST transitions.
-     * Expects only due reminders with the selected current/previous calendar month.
+     * Expects only due reminders with the selected previous/current/next calendar month.
      */
     #[DataProvider('scheduleCases')]
     public function test_schedule_uses_local_calendar_rules(string $instant, string $timezone, string $day, string $time, string $target, ?string $expectedMonth): void
@@ -77,6 +77,11 @@ class ClosingReminderTest extends TestCase
     public static function scheduleCases(): array
     {
         return [
+            'next month in advance' => ['2027-01-29T08:00:00Z', 'Europe/Berlin', '29', '09:00', 'next', '2027-02'],
+            'next month after short February' => ['2027-02-28T08:00:00Z', 'Europe/Berlin', '29', '09:00', 'next', '2027-03'],
+            'next month after leap February' => ['2028-02-29T08:00:00Z', 'Europe/Berlin', '29', '09:00', 'next', '2028-03'],
+            'next year' => ['2027-12-29T08:00:00Z', 'Europe/Berlin', '29', '09:00', 'next', '2028-01'],
+            'next month before local due time' => ['2027-01-29T07:59:00Z', 'Europe/Berlin', '29', '09:00', 'next', null],
             'before day' => ['2027-01-09T12:00:00Z', 'Europe/Berlin', '10', '09:00', 'previous', null],
             'before time' => ['2027-01-10T07:59:00Z', 'Europe/Berlin', '10', '09:00', 'previous', null],
             'due previous year' => ['2027-01-10T08:00:00Z', 'Europe/Berlin', '10', '09:00', 'previous', '2026-12'],
@@ -328,6 +333,6 @@ class ClosingReminderTest extends TestCase
      */
     public static function invalidScheduleCases(): array
     {
-        return ['zero day' => ['day', '0'], 'overflow day' => ['day', '32'], 'fractional day' => ['day', '1.5'], 'invalid time' => ['time', '25:00'], 'missing time' => ['time', ''], 'unsupported target' => ['target', 'next']];
+        return ['zero day' => ['day', '0'], 'overflow day' => ['day', '32'], 'fractional day' => ['day', '1.5'], 'invalid time' => ['time', '25:00'], 'missing time' => ['time', ''], 'unsupported target' => ['target', 'unsupported']];
     }
 }

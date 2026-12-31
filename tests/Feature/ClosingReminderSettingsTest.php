@@ -75,7 +75,7 @@ class ClosingReminderSettingsTest extends TestCase
             'fractional day' => ['closing_reminder_day', '1.5'],
             'time' => ['closing_reminder_time', '25:00'],
             'seconds' => ['closing_reminder_time', '09:00:01'],
-            'target' => ['closing_reminder_target', 'next'],
+            'target' => ['closing_reminder_target', 'unsupported'],
             'opt-in' => ['closing_reminder_enabled', 'invalid'],
         ];
     }

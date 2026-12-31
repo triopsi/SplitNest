@@ -49,6 +49,25 @@ class AutomaticClosingSettingsTest extends TestCase
         $this->assertSame('1', Settings::get('automatic_closing_completed:2027-01'));
     }
 
+    /** Save the requested advance-month workflow through the actual Filament form.
+     * Expects both next-month choices, days and times to survive a fresh page load without enabling anything implicitly.
+     */
+    public function test_next_month_reminder_and_closing_settings_persist(): void
+    {
+        $this->page()->set('data.closing_reminder_enabled', true)->set('data.automatic_closing_enabled', true)
+            ->set('data.closing_reminder_target', 'next')->set('data.closing_reminder_day', '29')->set('data.closing_reminder_time', '09:00')
+            ->set('data.automatic_closing_target', 'next')->set('data.automatic_closing_day', '30')->set('data.automatic_closing_time', '10:00')
+            ->call('save')->assertHasNoFormErrors();
+
+        Livewire::test(SystemSettings::class)
+            ->assertSet('data.closing_reminder_enabled', true)->assertSet('data.closing_reminder_target', 'next')
+            ->assertSet('data.closing_reminder_day', '29')->assertSet('data.closing_reminder_time', '09:00')
+            ->assertSet('data.automatic_closing_enabled', true)->assertSet('data.automatic_closing_target', 'next')
+            ->assertSet('data.automatic_closing_day', '30')->assertSet('data.automatic_closing_time', '10:00');
+        $this->assertSame('next', Settings::closingReminder()['target']);
+        $this->assertSame('next', Settings::automaticClosing()['target']);
+    }
+
     /** Compare deadlines for the same target month instead of merely comparing their day numbers.
      * Expects accepted advance/retrospective schedules and rejection of reminders at or after closing, including short months.
      */
@@ -76,6 +95,14 @@ class AutomaticClosingSettingsTest extends TestCase
     public static function chronologyCases(): array
     {
         return [
+            'next month before it starts' => ['next', '29', '09:00', 'next', '30', '10:00', true],
+            'next month same instant in February' => ['next', '29', '09:00', 'next', '30', '09:00', false],
+            'next month same instant' => ['next', '15', '09:00', 'next', '15', '09:00', false],
+            'next month later reminder' => ['next', '30', '10:00', 'next', '29', '09:00', false],
+            'next month reminder before current month closing' => ['next', '31', '23:59', 'current', '1', '00:00', true],
+            'next month reminder before previous month closing' => ['next', '31', '23:59', 'previous', '1', '00:00', true],
+            'current month reminder after next month closing' => ['current', '1', '00:00', 'next', '31', '23:59', false],
+            'previous month reminder after next month closing' => ['previous', '1', '00:00', 'next', '31', '23:59', false],
             'normal previous month' => ['previous', '1', '09:00', 'previous', '5', '09:00', true],
             'normal current month' => ['current', '25', '09:00', 'current', '28', '09:00', true],
             'same day later time' => ['previous', '5', '09:00', 'previous', '5', '10:00', true],
@@ -110,7 +137,7 @@ class AutomaticClosingSettingsTest extends TestCase
             'overflow day' => ['automatic_closing_day', '32'],
             'fractional day' => ['automatic_closing_day', '1.5'],
             'time' => ['automatic_closing_time', '25:00'],
-            'target' => ['automatic_closing_target', 'next'],
+            'target' => ['automatic_closing_target', 'unsupported'],
             'opt-in' => ['automatic_closing_enabled', 'invalid'],
             'missing administrator' => ['automatic_closing_user_id', '999999'],
         ];

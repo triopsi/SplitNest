@@ -129,6 +129,7 @@ class SystemSettings extends Page implements HasSchemas
                                     Select::make('closing_reminder_target')
                                         ->label(__('settings.closing_reminder_target'))
                                         ->options(__('settings.closing_reminder_targets'))->required()
+                                        ->helperText(__('settings.closing_target_hint'))
                                         ->visible(fn (Get $get): bool => (bool) $get('closing_reminder_enabled')),
                                     Select::make('closing_reminder_day')
                                         ->label(__('settings.closing_reminder_day'))
@@ -151,6 +152,7 @@ class SystemSettings extends Page implements HasSchemas
                                     Toggle::make('automatic_closing_enabled')->label(__('settings.automatic_closing_enabled'))->live(),
                                     Select::make('automatic_closing_target')->label(__('settings.automatic_closing_target'))
                                         ->options(__('settings.automatic_closing_targets'))->required()
+                                        ->helperText(__('settings.closing_target_hint'))
                                         ->visible(fn (Get $get): bool => (bool) $get('automatic_closing_enabled')),
                                     Select::make('automatic_closing_day')->label(__('settings.automatic_closing_day'))
                                         ->options(array_combine(range(1, 31), range(1, 31)))->required()->rules(['integer', 'between:1,31'])
