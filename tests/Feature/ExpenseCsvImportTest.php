@@ -13,6 +13,7 @@ use App\Services\ExpenseCsvReader;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Lang;
 use Illuminate\Validation\ValidationException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
@@ -252,10 +253,11 @@ class ExpenseCsvImportTest extends TestCase
         }
     }
 
-    /** Support both export languages, JSON-backed configuration and joint-account aliases without importing source IDs. */
+    /** Round-trip every installed export language, even when importing in a different UI language. */
     #[DataProvider('locales')]
     public function test_export_round_trip_preserves_configuration_and_ignores_foreign_ids(string $locale): void
     {
+        auth()->user()->update(['locale' => $locale]);
         app()->setLocale($locale);
         $person = Participant::first();
         $second = Participant::create(['name' => 'Jörg']);
@@ -264,25 +266,64 @@ class ExpenseCsvImportTest extends TestCase
         $csv = $this->get(route('expenses.export.csv'))->assertOk()->streamedContent();
         $csv = str_replace("\n".$expense->id.';', "\n999999;", $csv);
         Expense::query()->delete();
+        $document = app(ExpenseCsvReader::class)->read($csv, ';');
+        $this->assertSame(trans('expenses.export.columns.name', [], $locale), $document['headers'][1]);
+        $this->assertSame('EUR', $document['rows'][0]['cells'][4]);
 
-        $this->apply($csv, $this->plan($csv));
+        app()->setLocale($locale === 'en' ? 'de' : 'en');
+        $prepared = $this->plan($csv);
+        $this->assertNotContains('', $prepared[0]);
+        $this->assertContains('joint', $prepared[1]);
+        $this->assertSame(1, $prepared[2]['counts']['create']);
+        $this->apply($csv, $prepared);
 
         $imported = Expense::sole();
         $this->assertNotSame(999999, $imported->id);
         $this->assertNull($imported->payer_id);
         $this->assertSame(12345, $imported->amount_cents);
         $this->assertTrue($imported->monthly_distribution);
+        $this->assertSame(6, $imported->interval_months);
+        $this->assertSame('percentage', $imported->split_mode);
         $this->assertSame($budget->id, $imported->budget_id);
         $this->assertSame([['month' => '2027-03', 'amount' => '200.25']], $imported->price_changes);
         $this->assertSame([['participant_id' => $person->id, 'percentage' => '60.00'], ['participant_id' => $second->id, 'percentage' => '40.00']], $imported->shares);
     }
 
-    /** Cover the two existing localized export formats with the same behavioral contract.
+    /** Discover installed translation directories before PHPUnit boots Laravel. New locales receive the same test.
      * @return array<string, array{string}>
      */
     public static function locales(): array
     {
-        return ['English' => ['en'], 'German' => ['de']];
+        $locales = [];
+        foreach (glob(dirname(__DIR__, 2).'/lang/*', GLOB_ONLYDIR) ?: [] as $directory) {
+            $locale = basename($directory);
+            $locales[$locale] = [$locale];
+        }
+
+        return $locales;
+    }
+
+    /** Ambiguous translated labels must not silently choose the wrong allocation rule. */
+    public function test_ambiguous_translated_split_is_rejected_but_canonical_value_remains_valid(): void
+    {
+        Lang::addLines(['expenses.modes.equal' => 'Duplicated choice', 'expenses.modes.personal' => 'Duplicated choice'], 'de');
+        $csv = $this->csv([['split' => 'Duplicated choice']]);
+        $this->assertArrayHasKey('split_mode', $this->plan($csv)[2]['rows'][0]['errors']);
+        $this->assertSame(1, $this->plan($this->csv([['split' => 'personal']]))[2]['counts']['create']);
+        $this->assertDatabaseCount('expenses', 0);
+    }
+
+    /** A translated joint-account label shared by a person's name requires an explicit payer choice. */
+    public function test_joint_account_label_matching_a_person_is_not_suggested(): void
+    {
+        $label = trans('expenses.joint_account.name', [], 'de');
+        Participant::create(['name' => $label]);
+        $csv = $this->csv([['payer' => $label]]);
+        $document = app(ExpenseCsvReader::class)->read($csv, ';');
+        $service = app(ExpenseCsvImport::class);
+        $references = $service->references($document, $service->columns($document['headers']));
+        $payer = collect($references)->firstWhere('kind', 'payer');
+        $this->assertSame('', $payer['suggested']);
     }
 
     /** Exercise application-level validation rather than bypassing normal amount, schedule and allocation rules.

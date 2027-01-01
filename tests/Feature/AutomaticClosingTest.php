@@ -12,6 +12,7 @@ use App\Models\MonthlyClosing;
 use App\Models\Participant;
 use App\Models\User;
 use App\Services\CloseDueMonths;
+use App\Services\CloseMonth;
 use App\Services\HouseholdBackup;
 use App\Services\ReopenMonth;
 use App\Support\Settings;
@@ -86,7 +87,7 @@ class AutomaticClosingTest extends TestCase
     }
 
     /** Apply the same wall-clock rules to automatic closings as to reminders.
-     * Expects the correct current/previous target and no premature closing at month, leap-year or DST boundaries.
+     * Expects the correct previous/current/next target and no premature closing at month, leap-year or DST boundaries.
      */
     #[DataProvider('calendarCases')]
     public function test_deadline_uses_local_calendar_rules(string $instant, string $timezone, string $day, string $time, string $target, ?string $expected): void
@@ -116,6 +117,11 @@ class AutomaticClosingTest extends TestCase
     public static function calendarCases(): array
     {
         return [
+            'next month before day' => ['2027-01-29T12:00:00Z', 'Europe/Berlin', '30', '10:00', 'next', null],
+            'next month before time' => ['2027-01-30T08:59:00Z', 'Europe/Berlin', '30', '10:00', 'next', null],
+            'next month due' => ['2027-01-30T09:00:00Z', 'Europe/Berlin', '30', '10:00', 'next', '2027-02'],
+            'next month across year' => ['2027-12-30T09:00:00Z', 'Europe/Berlin', '30', '10:00', 'next', '2028-01'],
+            'next month behind UTC' => ['2027-01-01T01:00:00Z', 'America/New_York', '31', '20:00', 'next', '2027-01'],
             'before day' => ['2027-02-04T12:00:00Z', 'Europe/Berlin', '5', '09:00', 'previous', null],
             'before time' => ['2027-02-05T07:59:00Z', 'Europe/Berlin', '5', '09:00', 'previous', null],
             'at deadline' => ['2027-02-05T08:00:00Z', 'Europe/Berlin', '5', '09:00', 'previous', '2027-01'],
@@ -128,6 +134,74 @@ class AutomaticClosingTest extends TestCase
             'previous year' => ['2026-12-31T23:00:00Z', 'Europe/Berlin', '1', '00:00', 'previous', '2026-12'],
             'timezone behind UTC' => ['2027-01-01T01:00:00Z', 'America/New_York', '31', '20:00', 'current', '2026-12'],
             'DST gap' => ['2027-03-28T01:00:00Z', 'Europe/Berlin', '28', '02:30', 'current', '2027-03'],
+        ];
+    }
+
+    /** Remind about an upcoming plan, then freeze it only when its later deadline arrives.
+     * Expects the upcoming month's link, deadline, amounts and PDF exactly once across short months and year boundaries.
+     */
+    #[DataProvider('nextMonthWorkflowCases')]
+    public function test_next_month_workflow_reminds_then_closes_or_preserves_a_manual_closing(string $reminderAt, string $closingAt, string $month, bool $manual): void
+    {
+        Mail::fake();
+        $admin = User::factory()->create(['is_admin' => true]);
+        $person = Participant::create(['name' => 'Alex', 'email' => 'alex@example.test']);
+        Expense::create(['name' => 'Upcoming rent', 'payer_id' => $person->id, 'amount' => '100', 'split_mode' => 'personal', 'shares' => [['participant_id' => $person->id]], 'start_month' => $month, 'interval_months' => 1]);
+        $this->enable($admin, ['target' => 'next', 'day' => '30', 'time' => '10:00']);
+        Settings::set('closing_reminder_enabled', '1');
+        Settings::set('closing_reminder_target', 'next');
+        Settings::set('closing_reminder_day', '29');
+        $this->travelTo(Carbon::parse($reminderAt, 'Europe/Berlin')->subMinute());
+        $this->artisan('splitnest:process-closings')->assertSuccessful();
+        Mail::assertNothingSent();
+
+        $this->travelTo(Carbon::parse($reminderAt, 'Europe/Berlin'));
+        $this->artisan('splitnest:process-closings')->assertSuccessful();
+        $this->artisan('splitnest:process-closings')->assertSuccessful();
+
+        $this->assertDatabaseCount('monthly_closings', 0);
+        Mail::assertSent(ClosingReminderMail::class, function (ClosingReminderMail $mail) use ($month, $closingAt): bool {
+            $this->assertSame($month, $mail->month);
+            $this->assertStringContainsString('month='.$month, $mail->url);
+            $this->assertSame($closingAt.' Europe/Berlin', $mail->automaticClosingDeadline);
+            $mail->assertSeeInHtml($closingAt.' Europe/Berlin');
+            $mail->assertSeeInText($closingAt.' Europe/Berlin');
+
+            return $mail->hasTo(User::sole()->email);
+        });
+        $this->travelTo(Carbon::parse($closingAt, 'Europe/Berlin')->subMinute());
+        $this->artisan('splitnest:process-closings')->assertSuccessful();
+        $this->assertDatabaseCount('monthly_closings', 0);
+        if ($manual) {
+            app(CloseMonth::class)->close($month, $admin->id);
+        }
+        $this->travelTo(Carbon::parse($closingAt, 'Europe/Berlin'));
+        $this->artisan('splitnest:process-closings')->assertSuccessful();
+        $this->artisan('splitnest:process-closings')->assertSuccessful();
+
+        $closing = MonthlyClosing::sole();
+        $this->assertSame($month, $closing->month);
+        $this->assertNotNull($closing->closed_at);
+        $this->assertSame($admin->id, $closing->closed_by);
+        $this->assertSame(10000, $closing->snapshot['total_expense_cents']);
+        $this->assertSame('1', Settings::get('automatic_closing_completed:'.$month));
+        $this->assertDatabaseCount('automatic_closing_attempts', 0);
+        Mail::assertSent(ClosingReminderMail::class, 1);
+        Mail::assertSent(MonthClosedMail::class, fn (MonthClosedMail $mail): bool => $mail->hasTo('alex@example.test') && $mail->closing->month === $month && str_starts_with($mail->pdfData, '%PDF'));
+        Mail::assertSentCount(2);
+    }
+
+    /** Supply concrete end-of-month schedules, preserving a reminder/time gap when days coincide in February.
+     * @return array<string, array{string, string, string, bool}>
+     */
+    public static function nextMonthWorkflowCases(): array
+    {
+        return [
+            'January plans February' => ['2027-01-29 09:00', '2027-01-30 10:00', '2027-02', false],
+            'manual closing before deadline' => ['2027-01-29 09:00', '2027-01-30 10:00', '2027-02', true],
+            'short February plans March' => ['2027-02-28 09:00', '2027-02-28 10:00', '2027-03', false],
+            'leap February plans March' => ['2028-02-29 09:00', '2028-02-29 10:00', '2028-03', false],
+            'December plans next year' => ['2027-12-29 09:00', '2027-12-30 10:00', '2028-01', false],
         ];
     }
 
@@ -331,7 +405,7 @@ class AutomaticClosingTest extends TestCase
      */
     public static function invalidPersistedSettings(): array
     {
-        return ['day' => ['day', '32'], 'time' => ['time', '25:00'], 'target' => ['target', 'next'], 'actor' => ['user_id', 'invalid'], 'missing actor' => ['user_id', '999999'], 'overflow actor' => ['user_id', '9999999999999999999999999']];
+        return ['day' => ['day', '32'], 'time' => ['time', '25:00'], 'target' => ['target', 'unsupported'], 'actor' => ['user_id', 'invalid'], 'missing actor' => ['user_id', '999999'], 'overflow actor' => ['user_id', '9999999999999999999999999']];
     }
 
     /** Persist a reminder after the closing deadline, bypassing normal form validation.
