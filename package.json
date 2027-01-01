@@ -8,7 +8,7 @@
         "test:browser": "playwright test"
     },
     "devDependencies": {
-        "@playwright/test": "^1.58.2",
+        "@playwright/test": "^1.66.1",
         "@simplewebauthn/browser": "^14.0.0",
         "@tailwindcss/vite": "^4.0.0",
         "concurrently": "^10.0.3",
@@ -21,6 +21,6 @@
     },
     "name": "fairsnug",
     "dependencies": {
-        "gridstack": "^14.0.0"
+        "gridstack": "^14.1.2"
     }
 }
