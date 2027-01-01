@@ -7,8 +7,10 @@ use App\Models\Expense;
 use App\Models\Income;
 use App\Models\Participant;
 use App\Models\User;
+use App\Support\Locales;
 use App\Support\Money;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -22,7 +24,10 @@ final class ExpenseCsvImport
 
     public const MODES = ['new', 'all', 'replace'];
 
-    /** Recognize canonical headers and either existing export language; unmapped columns remain explicit.
+    /** @var array<string, list<string>> */
+    private array $localizedAliases = [];
+
+    /** Recognize canonical headers and all installed export languages; unmapped columns remain explicit.
      * @param  list<string>  $headers
      * @return array<string, string>
      */
@@ -30,8 +35,8 @@ final class ExpenseCsvImport
     {
         $mapping = array_fill_keys(self::FIELDS, '');
         foreach (self::FIELDS as $field) {
-            $aliases = [$field, trans('expenses.export.columns.'.$field, [], 'en'), trans('expenses.export.columns.'.$field, [], 'de')];
-            $matches = array_keys(array_filter($headers, fn (string $header): bool => in_array($this->normalize($header), array_map($this->normalize(...), $aliases), true)));
+            $aliases = $this->aliases($field, 'expenses.export.columns.'.$field);
+            $matches = array_keys(array_filter($headers, fn (string $header): bool => in_array($this->normalize($header), $aliases, true)));
             if (count($matches) === 1) {
                 $mapping[$field] = (string) $matches[0];
             }
@@ -80,7 +85,7 @@ final class ExpenseCsvImport
                 }
                 $models = $kind === 'budget' ? $budgets : $participants;
                 $matches = $models->filter(fn ($model): bool => $this->normalize($model->name) === $this->normalize($label))->pluck('id')->map(strval(...))->all();
-                if ($kind === 'payer' && in_array($this->normalize($label), array_map($this->normalize(...), ['joint', trans('expenses.joint_account.name', [], 'en'), trans('expenses.joint_account.name', [], 'de')]), true)) {
+                if ($kind === 'payer' && in_array($this->normalize($label), $this->aliases('joint', 'expenses.joint_account.name'), true)) {
                     $matches[] = 'joint';
                 }
                 $references[$this->referenceKey($kind, $label)] = ['kind' => $kind, 'label' => $label, 'suggested' => count($matches) === 1 ? $matches[0] : ''];
@@ -276,18 +281,48 @@ final class ExpenseCsvImport
         }, explode('|', $value));
     }
 
-    /** Accept canonical values and the labels emitted by either supported export language. */
+    /** Accept canonical values or a uniquely matching label from any installed export language. */
     private function choice(string $value, string $field): string
     {
         $keys = $field === 'split' ? Expense::MODE_KEYS : ['due', 'monthly'];
+        $normalized = $this->normalize($value);
+        if (in_array($normalized, $keys, true)) {
+            return $normalized;
+        }
+
+        $matches = [];
         foreach ($keys as $key) {
             $path = $field === 'split' ? 'expenses.modes.'.$key : ($key === 'due' ? 'schedule.on_due_date' : 'schedule.monthly_distribution');
-            if (in_array($this->normalize($value), array_map($this->normalize(...), [$key, trans($path, [], 'en'), trans($path, [], 'de')]), true)) {
-                return $key;
+            if (in_array($normalized, $this->aliases($key, $path), true)) {
+                $matches[] = $key;
             }
         }
 
+        if (count($matches) === 1) {
+            return $matches[0];
+        }
+
         return $value === '' && $field === 'accounting' ? 'due' : $value;
+    }
+
+    /** Normalize and deduplicate explicit labels across all installed locales, without treating missing translation keys as labels.
+     * @return list<string>
+     */
+    private function aliases(string $canonical, string $translationKey): array
+    {
+        if (! isset($this->localizedAliases[$translationKey])) {
+            $labels = [$canonical];
+            foreach (array_keys(Locales::available()) as $locale) {
+                $label = Lang::get($translationKey, [], $locale, false);
+                if (is_string($label) && $label !== $translationKey && $label !== '') {
+                    $labels[] = $label;
+                }
+            }
+
+            $this->localizedAliases[$translationKey] = array_values(array_unique(array_map($this->normalize(...), $labels)));
+        }
+
+        return $this->localizedAliases[$translationKey];
     }
 
     /** Resolve only administrator-approved local IDs; names and foreign numeric IDs are never lookup shortcuts.
