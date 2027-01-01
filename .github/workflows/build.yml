@@ -92,21 +92,21 @@ jobs:
           pull: true
           push: false
           load: true
-          tags: splitnest:ci
+          tags: fairsnug:ci
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
       - name: Erststart, Scheduler und Neustart prüfen
         run: |
-          trap 'docker logs splitnest-smoke; docker logs splitnest-smoke-disabled 2>/dev/null || true; docker rm -f splitnest-smoke splitnest-smoke-disabled 2>/dev/null || true; docker volume rm splitnest-smoke-storage' EXIT
+          trap 'docker logs fairsnug-smoke; docker logs fairsnug-smoke-disabled 2>/dev/null || true; docker rm -f fairsnug-smoke fairsnug-smoke-disabled 2>/dev/null || true; docker volume rm fairsnug-smoke-storage' EXIT
 
           assert_scheduler() {
-            test "$(docker top splitnest-smoke -eo pid,args | grep -c '[p]hp .*artisan schedule:work')" = 1
+            test "$(docker top fairsnug-smoke -eo pid,args | grep -c '[p]hp .*artisan schedule:work')" = 1
           }
 
           wait_for_task() {
             for _attempt in $(seq 1 80); do
-              if docker exec splitnest-smoke test -s storage/scheduler-smoke.txt; then
+              if docker exec fairsnug-smoke test -s storage/scheduler-smoke.txt; then
                 return 0
               fi
               sleep 1
@@ -115,33 +115,33 @@ jobs:
             return 1
           }
 
-          docker run -d --name splitnest-smoke \
+          docker run -d --name fairsnug-smoke \
             -e APP_URL=http://localhost:8080 \
             -e DB_CONNECTION=sqlite \
             -e DB_DATABASE=/var/www/html/storage/database.sqlite \
             -e AUTO_MIGRATE=true \
             -e SESSION_SECURE_COOKIE=false \
             -e LOG_CHANNEL=stderr \
-            -v splitnest-smoke-storage:/var/www/html/storage \
+            -v fairsnug-smoke-storage:/var/www/html/storage \
             -v "$PWD/tests/container-schedule.php:/var/www/html/routes/console.php:ro" \
-            splitnest:ci
-          docker exec splitnest-smoke curl -fsSL --retry 20 --retry-connrefused --retry-delay 1 -o /tmp/setup.html http://localhost:8080/admin/register
-          docker exec splitnest-smoke test -s storage/database.sqlite
+            fairsnug:ci
+          docker exec fairsnug-smoke curl -fsSL --retry 20 --retry-connrefused --retry-delay 1 -o /tmp/setup.html http://localhost:8080/admin/register
+          docker exec fairsnug-smoke test -s storage/database.sqlite
           assert_scheduler
           wait_for_task
-          key_checksum="$(docker exec splitnest-smoke sha256sum storage/app.key)"
+          key_checksum="$(docker exec fairsnug-smoke sha256sum storage/app.key)"
 
-          docker stop --time 10 splitnest-smoke
-          test "$(docker inspect -f '{{.State.ExitCode}}' splitnest-smoke)" = 0
-          docker start splitnest-smoke
-          docker exec splitnest-smoke curl -fsSL --retry 20 --retry-connrefused --retry-delay 1 -o /tmp/setup.html http://localhost:8080/admin/register
-          test "$key_checksum" = "$(docker exec splitnest-smoke sha256sum storage/app.key)"
+          docker stop --time 10 fairsnug-smoke
+          test "$(docker inspect -f '{{.State.ExitCode}}' fairsnug-smoke)" = 0
+          docker start fairsnug-smoke
+          docker exec fairsnug-smoke curl -fsSL --retry 20 --retry-connrefused --retry-delay 1 -o /tmp/setup.html http://localhost:8080/admin/register
+          test "$key_checksum" = "$(docker exec fairsnug-smoke sha256sum storage/app.key)"
           assert_scheduler
-          docker exec splitnest-smoke rm storage/scheduler-smoke.txt
+          docker exec fairsnug-smoke rm storage/scheduler-smoke.txt
           wait_for_task
 
           # A scheduler crash must stop the image instead of silently leaving reminders offline.
-          docker exec splitnest-smoke php -r '
+          docker exec fairsnug-smoke php -r '
             foreach (glob("/proc/[0-9]*/cmdline") as $path) {
               $args = explode("\0", @file_get_contents($path) ?: "");
               if (($args[1] ?? "") === "/var/www/html/artisan" && ($args[2] ?? "") === "schedule:work") {
@@ -151,20 +151,20 @@ jobs:
             exit(1);
           '
           for _attempt in $(seq 1 20); do
-            if [ "$(docker inspect -f '{{.State.Running}}' splitnest-smoke)" = false ]; then break; fi
+            if [ "$(docker inspect -f '{{.State.Running}}' fairsnug-smoke)" = false ]; then break; fi
             sleep 1
           done
-          test "$(docker inspect -f '{{.State.Running}}' splitnest-smoke)" = false
-          test "$(docker inspect -f '{{.State.ExitCode}}' splitnest-smoke)" != 0
+          test "$(docker inspect -f '{{.State.Running}}' fairsnug-smoke)" = false
+          test "$(docker inspect -f '{{.State.ExitCode}}' fairsnug-smoke)" != 0
 
           # One-off commands and externally scheduled web containers must not start another worker.
-          cli_output="$(docker run --rm --volumes-from splitnest-smoke \
+          cli_output="$(docker run --rm --volumes-from fairsnug-smoke \
             -e DB_CONNECTION=sqlite -e DB_DATABASE=/var/www/html/storage/database.sqlite \
-            splitnest:ci php artisan schedule:list)"
+            fairsnug:ci php artisan schedule:list)"
           if echo "$cli_output" | grep -q 'Apache and the Laravel scheduler started'; then exit 1; fi
-          docker run -d --name splitnest-smoke-disabled --volumes-from splitnest-smoke \
+          docker run -d --name fairsnug-smoke-disabled --volumes-from fairsnug-smoke \
             -e SCHEDULER_ENABLED=false \
             -e DB_CONNECTION=sqlite -e DB_DATABASE=/var/www/html/storage/database.sqlite \
-            splitnest:ci
-          docker exec splitnest-smoke-disabled curl -fsSL --retry 20 --retry-connrefused --retry-delay 1 -o /tmp/setup.html http://localhost:8080/admin/register
-          if docker top splitnest-smoke-disabled -eo pid,args | grep -q '[p]hp .*artisan schedule:work'; then exit 1; fi
+            fairsnug:ci
+          docker exec fairsnug-smoke-disabled curl -fsSL --retry 20 --retry-connrefused --retry-delay 1 -o /tmp/setup.html http://localhost:8080/admin/register
+          if docker top fairsnug-smoke-disabled -eo pid,args | grep -q '[p]hp .*artisan schedule:work'; then exit 1; fi

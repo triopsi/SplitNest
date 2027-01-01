@@ -8,7 +8,7 @@ return [
     'closing_heading' => 'Zestawienie za :month',
     'closing_attachment' => ':app-Zestawienie-:month.pdf',
     'pdf_note' => 'Pełne zestawienie znajduje się w załączonym pliku PDF.',
-    'default_body' => "Witaj {name},\n\nzestawienie za {monat} jest gotowe i zostało dołączone w formacie PDF.\n\nTwoje przelewy rozliczeniowe:\n{ueberweisungen}\n\nPozdrawiamy\nSplitNest",
+    'default_body' => "Witaj {name},\n\nzestawienie za {monat} jest gotowe i zostało dołączone w formacie PDF.\n\nTwoje przelewy rozliczeniowe:\n{ueberweisungen}\n\nPozdrawiamy\nFairSnug",
     'no_transfers' => 'Brak — wszystko jest rozliczone.',
     'transfer_line' => '- :amount do :name',
     'closing_reminder' => [

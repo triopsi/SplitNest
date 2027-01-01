@@ -34,7 +34,7 @@ Git hooks via [pre-commit](https://pre-commit.com) run gitleaks, Pint, the PHPDo
 
 - **Tests** workflow: Pint, PHPDoc coverage, PHPUnit and gitleaks on pushes/PRs
 - **Build** workflow: frontend assets plus a production Docker test build
-- **Release** workflow: [semantic-release](https://semantic-release.gitbook.io/) creates tags, GitHub releases and the changelog (attached as a release asset), then publishes the Docker image to [Docker Hub](https://hub.docker.com/r/triopsi/splitnest) and [GHCR](https://github.com/triopsi/SplitNest/pkgs/container/splitnest) with the version baked in as `APP_VERSION` (shown in the panel footer). Images support `linux/amd64` and `linux/arm64` and are tagged with the release version and `latest`.
+- **Release** workflow: [semantic-release](https://semantic-release.gitbook.io/) creates tags, GitHub releases and the changelog (attached as a release asset), then publishes the Docker image to [Docker Hub](https://hub.docker.com/r/triopsi/fairsnug) and [GHCR](https://github.com/triopsi/FairSnug/pkgs/container/fairsnug) with the version baked in as `APP_VERSION` (shown in the panel footer). Images support `linux/amd64` and `linux/arm64` and are tagged with the release version and `latest`.
 
 ## Translations
 

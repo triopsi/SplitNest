@@ -1,8 +1,8 @@
-# Contributing to SplitNest
+# Contributing to FairSnug
 
-Thanks for helping improve SplitNest! Contributions of all sizes are welcome, including bug reports, documentation improvements, translations, tests and code.
+Thanks for helping improve FairSnug! Contributions of all sizes are welcome, including bug reports, documentation improvements, translations, tests and code.
 
-SplitNest uses PHP 8.4+, Laravel 13, Filament 5 and Livewire. Familiarity with these tools helps when changing the application, but documentation and bug reports are equally welcome.
+FairSnug uses PHP 8.4+, Laravel 13, Filament 5 and Livewire. Familiarity with these tools helps when changing the application, but documentation and bug reports are equally welcome.
 
 ## Before you start
 
@@ -16,7 +16,7 @@ For vulnerabilities, follow [SECURITY.md](SECURITY.md). Do not publish security-
 
 ## Reporting bugs and suggesting features
 
-Use the [issue templates](https://github.com/triopsi/SplitNest/issues/new/choose). For a bug, include the SplitNest version, installation method, steps to reproduce, expected behavior and relevant error messages. For calculation issues, provide a small example with fictional amounts and participants.
+Use the [issue templates](https://github.com/triopsi/FairSnug/issues/new/choose). For a bug, include the FairSnug version, installation method, steps to reproduce, expected behavior and relevant error messages. For calculation issues, provide a small example with fictional amounts and participants.
 
 Remove passwords, application keys, tokens and personal household data from logs, configuration snippets and screenshots. Never upload your full `.env` file or a real household backup.
 
@@ -26,16 +26,16 @@ For feature requests, describe the problem and the desired outcome from a user's
 
 ### Fork first, then create a branch
 
-Contributors should work in their own fork. Create a separate branch for each fix or feature and open a pull request from that branch to `triopsi/SplitNest:main`. Do not make your changes directly on `main`.
+Contributors should work in their own fork. Create a separate branch for each fix or feature and open a pull request from that branch to `triopsi/FairSnug:main`. Do not make your changes directly on `main`.
 
-1. [Fork SplitNest on GitHub](https://github.com/triopsi/SplitNest/fork).
+1. [Fork FairSnug on GitHub](https://github.com/triopsi/FairSnug/fork).
 2. Clone **your fork**, replacing `YOUR-USERNAME` below with your GitHub username.
 3. Add the official repository as `upstream` so you can keep your fork current.
 
 ```sh
-git clone https://github.com/YOUR-USERNAME/SplitNest.git
-cd SplitNest
-git remote add upstream https://github.com/triopsi/SplitNest.git
+git clone https://github.com/YOUR-USERNAME/FairSnug.git
+cd FairSnug
+git remote add upstream https://github.com/triopsi/FairSnug.git
 git fetch upstream
 git switch main
 git merge --ff-only upstream/main
@@ -48,7 +48,7 @@ If you already cloned the official repository, you can keep your working directo
 
 ```sh
 git remote rename origin upstream
-git remote add origin https://github.com/YOUR-USERNAME/SplitNest.git
+git remote add origin https://github.com/YOUR-USERNAME/FairSnug.git
 ```
 
 ### Run the application
@@ -132,7 +132,7 @@ Documentation-only contributions can describe their manual review instead of run
    git push -u origin fix/short-description
    ```
 
-2. On GitHub, choose **Compare & pull request** (or **compare across forks**). Set the **base repository** to `triopsi/SplitNest`, **base branch** to `main`, and the **head repository and branch** to your fork and contribution branch. Fill out the [pull request template](.github/pull_request_template.md).
+2. On GitHub, choose **Compare & pull request** (or **compare across forks**). Set the **base repository** to `triopsi/FairSnug`, **base branch** to `main`, and the **head repository and branch** to your fork and contribution branch. Fill out the [pull request template](.github/pull_request_template.md).
 3. Describe the problem, resulting behavior and how you verified the change.
 4. Link relevant existing issues. Omit issue references when none apply; do not leave example issue numbers in the description, including inside HTML comments.
 5. Include screenshots for visible changes, using fictional data, and explain any upgrade requirements.

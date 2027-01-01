@@ -8,7 +8,10 @@ use Illuminate\Console\Command;
 /** Run due administrator reminders through the scheduler or the console. */
 class SendClosingRemindersCommand extends Command
 {
-    protected $signature = 'splitnest:remind-closings';
+    protected $signature = 'fairsnug:remind-closings';
+
+    /** @var list<string> Preserve existing scripts using the former project name. */
+    protected $aliases = ['splitnest:remind-closings'];
 
     protected $description = 'Send due reminders for open monthly plans to administrators';
 

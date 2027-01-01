@@ -12,8 +12,8 @@ Download all costs matching the current search and filters under **Costs → Exp
 
 Open **Costs → Import CSV** and complete the four steps:
 
-1. Upload a UTF-8 CSV and choose its separator: semicolon (the SplitNest export default) or comma.
-2. Assign columns. English and German SplitNest export headers are recognized; review the required fields and optional mappings.
+1. Upload a UTF-8 CSV and choose its separator: semicolon (the FairSnug export default) or comma.
+2. Assign columns. English and German FairSnug export headers are recognized; review the required fields and optional mappings.
 3. Assign payers, participants and budgets to existing local records, then choose an import mode. Create missing people or budgets separately. Numbers in CSV are labels, never local record IDs; ambiguous names require an explicit choice.
 4. Review the complete preview, including errors and proposed removals. Choose **Apply this preview** and confirm. Replacement requires an additional explicit confirmation.
 

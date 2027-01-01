@@ -56,10 +56,10 @@ class Backup extends Page
     {
         return Action::make('export')->label(__('backup.export'))->icon('heroicon-o-arrow-down-tray')
             ->action(function () {
-                $path = tempnam(sys_get_temp_dir(), 'splitnest-backup-');
+                $path = tempnam(sys_get_temp_dir(), 'fairsnug-backup-');
                 app(HouseholdBackup::class)->exportToZip($path);
 
-                return response()->download($path, 'splitnest-backup-'.now()->format('Y-m-d').'.zip')->deleteFileAfterSend();
+                return response()->download($path, 'fairsnug-backup-'.now()->format('Y-m-d').'.zip')->deleteFileAfterSend();
             });
     }
 

@@ -15,7 +15,10 @@ use Spatie\LaravelPasskeys\Models\Passkey;
 use Throwable;
 use ZipArchive;
 
-/** Back up all durable application data and restore validated archives without partial replacement. */
+/**
+ * Back up durable application data and restore validated archives atomically.
+ * The splitnest manifest identifier remains stable across the FairSnug rename.
+ */
 final class HouseholdBackup
 {
     /** Durable tables in insertion order, with authentication parents before their references. */

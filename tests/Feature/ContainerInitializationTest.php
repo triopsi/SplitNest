@@ -14,7 +14,7 @@ class ContainerInitializationTest extends TestCase
     {
         parent::setUp();
 
-        $this->root = sys_get_temp_dir().'/splitnest-init-'.bin2hex(random_bytes(8));
+        $this->root = sys_get_temp_dir().'/fairsnug-init-'.bin2hex(random_bytes(8));
         mkdir($this->root.'/.docker', 0700, true);
         mkdir($this->root.'/storage', 0700);
         copy(base_path('.docker/initialize.php'), $this->root.'/.docker/initialize.php');

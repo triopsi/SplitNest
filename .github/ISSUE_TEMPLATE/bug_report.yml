@@ -1,11 +1,11 @@
 name: Bug report
-description: Report a reproducible problem with SplitNest.
+description: Report a reproducible problem with FairSnug.
 title: "[Bug]: "
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks for helping improve SplitNest! Please include enough detail to reproduce the problem.
+        Thanks for helping improve FairSnug! Please include enough detail to reproduce the problem.
         Remove passwords, application keys, tokens and personal household data from logs and screenshots.
   - type: checkboxes
     id: existing-issues
@@ -43,7 +43,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: SplitNest version
+      label: FairSnug version
       description: Use the version shown in the page footer. For development builds, include the commit if known.
       placeholder: Release version or commit SHA
     validations:

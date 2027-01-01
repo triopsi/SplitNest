@@ -27,7 +27,7 @@
 <body>
     @php $money = fn (int $cents): string => \App\Support\Money::format($cents); @endphp
     <div class="hero">
-        <div>SplitNest</div>
+        <div>{{ config('app.name') }}</div>
         <h1>{{ __('pdf.personal.title', ['month' => \App\Support\Month::format($statement['month'])]) }}</h1>
         <p>{{ $statement['name'] }}</p>
         @if($preview ?? false)<p><b>{{ __('pdf.preview.label') }}</b><br>{{ $statement['saved_on'] !== '' ? __('pdf.preview.closed') : __('pdf.preview.open') }}</p>@endif

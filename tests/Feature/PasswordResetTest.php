@@ -68,7 +68,7 @@ class PasswordResetTest extends TestCase
         $user = User::factory()->create(['is_admin' => true]);
         Filament::setCurrentPanel(Filament::getPanel('admin'));
         app()->setLocale($locale);
-        config(['app.name' => 'SplitNest', 'queue.default' => 'sync', 'mail.default' => 'array', 'auth.passwords.users.expire' => $minutes]);
+        config(['app.name' => 'FairSnug', 'queue.default' => 'sync', 'mail.default' => 'array', 'auth.passwords.users.expire' => $minutes]);
         Event::fake([MessageSent::class]);
 
         Livewire::test(RequestPasswordReset::class)
@@ -101,8 +101,8 @@ class PasswordResetTest extends TestCase
     public static function resetMailLocales(): array
     {
         return [
-            'english' => ['en', 1440, 'Reset password', 'This link is valid for 1440 minutes', 'SplitNest – Reset your password'],
-            'german' => ['de', 30, 'Passwort zurücksetzen', 'Dieser Link ist 30 Minuten gültig', 'SplitNest – Passwort zurücksetzen'],
+            'english' => ['en', 1440, 'Reset password', 'This link is valid for 1440 minutes', 'FairSnug – Reset your password'],
+            'german' => ['de', 30, 'Passwort zurücksetzen', 'Dieser Link ist 30 Minuten gültig', 'FairSnug – Passwort zurücksetzen'],
         ];
     }
 

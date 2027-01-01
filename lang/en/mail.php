@@ -8,7 +8,7 @@ return [
     'closing_heading' => 'Statement :month',
     'closing_attachment' => ':app-Statement-:month.pdf',
     'pdf_note' => 'The complete statement is attached as a PDF.',
-    'default_body' => "Hello {name},\n\nthe statement for {monat} is ready and attached as a PDF.\n\nYour balancing payments:\n{ueberweisungen}\n\nBest regards\nSplitNest",
+    'default_body' => "Hello {name},\n\nthe statement for {monat} is ready and attached as a PDF.\n\nYour balancing payments:\n{ueberweisungen}\n\nBest regards\nFairSnug",
     'no_transfers' => 'None — you are even.',
     'transfer_line' => '- :amount to :name',
     'closing_reminder' => [

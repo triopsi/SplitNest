@@ -26,7 +26,7 @@ class StatementPreviewController extends Controller
 
         return response($bytes, 200, [
             'Content-Type' => 'application/pdf',
-            'Content-Disposition' => 'inline; filename="splitnest-preview-'.$month.$suffix.'.pdf"',
+            'Content-Disposition' => 'inline; filename="fairsnug-preview-'.$month.$suffix.'.pdf"',
             'Cache-Control' => 'private, no-store',
             'X-Content-Type-Options' => 'nosniff',
         ]);

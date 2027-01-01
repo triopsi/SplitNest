@@ -11,7 +11,10 @@ use Illuminate\Database\Eloquent\Builder;
  */
 class ListHouseholdUsers extends Command
 {
-    protected $signature = 'splitnest:users {--admins : Only list administrators}';
+    protected $signature = 'fairsnug:users {--admins : Only list administrators}';
+
+    /** @var list<string> Preserve existing scripts using the former project name. */
+    protected $aliases = ['splitnest:users'];
 
     protected $description = 'Lists household users with their IDs, names, e-mail addresses and admin status.';
 

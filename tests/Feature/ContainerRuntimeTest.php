@@ -102,7 +102,7 @@ class ContainerRuntimeTest extends TestCase
     /** Start the real supervisor with observable, signal-aware stand-ins for its external processes. */
     private function startRuntime(): Process
     {
-        $directory = sys_get_temp_dir().'/splitnest-runtime-'.bin2hex(random_bytes(8));
+        $directory = sys_get_temp_dir().'/fairsnug-runtime-'.bin2hex(random_bytes(8));
         mkdir($directory, 0700, true);
         $this->directories[] = $directory;
         $script = <<<'BASH'
