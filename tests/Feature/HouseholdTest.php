@@ -515,13 +515,28 @@ class HouseholdTest extends TestCase
     /**
      * Render the panel with a fixed app version.
      *
-     * Expects the footer to display 'v9.9.9'.
+     * Expects the footer version to link to its release notes, alongside repository and issue-report links.
      */
     public function test_footer_shows_the_app_version(): void
     {
         config(['app.version' => '9.9.9']);
         $this->actingAs($this->admin());
-        $this->get('/admin')->assertSee('v9.9.9', false);
+        $this->get('/admin')->assertOk()->assertSee('v9.9.9', false)
+            ->assertSee('href="https://github.com/triopsi/SplitNest/releases/tag/v9.9.9"', false)
+            ->assertSee('href="https://github.com/triopsi/SplitNest"', false)
+            ->assertSee('href="https://github.com/triopsi/SplitNest/issues/new/choose"', false);
+    }
+
+    /** Render a development build whose version has no published release tag.
+     * Expects the changelog link to open the release overview instead of a nonexistent development release.
+     */
+    public function test_development_footer_links_to_the_release_overview(): void
+    {
+        config(['app.version' => 'dev']);
+        $this->actingAs($this->admin());
+
+        $this->get('/admin')->assertOk()->assertSee('href="https://github.com/triopsi/SplitNest/releases"', false)
+            ->assertDontSee('/releases/tag/vdev', false);
     }
 
     /**
