@@ -8,7 +8,7 @@
 # =============================================================================
 
 # Gemeinsame Node-Version für Devcontainer und Frontend-Build.
-FROM node:22-trixie-slim AS node
+FROM node:26-trixie-slim AS node
 
 # -----------------------------------------------------------------------------
 # Stage: base – Laufzeit-Basis (PHP 8.4 + Apache auf Debian Trixie)
