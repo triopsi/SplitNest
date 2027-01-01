@@ -6,7 +6,7 @@ return [
     'closing_heading' => 'Resumen :month',
     'closing_attachment' => ':app-Resumen-:month.pdf',
     'pdf_note' => 'Se adjunta el resumen completo en formato PDF.',
-    'default_body' => "Hola {name},\n\nel resumen de {monat} está listo y se adjunta en formato PDF.\n\nTus pagos de compensación:\n{ueberweisungen}\n\nUn saludo,\nSplitNest",
+    'default_body' => "Hola {name},\n\nel resumen de {monat} está listo y se adjunta en formato PDF.\n\nTus pagos de compensación:\n{ueberweisungen}\n\nUn saludo,\nFairSnug",
     'no_transfers' => 'Ninguno: las cuentas están saldadas.',
     'transfer_line' => '- :amount a :name',
     'closing_reminder' => [
