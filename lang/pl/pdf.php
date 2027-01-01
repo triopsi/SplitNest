@@ -1,0 +1,53 @@
+<?php
+
+/**
+ * Zestawienie PDF za zamknięty miesiąc.
+ */
+return [
+    'preview' => [
+        'label' => 'Podgląd PDF',
+        'open' => 'Wersja robocza: ten miesiąc nie został zamknięty. Wartości mogą się zmienić przed zamknięciem. Otwarcie tego podglądu nie powoduje wysłania zestawienia.',
+        'closed' => 'Podgląd zapisanego zestawienia miesięcznego.',
+        'footer' => 'Niezobowiązujący podgląd w EUR. Wartości mogą ulec zmianie do momentu zamknięcia miesiąca. Otwarcie tego dokumentu nie zapisuje zamknięcia ani nie wysyła wiadomości e-mail.',
+        'error' => 'Podgląd PDF jest niedostępny',
+        'error_help' => 'Popraw następujące problemy w planowaniu i ponownie otwórz podgląd.',
+        'back' => 'Powrót do przeglądu miesięcznego',
+    ],
+    'personal' => [
+        'title' => 'Twoje zestawienie miesięczne :month',
+        'scope' => 'To zestawienie zawiera wyłącznie Twoje własne koszty, wpłaty i przelewy.',
+        'to_pay' => 'Łączna kwota do przelania przez Ciebie',
+        'to_receive' => 'Płatności zaplanowane do otrzymania przez Ciebie',
+        'payments' => 'Twoje przelewy',
+        'no_payments' => 'W tym miesiącu nie zaplanowano dla Ciebie żadnych przelewów.',
+        'costs' => 'Twoje koszty i wpłaty',
+        'kind' => 'Rodzaj',
+        'your_amount' => 'Twoja kwota',
+        'share' => 'Własny udział w kosztach',
+        'contribution' => 'Wpłata / przekazanie środków',
+        'no_costs' => 'W tym miesiącu nie zapisano żadnych kosztów ani wpłat dotyczących Ciebie.',
+        'note' => 'Kwoty w EUR. Koszty przedstawiają Twój własny udział, a nie pełną wartość rachunku. Zaplanowane przelewy są pokazane powyżej; rachunki opłacone przez Ciebie mogą zmniejszyć kwoty rozliczeniowe. Wpłaty i przekazywane płatności są już uwzględnione w przelewach i nie należy doliczać ich ponownie. Nie jest to potwierdzenie wykonania przelewu bankowego.',
+    ],
+    'title' => 'Zestawienie gospodarstwa domowego :month',
+    'heading' => 'Zestawienie za :month',
+    'saved_on' => 'Obowiązujący plan miesięczny · zapisano :date',
+    'incomes' => 'Dochody',
+    'costs' => 'Koszty',
+    'left' => 'Pozostało',
+    'transfers_title' => 'Proszę przelać następujące kwoty',
+    'to' => 'do',
+    'reference' => 'Tytuł przelewu: udział w kosztach gospodarstwa domowego :month',
+    'no_transfers' => 'Nie są wymagane żadne przelewy rozliczeniowe.',
+    'overview_title' => 'Przegląd indywidualny',
+    'participant' => 'Uczestnik',
+    'own_share' => 'Własny udział',
+    'paid' => 'Opłacono*',
+    'balance' => 'Saldo rozliczenia**',
+    'footnote' => '* Zgodnie z zaplanowanym płatnikiem, nie jest to potwierdzenie wykonania przelewu bankowego. ** Wartość dodatnia: otrzymuje pieniądze. Wartość ujemna: płaci pieniądze.',
+    'costs_title' => 'Koszty i podział',
+    'payer' => 'Płatnik',
+    'incomes_title' => 'Uwzględnione dochody',
+    'income' => 'Dochód',
+    'amount' => 'Kwota',
+    'footer' => 'Kwoty w EUR. Podział każdej pozycji kosztowej odbywa się z dokładnością do pełnych centów; pozostałe centy są przydzielane według największej części ułamkowej (remisy rozstrzygane według identyfikatora uczestnika). Późniejsze zmiany danych podstawowych nie wpływają na zapisany stan zestawienia.',
+];

@@ -1,0 +1,112 @@
+<?php
+
+/**
+ * Strona przeglądu miesięcznego, zamykanie i ponowne otwieranie miesiąca oraz obliczanie rozliczeń.
+ */
+return [
+    'preview' => [
+        'label' => 'Podgląd PDF',
+        'household' => 'Całe gospodarstwo domowe',
+        'participant' => 'Dla: :name',
+        'help' => 'Wyświetl podgląd zestawienia całego gospodarstwa domowego lub pliku PDF wybranego odbiorcy w nowej karcie. Podglądy odbiorców uwzględniają ustawienie „Tylko własne zestawienie miesięczne”. Miesiąc nie zostanie zamknięty i żaden e-mail nie zostanie wysłany.',
+    ],
+    'title' => 'Przegląd miesięczny',
+    'layout' => [
+        'edit' => 'Dostosuj widok',
+        'save' => 'Zapisz widok',
+        'cancel' => 'Anuluj',
+        'reset' => 'Przywróć domyślny układ',
+        'hint' => 'Przeciągnij uchwyt, aby przenieść widżet. Przeciągnij jego prawy dolny róg, aby zmienić rozmiar. Możesz również używać klawiszy strzałek na uchwycie lub klawiszy Shift + strzałka, aby zmieniać rozmiar. Twój widok jest indywidualny i obowiązuje dla każdego miesiąca.',
+        'mobile' => 'Otwórz ten pulpit na szerszym ekranie, aby dostosować jego układ.',
+        'saved' => 'Widok został zapisany.',
+        'error' => 'Nie udało się zapisać widoku. Twoje zmiany nadal są dostępne — spróbuj ponownie.',
+        'invalid' => 'Układ zawiera nieprawidłowe rozmiary widżetów lub nakładające się pozycje.',
+        'move' => 'Przenieś: :widget',
+    ],
+    'hero' => [
+        'kicker' => 'Planujcie razem · Dzielcie koszty sprawiedliwie',
+        'title' => 'Jeden miesiąc. Wszystko pod kontrolą.',
+        'text' => 'Dochody, koszty i przelewy równoważące budżet gospodarstwa domowego.',
+    ],
+    'picker' => [
+        'previous' => 'Poprzedni miesiąc',
+        'next' => 'Następny miesiąc',
+        'shortcuts' => 'Wybrany miesiąc i kolejnych sześć miesięcy',
+
+        'month' => 'Miesiąc rozliczeniowy',
+        'year' => 'Rok',
+    ],
+    'months' => ['Styczeń', 'Luty', 'Marzec', 'Kwiecień', 'Maj', 'Czerwiec', 'Lipiec', 'Sierpień', 'Wrzesień', 'Październik', 'Listopad', 'Grudzień'],
+    'manage_participants' => 'Zarządzaj uczestnikami',
+    'closed_badge' => 'Zamknięto: :date',
+    'open_badge' => 'Otwarty plan miesięczny: :month',
+    'pdf_button' => 'Zestawienie w PDF',
+    'close_hint' => 'Opcja „Zamknij miesiąc” utrwala dochody, koszty i sposób ich podziału dla danego miesiąca. Po zamknięciu rozliczenie jest niezmienne, a zestawienie PDF pozostaje takie samo nawet po późniejszej zmianie wpisów.',
+    'planned_note' => 'Zaplanowane płatności, a nie transakcje bankowe. Przelewy nie są jeszcze oznaczane jako opłacone.',
+    'cards' => [
+        'income' => 'Łączne dochody',
+        'income_hint' => 'Wszystkie dochody zaplanowane na ten miesiąc.',
+        'costs' => 'Łączne koszty',
+        'costs_hint' => 'Wszystkie pozycje kosztowe przypadające na ten miesiąc.',
+        'left' => 'Nadwyżka / niedobór miesięczny',
+        'left_hint' => 'Dochody pomniejszone o koszty — pozostałe środki do swobodnej dyspozycji.',
+    ],
+    'transfers' => [
+        'title' => 'Kwoty do zapłaty',
+        'count' => ':count przelewów wyrównawczych',
+        'to' => 'do',
+        'reference' => 'Udział gospodarstwa domowego: :month',
+        'balanced' => 'Rozliczenie gospodarstwa domowego jest wyrównane. Nie są potrzebne żadne przelewy wyrównawcze.',
+    ],
+    'overview' => [
+        'title' => 'Twoje indywidualne zestawienie',
+        'participant' => 'Uczestnik',
+        'income' => 'Dochody',
+        'share' => 'Własny udział w kosztach',
+        'share_pct' => 'Udział w kosztach',
+        'paid' => 'Opłacone rachunki*',
+        'balance' => 'Saldo**',
+        'left' => 'Nadwyżka / niedobór miesięczny',
+        'footnote' => 'Udział w kosztach = procent wspólnej puli kosztów. * Zgodnie z przypisanym płatnikiem. ** Wartość dodatnia = otrzymuje pieniądze, ujemna = płaci. Pozostałe środki = dochód pomniejszony o własny udział w kosztach.',
+    ],
+    'costs' => [
+        'sum' => 'Suma',
+        'sum_hint' => 'Sumy obejmują środki z budżetów przypisanych poszczególnym osobom oraz zwroty kosztów, a nie tylko ich udział w pozostałej do pokrycia kwocie.',
+        'title' => 'Podział kosztów',
+        'manage' => 'Zarządzaj kosztami',
+        'item' => 'Pozycja',
+        'payer' => 'Płatnik',
+        'rule' => 'Zasada',
+        'total' => 'Łącznie',
+        'empty' => 'Nie zarejestrowano jeszcze żadnych kosztów za ten miesiąc.',
+    ],
+    'close_action' => [
+        'label' => 'Zamknij miesiąc',
+        'heading' => 'Zapisać zestawienie na stałe?',
+        'description' => 'Zaplanowane rachunki i ich podział zostaną utrwalone. Miesiąc można zamknąć również na początku miesiąca. Późniejsze zmiany nie wpłyną na zapisany plik PDF.',
+        'success' => 'Miesiąc został zamknięty. Plik PDF jest gotowy.',
+        'error' => 'Nie można zamknąć miesiąca',
+    ],
+    'reopen_action' => [
+        'label' => 'Otwórz ponownie miesiąc',
+        'heading' => 'Ponownie otworzyć zamknięty miesiąc?',
+        'description' => 'Zapisany stan zostanie odrzucony, a poprzednie zestawienie PDF przestanie być dostępne. Następnie będzie można edytować miesiąc i ponownie go zamknąć.',
+        'success' => 'Miesiąc został ponownie otwarty.',
+        'error' => 'Nie można ponownie otworzyć miesiąca',
+    ],
+    'closing' => [
+        'immutable' => 'Ten miesiąc jest zamknięty i nie można go zmieniać.',
+        'no_delete' => 'Nie wolno usuwać zamkniętych rozliczeń miesięcznych.',
+        'not_closed' => 'Ten miesiąc nie jest zamknięty.',
+    ],
+    'calculator' => [
+        'no_participants' => 'Najpierw utwórz uczestników.',
+        'missing_income' => 'Dla osoby „:name” brakuje dochodów wszystkich przypisanych uczestników. Dodaj dochody lub wybierz inny sposób podziału.',
+        'invalid_amount' => 'Nieprawidłowa kwota lub waga podziału.',
+    ],
+    'shares_chart' => [
+        'heading' => 'Udziały w kosztach',
+        'description' => 'Kto i w jakim stopniu ponosi koszty w tym miesiącu?',
+        'dataset' => 'Udział w kosztach w EUR',
+    ],
+];

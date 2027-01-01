@@ -16,6 +16,7 @@ final class Locales
         'it' => 'Italiano',
         'nl' => 'Nederlands',
         'pt' => 'Português',
+        'pl' => 'Polski',
     ];
 
     /**
