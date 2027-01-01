@@ -1,4 +1,4 @@
-# SplitNest documentation
+# FairSnug documentation
 
 [Project README](../README.md) · [Quick start](../README.md#quick-start)
 
@@ -11,7 +11,7 @@ Start with the Docker Compose example in the project README. These guides cover 
 | [Installation](installation.md) | Persistent storage, custom ports, HTTPS, reverse proxies and MariaDB. |
 | [Configuration](configuration.md) | SMTP, language, scheduling deployment options and environment settings. |
 
-## Use SplitNest
+## Use FairSnug
 
 | Guide | Topics |
 | --- | --- |
@@ -26,6 +26,6 @@ Start with the Docker Compose example in the project README. These guides cover 
 | [Administration](administration.md) | Updates, console user management, backups, restores and troubleshooting. |
 | [Development](development.md) | Devcontainer setup, tests, code standards, release workflow and translations. |
 
-For bugs and suggestions, use the [issue tracker](https://github.com/triopsi/SplitNest/issues/new/choose). Read the [contribution guidelines](../CONTRIBUTING.md) before opening a PR and the [security policy](../SECURITY.md) for private vulnerability reports.
+For bugs and suggestions, use the [issue tracker](https://github.com/triopsi/FairSnug/issues/new/choose). Read the [contribution guidelines](../CONTRIBUTING.md) before opening a PR and the [security policy](../SECURITY.md) for private vulnerability reports.
 
-[Releases](https://github.com/triopsi/SplitNest/releases) · [Docker Hub](https://hub.docker.com/r/triopsi/splitnest) · [MIT license](../LICENCE)
+[Releases](https://github.com/triopsi/FairSnug/releases) · [Docker Hub](https://hub.docker.com/r/triopsi/fairsnug) · [MIT license](../LICENCE)

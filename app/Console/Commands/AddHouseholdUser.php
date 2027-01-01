@@ -12,7 +12,10 @@ use Illuminate\Validation\Rules\Password;
  */
 class AddHouseholdUser extends Command
 {
-    protected $signature = 'splitnest:user {email?} {--name= : Display name}';
+    protected $signature = 'fairsnug:user {email?} {--name= : Display name}';
+
+    /** @var list<string> Preserve existing scripts using the former project name. */
+    protected $aliases = ['splitnest:user'];
 
     protected $description = 'Creates a household administrator (the password is asked hidden).';
 

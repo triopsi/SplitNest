@@ -40,7 +40,9 @@ public/storage
 # Local backups and scratch files are not application source
 backups
 splitnest-backup*.tar.gz
+fairsnug-backup*.tar.gz
 splitnest-database*.sql
+fairsnug-database*.sql
 household-backup*.sql
 work
 

@@ -71,19 +71,19 @@ jobs:
       postgres:
         image: postgres:17-alpine
         env:
-          POSTGRES_DB: splitnest_ci
-          POSTGRES_USER: splitnest
+          POSTGRES_DB: fairsnug_ci
+          POSTGRES_USER: fairsnug
           POSTGRES_PASSWORD: ci-only-password
         ports:
           - 5432/tcp
         options: >-
-          --health-cmd="pg_isready -U splitnest -d splitnest_ci"
+          --health-cmd="pg_isready -U fairsnug -d fairsnug_ci"
           --health-interval=5s --health-timeout=5s --health-retries=10
       mariadb:
         image: mariadb:11.4
         env:
-          MARIADB_DATABASE: splitnest_ci
-          MARIADB_USER: splitnest
+          MARIADB_DATABASE: fairsnug_ci
+          MARIADB_USER: fairsnug
           MARIADB_PASSWORD: ci-only-password
           MARIADB_RANDOM_ROOT_PASSWORD: 'yes'
         ports:
@@ -94,8 +94,8 @@ jobs:
     env:
       APP_ENV: testing
       DB_HOST: 127.0.0.1
-      DB_DATABASE: splitnest_ci
-      DB_USERNAME: splitnest
+      DB_DATABASE: fairsnug_ci
+      DB_USERNAME: fairsnug
       DB_PASSWORD: ci-only-password
     steps:
       - name: Checkout

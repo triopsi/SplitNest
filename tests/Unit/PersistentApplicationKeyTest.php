@@ -15,7 +15,7 @@ class PersistentApplicationKeyTest extends TestCase
     {
         parent::setUp();
 
-        $this->path = sys_get_temp_dir().'/splitnest-key-'.bin2hex(random_bytes(8));
+        $this->path = sys_get_temp_dir().'/fairsnug-key-'.bin2hex(random_bytes(8));
     }
 
     protected function tearDown(): void

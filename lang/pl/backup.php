@@ -20,12 +20,12 @@ return [
         'users' => 'Po pełnym przywróceniu kopii zapasowej użyj kont i haseł zapisanych w tej kopii. Dotychczasowe sesje i linki do resetowania haseł zostaną unieważnione. Plik ZIP zawiera poufne dane kont — przechowuj go w bezpiecznym i prywatnym miejscu.',
     ],
     'scope' => [
-        'limits' => 'Kopia zapasowa przywraca dane aplikacji w zgodnej instalacji SplitNest. W instalacji docelowej skonfiguruj ustawienia serwera i dane dostępowe z pliku .env, takie jak połączenie z bazą danych i serwerem SMTP. Sesje, pamięć podręczna, kolejki i tymczasowo przesłane pliki nie są uwzględniane w kopii. Klucze dostępu pozostają powiązane z pierwotną domeną. Po zmianie domeny zaloguj się przy użyciu hasła i ponownie zarejestruj klucze dostępu.',
+        'limits' => 'Kopia zapasowa przywraca dane aplikacji w zgodnej instalacji FairSnug. W instalacji docelowej skonfiguruj ustawienia serwera i dane dostępowe z pliku .env, takie jak połączenie z bazą danych i serwerem SMTP. Sesje, pamięć podręczna, kolejki i tymczasowo przesłane pliki nie są uwzględniane w kopii. Klucze dostępu pozostają powiązane z pierwotną domeną. Po zmianie domeny zaloguj się przy użyciu hasła i ponownie zarejestruj klucze dostępu.',
         'legacy' => 'Kopie zapasowe ze starszych wersji aplikacji nadal można importować, ale zawierają wyłącznie dane gospodarstwa domowego zapisane w tamtym czasie. Brakujących kont i ustawień nie można odzyskać z takich kopii — istniejące dane zostaną zachowane.',
     ],
     'errors' => [
         'export_failed' => 'Nie udało się utworzyć pełnej kopii zapasowej. Sprawdź dostępne miejsce na dysku i uprawnienia do zapisu.',
-        'unsupported_format' => 'To nie jest obsługiwana kopia zapasowa SplitNest lub jej plik manifestu jest uszkodzony.',
+        'unsupported_format' => 'To nie jest obsługiwana kopia zapasowa FairSnug lub jej plik manifestu jest uszkodzony.',
         'checksum' => 'Zbiór danych „:table” jest uszkodzony lub został zmodyfikowany po wyeksportowaniu.',
         'restore_failed' => 'Kopia zapasowa jest niezgodna z aktualną strukturą bazy danych lub zawiera nieprawidłowe dane. Istniejące dane nie zostały zastąpione.',
         'no_admin' => 'Ta kopia zapasowa zawiera konta użytkowników, ale nie zawiera konta administratora. Przywracanie zostało przerwane w celu ochrony dostępu do aplikacji.',

@@ -1,5 +1,5 @@
 # =============================================================================
-# SplitNest – Multi-Stage-Image
+# FairSnug – Multi-Stage-Image
 #
 #   base        PHP 8.4 + Apache: gemeinsame Basis für alle Varianten
 #   development Ziel für den Devcontainer (compose.yaml, target: development)

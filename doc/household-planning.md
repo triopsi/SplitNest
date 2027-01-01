@@ -2,7 +2,7 @@
 
 [Project README](../README.md) · [Documentation home](README.md)
 
-SplitNest calculates a household plan from your participants, incomes and costs. Payment instructions are planned transfers, not confirmed bank transactions.
+FairSnug calculates a household plan from your participants, incomes and costs. Payment instructions are planned transfers, not confirmed bank transactions.
 
 ## Monthly overview and dashboard
 

@@ -9,7 +9,10 @@ use Illuminate\Console\Command;
 /** Process closing deadlines before sending reminders for plans that remain open. */
 class ProcessMonthlyClosingsCommand extends Command
 {
-    protected $signature = 'splitnest:process-closings';
+    protected $signature = 'fairsnug:process-closings';
+
+    /** @var list<string> Preserve existing scripts using the former project name. */
+    protected $aliases = ['splitnest:process-closings'];
 
     protected $description = 'Process due automatic monthly closings, then reminders for remaining open plans';
 

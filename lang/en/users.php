@@ -2,7 +2,7 @@
 
 /**
  * User management, e-mail invitations, first-run registration and the
- * splitnest:user console command.
+ * fairsnug:user console command.
  */
 return [
     'label' => 'User',
@@ -56,12 +56,12 @@ return [
         'success' => 'Login for :email created. This user may manage the whole household.',
     ],
     'list_command' => [
-        'empty' => 'No matching users found. Create an administrator with splitnest:user.',
+        'empty' => 'No matching users found. Create an administrator with fairsnug:user.',
         'yes' => 'Yes',
         'no' => 'No',
     ],
     'edit_command' => [
-        'not_found' => 'User :user was not found. Run splitnest:users to list accounts.',
+        'not_found' => 'User :user was not found. Run fairsnug:users to list accounts.',
         'conflicting_roles' => 'Use either --admin or --no-admin, not both.',
         'interaction_required' => 'An interactive terminal is required for password entry or editing without options. Omit --no-interaction.',
         'optional_password' => 'New password (at least 12 characters; leave empty to keep the current password)',

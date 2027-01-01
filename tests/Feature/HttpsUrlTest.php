@@ -23,7 +23,7 @@ class HttpsUrlTest extends TestCase
      */
     public function test_https_app_url_forces_https_asset_urls(): void
     {
-        config(['app.url' => 'https://splitnest.example']);
+        config(['app.url' => 'https://fairsnug.example']);
         (new AppServiceProvider($this->app))->boot();
         $this->assertStringStartsWith('https://', asset('fonts/example.css'));
     }
@@ -46,12 +46,12 @@ class HttpsUrlTest extends TestCase
     public function test_login_page_renders_https_font_url_with_https_app_url(): void
     {
         User::factory()->create();
-        config(['app.url' => 'https://splitnest.example']);
+        config(['app.url' => 'https://fairsnug.example']);
         (new AppServiceProvider($this->app))->boot();
 
-        $this->get('http://splitnest.example/admin/login')
+        $this->get('http://fairsnug.example/admin/login')
             ->assertOk()
-            ->assertSee('https://splitnest.example/fonts/filament/filament/inter/index.css', false)
-            ->assertDontSee('http://splitnest.example/fonts/filament/filament/inter/index.css', false);
+            ->assertSee('https://fairsnug.example/fonts/filament/filament/inter/index.css', false)
+            ->assertDontSee('http://fairsnug.example/fonts/filament/filament/inter/index.css', false);
     }
 }

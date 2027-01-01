@@ -17,6 +17,49 @@ class HouseholdUserCommandsTest extends TestCase
     use RefreshDatabase;
 
     /**
+     * Resolve the former command names used by existing installations and scripts.
+     *
+     * Expects each alias to display help for its FairSnug command without executing it.
+     */
+    #[DataProvider('legacyCommandNames')]
+    public function test_legacy_command_names_resolve_to_the_renamed_commands(string $legacy, string $current): void
+    {
+        $this->artisan('help', ['command_name' => $legacy])
+            ->expectsOutputToContain($current)
+            ->assertSuccessful();
+    }
+
+    /**
+     * Supply every public command name that existing administrator scripts may use.
+     *
+     * @return array<string, array{string, string}>
+     */
+    public static function legacyCommandNames(): array
+    {
+        return [
+            'create user' => ['splitnest:user', 'fairsnug:user'],
+            'edit user' => ['splitnest:user-edit', 'fairsnug:user-edit'],
+            'list users' => ['splitnest:users', 'fairsnug:users'],
+            'send reminders' => ['splitnest:remind-closings', 'fairsnug:remind-closings'],
+            'process closings' => ['splitnest:process-closings', 'fairsnug:process-closings'],
+        ];
+    }
+
+    /**
+     * List users through the previous command name after upgrading to FairSnug.
+     *
+     * Expects the existing account to remain discoverable without a migration or recreation.
+     */
+    public function test_legacy_listing_command_still_lists_existing_accounts(): void
+    {
+        $user = User::factory()->create(['email' => 'existing@example.test']);
+
+        $this->artisan('splitnest:users')
+            ->expectsOutputToContain($user->email)
+            ->assertSuccessful();
+    }
+
+    /**
      * List an administrator and a regular member.
      *
      * Expects IDs, names, e-mails and roles, without password hashes or remember tokens.
@@ -26,7 +69,7 @@ class HouseholdUserCommandsTest extends TestCase
         $admin = User::factory()->create(['name' => 'Admin', 'email' => 'admin@example.test', 'is_admin' => true]);
         $member = User::factory()->create(['name' => 'Member', 'email' => 'member@example.test', 'is_admin' => false]);
 
-        $this->artisan('splitnest:users')
+        $this->artisan('fairsnug:users')
             ->expectsTable(['ID', 'Name', 'E-mail', 'Admin'], [
                 [$admin->id, 'Admin', 'admin@example.test', 'Yes'],
                 [$member->id, 'Member', 'member@example.test', 'No'],
@@ -46,7 +89,7 @@ class HouseholdUserCommandsTest extends TestCase
         $admin = User::factory()->create(['is_admin' => true]);
         $member = User::factory()->create(['is_admin' => false]);
 
-        $this->artisan('splitnest:users', ['--admins' => true])
+        $this->artisan('fairsnug:users', ['--admins' => true])
             ->expectsOutputToContain($admin->email)
             ->doesntExpectOutputToContain($member->email)
             ->assertSuccessful();
@@ -59,7 +102,7 @@ class HouseholdUserCommandsTest extends TestCase
      */
     public function test_empty_listing_explains_how_to_create_an_admin(): void
     {
-        $this->artisan('splitnest:users')
+        $this->artisan('fairsnug:users')
             ->expectsOutput(__('users.list_command.empty'))
             ->assertSuccessful();
     }
@@ -76,7 +119,7 @@ class HouseholdUserCommandsTest extends TestCase
         $rememberToken = $user->remember_token;
         $newPassword = 'Recovered-password-123!';
 
-        $this->artisan('splitnest:user-edit', ['user' => $user->id, '--password' => true])
+        $this->artisan('fairsnug:user-edit', ['user' => $user->id, '--password' => true])
             ->expectsQuestion(__('users.command.password'), $newPassword)
             ->expectsQuestion(__('users.command.password_repeat'), $newPassword)
             ->doesntExpectOutputToContain($newPassword)
@@ -100,7 +143,7 @@ class HouseholdUserCommandsTest extends TestCase
         $hash = $user->password;
         Password::broker()->createToken($user);
 
-        $this->artisan('splitnest:user-edit', [
+        $this->artisan('fairsnug:user-edit', [
             'user' => ' OLD@EXAMPLE.TEST ', '--name' => ' New name ', '--email' => ' NEW@EXAMPLE.TEST ',
         ])->assertSuccessful();
 
@@ -122,7 +165,7 @@ class HouseholdUserCommandsTest extends TestCase
         $user = User::factory()->create(['is_admin' => true]);
         $hash = $user->password;
 
-        $this->artisan('splitnest:user-edit', ['user' => $user->id])
+        $this->artisan('fairsnug:user-edit', ['user' => $user->id])
             ->expectsQuestion(__('users.command.name'), $user->name)
             ->expectsQuestion(__('users.command.email'), $user->email)
             ->expectsQuestion(__('users.edit_command.optional_password'), '')
@@ -142,10 +185,10 @@ class HouseholdUserCommandsTest extends TestCase
         User::factory()->create(['is_admin' => true]);
         $user = User::factory()->create(['is_admin' => false]);
 
-        $this->artisan('splitnest:user-edit', ['user' => $user->id, '--admin' => true])->assertSuccessful();
+        $this->artisan('fairsnug:user-edit', ['user' => $user->id, '--admin' => true])->assertSuccessful();
         $this->assertTrue($user->fresh()->is_admin);
 
-        $this->artisan('splitnest:user-edit', ['user' => $user->id, '--no-admin' => true])->assertSuccessful();
+        $this->artisan('fairsnug:user-edit', ['user' => $user->id, '--no-admin' => true])->assertSuccessful();
         $this->assertFalse($user->fresh()->is_admin);
     }
 
@@ -158,7 +201,7 @@ class HouseholdUserCommandsTest extends TestCase
     {
         $user = User::factory()->create(['name' => 'Only admin', 'is_admin' => true]);
 
-        $this->artisan('splitnest:user-edit', ['user' => $user->id, '--no-admin' => true, '--name' => 'Changed'])
+        $this->artisan('fairsnug:user-edit', ['user' => $user->id, '--no-admin' => true, '--name' => 'Changed'])
             ->expectsOutput(__('users.edit_command.last_admin'))
             ->assertFailed();
 
@@ -191,7 +234,7 @@ class HouseholdUserCommandsTest extends TestCase
         $user = User::factory()->create(['name' => 'Original']);
         $hash = $user->password;
 
-        $this->artisan('splitnest:user-edit', ['user' => $user->id, '--password' => true, '--name' => 'Changed'])
+        $this->artisan('fairsnug:user-edit', ['user' => $user->id, '--password' => true, '--name' => 'Changed'])
             ->expectsQuestion(__('users.command.password'), $password)
             ->expectsQuestion(__('users.command.password_repeat'), $confirmation)
             ->assertFailed();
@@ -226,7 +269,7 @@ class HouseholdUserCommandsTest extends TestCase
         User::factory()->create(['email' => 'other@example.test']);
         $user = User::factory()->create(['name' => 'Original', 'email' => 'original@example.test']);
 
-        $this->artisan('splitnest:user-edit', ['user' => $user->id] + $options)->assertFailed();
+        $this->artisan('fairsnug:user-edit', ['user' => $user->id] + $options)->assertFailed();
 
         $this->assertSame('Original', $user->fresh()->name);
         $this->assertSame('original@example.test', $user->fresh()->email);
@@ -240,7 +283,7 @@ class HouseholdUserCommandsTest extends TestCase
      */
     public function test_missing_account_fails_without_creating_a_user(): void
     {
-        $this->artisan('splitnest:user-edit', ['user' => 'missing@example.test', '--admin' => true])
+        $this->artisan('fairsnug:user-edit', ['user' => 'missing@example.test', '--admin' => true])
             ->expectsOutput(__('users.edit_command.not_found', ['user' => 'missing@example.test']))
             ->assertFailed();
 
@@ -257,7 +300,7 @@ class HouseholdUserCommandsTest extends TestCase
         $user = User::factory()->create();
         $hash = $user->password;
 
-        $this->artisan('splitnest:user-edit', ['user' => $user->id, '--password' => true, '--no-interaction' => true])
+        $this->artisan('fairsnug:user-edit', ['user' => $user->id, '--password' => true, '--no-interaction' => true])
             ->expectsOutput(__('users.edit_command.interaction_required'))
             ->assertFailed();
 
@@ -273,7 +316,7 @@ class HouseholdUserCommandsTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $this->artisan('splitnest:user-edit', ['user' => $user->id, '--no-interaction' => true])
+        $this->artisan('fairsnug:user-edit', ['user' => $user->id, '--no-interaction' => true])
             ->expectsOutput(__('users.edit_command.interaction_required'))
             ->assertFailed();
     }
@@ -287,7 +330,7 @@ class HouseholdUserCommandsTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $this->artisan('splitnest:user-edit', ['user' => $user->id, '--name' => 'Updated', '--no-interaction' => true])
+        $this->artisan('fairsnug:user-edit', ['user' => $user->id, '--name' => 'Updated', '--no-interaction' => true])
             ->assertSuccessful();
 
         $this->assertSame('Updated', $user->fresh()->name);
@@ -302,7 +345,7 @@ class HouseholdUserCommandsTest extends TestCase
     {
         $user = User::factory()->create(['is_admin' => false]);
 
-        $this->artisan('splitnest:user-edit', ['user' => $user->email])
+        $this->artisan('fairsnug:user-edit', ['user' => $user->email])
             ->expectsQuestion(__('users.command.name'), 'Updated administrator')
             ->expectsQuestion(__('users.command.email'), 'updated@example.test')
             ->expectsQuestion(__('users.edit_command.optional_password'), 'New-password-123!')
@@ -326,7 +369,7 @@ class HouseholdUserCommandsTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $this->artisan('splitnest:user-edit', ['user' => $user->id, '--password' => true])
+        $this->artisan('fairsnug:user-edit', ['user' => $user->id, '--password' => true])
             ->expectsQuestion(__('users.command.password'), 'Abcdef12345!')
             ->expectsQuestion(__('users.command.password_repeat'), 'Abcdef12345!')
             ->assertSuccessful();
@@ -346,7 +389,7 @@ class HouseholdUserCommandsTest extends TestCase
         $rememberToken = $user->remember_token;
         $resetToken = Password::broker()->createToken($user);
 
-        $this->artisan('splitnest:user-edit', ['user' => $user->id, '--password' => true, '--no-admin' => true])
+        $this->artisan('fairsnug:user-edit', ['user' => $user->id, '--password' => true, '--no-admin' => true])
             ->expectsQuestion(__('users.command.password'), 'New-password-123!')
             ->expectsQuestion(__('users.command.password_repeat'), 'New-password-123!')
             ->expectsOutput(__('users.edit_command.last_admin'))
@@ -370,7 +413,7 @@ class HouseholdUserCommandsTest extends TestCase
         $rememberToken = $user->remember_token;
         $resetToken = Password::broker()->createToken($user);
 
-        $this->artisan('splitnest:user-edit', ['user' => $user->id, '--name' => 'New name'])->assertSuccessful();
+        $this->artisan('fairsnug:user-edit', ['user' => $user->id, '--name' => 'New name'])->assertSuccessful();
 
         $user->refresh();
         $this->assertSame($verifiedAt, $user->email_verified_at->toDateTimeString());
@@ -388,7 +431,7 @@ class HouseholdUserCommandsTest extends TestCase
         $user = User::factory()->create(['name' => 'Original', 'is_admin' => false]);
         $hash = $user->password;
 
-        $this->artisan('splitnest:user', ['email' => $user->email, '--name' => 'Replacement'])
+        $this->artisan('fairsnug:user', ['email' => $user->email, '--name' => 'Replacement'])
             ->expectsQuestion(__('users.command.password'), 'New-password-123!')
             ->expectsQuestion(__('users.command.password_repeat'), 'New-password-123!')
             ->assertFailed();

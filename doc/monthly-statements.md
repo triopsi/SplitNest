@@ -8,7 +8,7 @@ Use **PDF preview** in the monthly overview to open the household PDF or the PDF
 
 ## Close and reopen a month
 
-Use **Close month** in the [monthly overview](household-planning.md#monthly-overview-and-dashboard) to save its incomes, costs, allocations and payment plan as a snapshot. SplitNest generates the statement PDFs and e-mails participants who have an e-mail address. Later changes to entries do not change that saved statement.
+Use **Close month** in the [monthly overview](household-planning.md#monthly-overview-and-dashboard) to save its incomes, costs, allocations and payment plan as a snapshot. FairSnug generates the statement PDFs and e-mails participants who have an e-mail address. Later changes to entries do not change that saved statement.
 
 Configure [SMTP](configuration.md#e-mail) for delivery. Administrators can reopen a month to correct its plan. For dependent budget carryovers, reopen later closed months first; see [Budgets and reimbursements](household-planning.md#budgets-reimbursements-and-planned-transfers).
 
@@ -34,7 +34,7 @@ To check the registered schedule or run the due reminders manually:
 
 ```sh
 docker compose exec app php artisan schedule:list
-docker compose exec app php artisan splitnest:remind-closings
+docker compose exec app php artisan fairsnug:remind-closings
 ```
 
 The manual command respects the same opt-in, due time, closed-month checks and deduplication. It does not force an early reminder. Check `docker compose logs app` or the application's configured log destination for failed sends. Reminder delivery history belongs to the installation and is excluded from the portable application ZIP; full database backups include it.
@@ -58,7 +58,7 @@ A mail error after the closing has committed leaves its frozen snapshot intact a
 To process due closings and then reminders manually, respecting their enabled settings and deadlines:
 
 ```sh
-docker compose exec app php artisan splitnest:process-closings
+docker compose exec app php artisan fairsnug:process-closings
 ```
 
 ---

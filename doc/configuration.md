@@ -22,7 +22,7 @@ To send invitations, password resets and monthly statements, add your SMTP setti
       MAIL_USERNAME: no-reply@example.org
       MAIL_PASSWORD: "your-smtp-password"
       MAIL_FROM_ADDRESS: no-reply@example.org
-      MAIL_FROM_NAME: SplitNest
+      MAIL_FROM_NAME: FairSnug
 ```
 
 Port `587` typically uses `smtp` with automatic STARTTLS; for implicit TLS on port `465`, use `smtps`. Without SMTP settings, messages are written to the container log instead of sent.
@@ -46,7 +46,7 @@ For an externally managed scheduler or multiple web replicas, set `SCHEDULER_ENA
 Native Laravel installations need `php artisan schedule:run` every minute, for example:
 
 ```cron
-* * * * * cd /opt/splitnest && php artisan schedule:run >> /var/log/splitnest-scheduler.log 2>&1
+* * * * * cd /opt/fairsnug && php artisan schedule:run >> /var/log/fairsnug-scheduler.log 2>&1
 ```
 
 For local development, use `php artisan schedule:work`. See [closing reminders](monthly-statements.md#optional-closing-reminders) for their settings and diagnostic commands.
@@ -55,7 +55,7 @@ For local development, use `php artisan schedule:work`. See [closing reminders](
 
 | Setting | Default / purpose |
 |---|---|
-| `APP_NAME` | `SplitNest`; branding and sender name |
+| `APP_NAME` | `FairSnug`; branding and sender name |
 | `APP_KEY` | Generated in `storage/app.key` when omitted; keep your existing value on upgrades |
 | `APP_URL` | Set to the URL used in your browser; also used in e-mails and passkey configuration |
 | `APP_TIMEZONE` | `Europe/Berlin`; IANA timezone used for calendar calculations and closing reminders |

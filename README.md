@@ -1,8 +1,10 @@
 <p align="center">
-  <img src="public/brand/splitnest-logo-dark.svg" alt="SplitNest logo" width="360">
+  <img src="public/brand/fairsnug-icon.svg" alt="FairSnug logo" width="96" height="96">
 </p>
 
-<h1 align="center">SplitNest</h1>
+<h1 align="center">FairSnug</h1>
+
+> **SplitNest is now FairSnug.** Same project, new name. New releases use `triopsi/fairsnug` and `ghcr.io/triopsi/fairsnug`. Existing users: follow the [rename and update instructions](doc/administration.md#moving-from-splitnest-to-fairsnug) and keep your database, volumes and application key.
 
 <p align="center">
   <b>Shared expenses. Fair contributions.</b><br>
@@ -11,16 +13,18 @@
 
 <p align="center">
   <a href="LICENCE"><img src="https://img.shields.io/badge/License-MIT-3da639" alt="MIT License"></a>
-  <a href="https://github.com/triopsi/SplitNest/actions/workflows/tests.yml"><img src="https://github.com/triopsi/SplitNest/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
-  <a href="https://github.com/triopsi/SplitNest/actions/workflows/build.yml"><img src="https://github.com/triopsi/SplitNest/actions/workflows/build.yml/badge.svg" alt="Build"></a>
-  <a href="https://github.com/triopsi/SplitNest/releases"><img src="https://img.shields.io/github/v/release/triopsi/SplitNest" alt="GitHub release (latest by date)"></a>
+  <a href="https://github.com/triopsi/FairSnug/actions/workflows/tests.yml"><img src="https://github.com/triopsi/FairSnug/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
+  <a href="https://github.com/triopsi/FairSnug/actions/workflows/build.yml"><img src="https://github.com/triopsi/FairSnug/actions/workflows/build.yml/badge.svg" alt="Build"></a>
+  <a href="https://github.com/triopsi/FairSnug/releases"><img src="https://img.shields.io/github/v/release/triopsi/FairSnug" alt="GitHub release (latest by date)"></a>
 </p>
 
-SplitNest helps shared households split expenses fairly, track their budget and create monthly statements. Available in English and German, with passwordless sign-in using passkeys.
+FairSnug helps shared households split expenses fairly, track their budget and create monthly statements. Available in English and German, with passwordless sign-in using passkeys.
 
-[![SplitNest preview: monthly overview, shared cost breakdown, year planning, PDF statements and passkey sign-in](.github/assets/splitnest-preview.png)](.github/assets/splitnest-preview.png)
+[![FairSnug preview: monthly overview, shared cost breakdown, year planning, PDF statements and passkey sign-in](.github/assets/splitnest-preview.png)](.github/assets/splitnest-preview.png)
 
-[Quick start](#quick-start) · [Features](#features) · [Documentation](doc/README.md) · [Releases](https://github.com/triopsi/SplitNest/releases)
+The screenshots show the previous SplitNest branding.
+
+[Quick start](#quick-start) · [Features](#features) · [Documentation](doc/README.md) · [Releases](https://github.com/triopsi/FairSnug/releases)
 
 ## Features
 
@@ -37,12 +41,12 @@ SplitNest helps shared households split expenses fairly, track their budget and 
 
 You need [Docker with Docker Compose](https://docs.docker.com/get-started/get-docker/).
 
-**1. Create a folder for SplitNest and save this as `compose.yaml`:**
+**1. Create a folder for FairSnug and save this as `compose.yaml`:**
 
 ```yaml
 services:
   app:
-    image: triopsi/splitnest:latest
+    image: triopsi/fairsnug:latest
     restart: unless-stopped
     ports:
       - "127.0.0.1:8080:8080"
@@ -61,7 +65,7 @@ volumes:
   storage:
 ```
 
-**2. Start SplitNest in that folder:**
+**2. Start FairSnug in that folder:**
 
 ```sh
 docker compose up -d
@@ -89,7 +93,7 @@ The [documentation home](doc/README.md) links all guides:
 
 ## Contributing
 
-Bug reports, feature ideas, translations and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md), use the [issue templates](https://github.com/triopsi/SplitNest/issues/new/choose), and report vulnerabilities through [SECURITY.md](SECURITY.md).
+Bug reports, feature ideas, translations and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md), use the [issue templates](https://github.com/triopsi/FairSnug/issues/new/choose), and report vulnerabilities through [SECURITY.md](SECURITY.md).
 
 ## License
 
