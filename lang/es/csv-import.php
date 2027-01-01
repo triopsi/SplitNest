@@ -23,20 +23,20 @@ return [
     'kinds' => [
         'payer' => 'Pagador',
         'participant' => 'Participante',
-        'budget' => 'Presupuesto / fondo de ahorro'
+        'budget' => 'Presupuesto / fondo de ahorro',
     ],
 
     'mode' => 'Modo de importación',
     'modes' => [
         'new' => 'Añadir solo gastos nuevos (recomendado)',
         'all' => 'Añadir todos los gastos',
-        'replace' => 'Sustituir todos los gastos'
+        'replace' => 'Sustituir todos los gastos',
     ],
 
     'mode_help' => [
         'new' => 'Omite sin cambios las coincidencias existentes; también se omiten las filas CSV repetidas idénticas.',
         'all' => 'Crea un gasto independiente por cada fila válida, incluidos los duplicados intencionados.',
-        'replace' => 'Actualiza las coincidencias únicas en su lugar, crea gastos nuevos y elimina todos los gastos actuales sin coincidencia. Los reembolsos vinculados impiden la eliminación.'
+        'replace' => 'Actualiza las coincidencias únicas en su lugar, crea gastos nuevos y elimina todos los gastos actuales sin coincidencia. Los reembolsos vinculados impiden la eliminación.',
     ],
 
     'matching' => 'La coincidencia utiliza el nombre del gasto (sin distinguir mayúsculas y minúsculas y sin espacios externos), el pagador asignado, el primer mes y el intervalo. Nunca se confía en los ID del CSV. Los importes, repartos, notas y presupuestos no cambian esta identidad. Varias coincidencias existentes o filas de entrada repetidas en conflicto requieren corrección; la sustitución rechaza identidades repetidas. Las coincidencias únicas sustituidas conservan sus ID locales y reembolsos. Cambiar una identidad crea un gasto nuevo; no traslada los reembolsos.',
@@ -54,7 +54,7 @@ return [
         'update' => 'Sustituir en su lugar',
         'skip' => 'Omitir',
         'error' => 'Error',
-        'remove' => 'Eliminar'
+        'remove' => 'Eliminar',
     ],
 
     'apply' => 'Aplicar esta vista previa',
