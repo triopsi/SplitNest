@@ -67,7 +67,7 @@ jobs:
 
       - name: Upload browser failure traces and screenshots
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: responsive-browser-results
           path: test-results/
