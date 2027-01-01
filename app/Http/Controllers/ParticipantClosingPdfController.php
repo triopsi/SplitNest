@@ -17,7 +17,7 @@ class ParticipantClosingPdfController extends Controller
 
         return response($pdf->render($closing, $participant), 200, [
             'Content-Type' => 'application/pdf',
-            'Content-Disposition' => 'attachment; filename="SplitNest-'.$closing->month.'-'.$participant->id.'.pdf"',
+            'Content-Disposition' => 'attachment; filename="FairSnug-'.$closing->month.'-'.$participant->id.'.pdf"',
         ]);
     }
 }

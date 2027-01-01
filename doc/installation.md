@@ -12,10 +12,10 @@ The quick start binds port `8080` to localhost. If that host port is occupied, u
 
 ## HTTPS & reverse proxy
 
-Point your reverse proxy at SplitNest's HTTP port `8080`. Add your public URL and proxy address to the app's `environment` section:
+Point your reverse proxy at FairSnug's HTTP port `8080`. Add your public URL and proxy address to the app's `environment` section:
 
 ```yaml
-      APP_URL: https://splitnest.example.org
+      APP_URL: https://fairsnug.example.org
       TRUSTED_PROXIES: "10.20.0.10"
       SESSION_SECURE_COOKIE: "true"
 ```
@@ -26,7 +26,7 @@ Replace the URL and IP with your own values. Configure the proxy to forward the 
 docker compose up -d
 ```
 
-If your proxy runs on another machine, change the port mapping to `"8080:8080"` so it can reach SplitNest over the network. If it runs on the same host, keep `"127.0.0.1:8080:8080"`. With a proxy in Docker, you can instead connect both containers to a shared Docker network and target `app:8080`.
+If your proxy runs on another machine, change the port mapping to `"8080:8080"` so it can reach FairSnug over the network. If it runs on the same host, keep `"127.0.0.1:8080:8080"`. With a proxy in Docker, you can instead connect both containers to a shared Docker network and target `app:8080`.
 
 Open your HTTPS URL and create your administrator account if you haven't already. You can add passkeys on your profile page.
 
@@ -37,7 +37,7 @@ For a new MariaDB installation, use this Compose file instead of the [SQLite qui
 ```yaml
 services:
   app:
-    image: triopsi/splitnest:latest
+    image: triopsi/fairsnug:latest
     restart: unless-stopped
     ports:
       - "127.0.0.1:8080:8080"

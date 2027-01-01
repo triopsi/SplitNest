@@ -1,5 +1,5 @@
 {
-  "name": "SplitNest · Laravel & Filament",
+  "name": "FairSnug · Laravel & Filament",
   "dockerComposeFile": "../compose.yaml",
   "service": "app",
   "workspaceFolder": "/var/www/html",

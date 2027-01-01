@@ -8,7 +8,7 @@ return [
     'closing_heading' => 'Abrechnung :month',
     'closing_attachment' => ':app-Abrechnung-:month.pdf',
     'pdf_note' => 'Die komplette Abrechnung hängt als PDF an.',
-    'default_body' => "Hallo {name},\n\ndie Abrechnung für {monat} ist fertig und hängt als PDF an.\n\nDeine Ausgleichszahlungen:\n{ueberweisungen}\n\nViele Grüße\nSplitNest",
+    'default_body' => "Hallo {name},\n\ndie Abrechnung für {monat} ist fertig und hängt als PDF an.\n\nDeine Ausgleichszahlungen:\n{ueberweisungen}\n\nViele Grüße\nFairSnug",
     'no_transfers' => 'Keine — du bist ausgeglichen.',
     'transfer_line' => '- :amount an :name',
     'closing_reminder' => [

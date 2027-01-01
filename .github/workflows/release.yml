@@ -99,12 +99,12 @@ jobs:
           build-args: |
             APP_VERSION=${{ env.RELEASE_VERSION }}
           tags: |
-            triopsi/splitnest:${{ env.RELEASE_VERSION }}
-            triopsi/splitnest:latest
-            ghcr.io/triopsi/splitnest:${{ env.RELEASE_VERSION }}
-            ghcr.io/triopsi/splitnest:latest
+            triopsi/fairsnug:${{ env.RELEASE_VERSION }}
+            triopsi/fairsnug:latest
+            ghcr.io/triopsi/fairsnug:${{ env.RELEASE_VERSION }}
+            ghcr.io/triopsi/fairsnug:latest
           labels: |
-            org.opencontainers.image.title=SplitNest
+            org.opencontainers.image.title=FairSnug
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
             org.opencontainers.image.version=${{ env.RELEASE_VERSION }}
             org.opencontainers.image.licenses=MIT

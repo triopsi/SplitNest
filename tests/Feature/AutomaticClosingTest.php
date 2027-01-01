@@ -51,7 +51,7 @@ class AutomaticClosingTest extends TestCase
         Participant::create(['name' => 'Alex', 'email' => 'alex@example.test']);
         $this->travelTo(Carbon::parse('2027-02-05 09:00', 'Europe/Berlin'));
 
-        $this->artisan('splitnest:process-closings')->assertSuccessful();
+        $this->artisan('fairsnug:process-closings')->assertSuccessful();
 
         $this->assertDatabaseCount('monthly_closings', 0);
         $this->assertDatabaseCount('automatic_closing_attempts', 0);
@@ -71,8 +71,8 @@ class AutomaticClosingTest extends TestCase
         Settings::set('closing_reminder_enabled', '1');
         $this->travelTo(Carbon::parse('2027-02-05 09:00', 'Europe/Berlin'));
 
-        $this->artisan('splitnest:process-closings')->assertSuccessful();
-        $this->artisan('splitnest:process-closings')->assertSuccessful();
+        $this->artisan('fairsnug:process-closings')->assertSuccessful();
+        $this->artisan('fairsnug:process-closings')->assertSuccessful();
 
         $closing = MonthlyClosing::sole();
         $this->assertSame('2027-01', $closing->month);
@@ -99,7 +99,7 @@ class AutomaticClosingTest extends TestCase
         $this->enable($admin, compact('day', 'time', 'target'));
         $this->travelTo(Carbon::parse($instant));
 
-        $this->artisan('splitnest:process-closings')->assertSuccessful();
+        $this->artisan('fairsnug:process-closings')->assertSuccessful();
 
         if ($expected === null) {
             $this->assertDatabaseCount('monthly_closings', 0);
@@ -152,12 +152,12 @@ class AutomaticClosingTest extends TestCase
         Settings::set('closing_reminder_target', 'next');
         Settings::set('closing_reminder_day', '29');
         $this->travelTo(Carbon::parse($reminderAt, 'Europe/Berlin')->subMinute());
-        $this->artisan('splitnest:process-closings')->assertSuccessful();
+        $this->artisan('fairsnug:process-closings')->assertSuccessful();
         Mail::assertNothingSent();
 
         $this->travelTo(Carbon::parse($reminderAt, 'Europe/Berlin'));
-        $this->artisan('splitnest:process-closings')->assertSuccessful();
-        $this->artisan('splitnest:process-closings')->assertSuccessful();
+        $this->artisan('fairsnug:process-closings')->assertSuccessful();
+        $this->artisan('fairsnug:process-closings')->assertSuccessful();
 
         $this->assertDatabaseCount('monthly_closings', 0);
         Mail::assertSent(ClosingReminderMail::class, function (ClosingReminderMail $mail) use ($month, $closingAt): bool {
@@ -170,14 +170,14 @@ class AutomaticClosingTest extends TestCase
             return $mail->hasTo(User::sole()->email);
         });
         $this->travelTo(Carbon::parse($closingAt, 'Europe/Berlin')->subMinute());
-        $this->artisan('splitnest:process-closings')->assertSuccessful();
+        $this->artisan('fairsnug:process-closings')->assertSuccessful();
         $this->assertDatabaseCount('monthly_closings', 0);
         if ($manual) {
             app(CloseMonth::class)->close($month, $admin->id);
         }
         $this->travelTo(Carbon::parse($closingAt, 'Europe/Berlin'));
-        $this->artisan('splitnest:process-closings')->assertSuccessful();
-        $this->artisan('splitnest:process-closings')->assertSuccessful();
+        $this->artisan('fairsnug:process-closings')->assertSuccessful();
+        $this->artisan('fairsnug:process-closings')->assertSuccessful();
 
         $closing = MonthlyClosing::sole();
         $this->assertSame($month, $closing->month);
@@ -216,7 +216,7 @@ class AutomaticClosingTest extends TestCase
         $this->enable($admin);
         $this->travelTo(Carbon::parse('2027-02-05 09:00', 'Europe/Berlin'));
 
-        $this->artisan('splitnest:process-closings')->assertSuccessful();
+        $this->artisan('fairsnug:process-closings')->assertSuccessful();
 
         $this->assertSame(['preserved' => true], MonthlyClosing::sole()->snapshot);
         $this->assertSame('1', Settings::get('automatic_closing_completed:2027-01'));
@@ -233,7 +233,7 @@ class AutomaticClosingTest extends TestCase
         Participant::create(['name' => 'Alex']);
         $this->enable($admin);
         $this->travelTo(Carbon::parse('2027-02-05 09:00', 'Europe/Berlin'));
-        $this->artisan('splitnest:process-closings')->assertSuccessful();
+        $this->artisan('fairsnug:process-closings')->assertSuccessful();
         app(ReopenMonth::class)->reopen('2027-01');
         $path = tempnam(sys_get_temp_dir(), 'automatic-closing-backup-');
         try {
@@ -242,7 +242,7 @@ class AutomaticClosingTest extends TestCase
             app(HouseholdBackup::class)->importFromZip($path);
             $this->travel(1)->days();
 
-            $this->artisan('splitnest:process-closings')->assertSuccessful();
+            $this->artisan('fairsnug:process-closings')->assertSuccessful();
 
             $this->assertNull(MonthlyClosing::sole()->closed_at);
             $this->assertSame('1', Settings::get('automatic_closing_completed:2027-01'));
@@ -264,17 +264,17 @@ class AutomaticClosingTest extends TestCase
         Expense::create(['name' => 'Rent', 'payer_id' => $person->id, 'amount' => '100', 'split_mode' => 'income', 'shares' => [['participant_id' => $person->id]], 'start_month' => '2027-01', 'interval_months' => 1]);
         $this->enable($admin, ['target' => 'current', 'day' => '31', 'time' => '23:59']);
         $this->travelTo(Carbon::parse('2027-01-31 23:59', 'Europe/Berlin'));
-        $this->artisan('splitnest:process-closings')->assertFailed();
+        $this->artisan('fairsnug:process-closings')->assertFailed();
         $this->assertDatabaseCount('monthly_closings', 0);
         $this->assertDatabaseHas('automatic_closing_attempts', ['month' => '2027-01', 'claim_token' => null]);
         Log::shouldHaveReceived('error')->once();
         Income::create(['participant_id' => $person->id, 'name' => 'Salary', 'amount' => '1000', 'start_month' => '2027-01', 'interval_months' => 1]);
         $this->travel(14)->minutes();
-        $this->artisan('splitnest:process-closings')->assertSuccessful();
+        $this->artisan('fairsnug:process-closings')->assertSuccessful();
         $this->assertDatabaseCount('monthly_closings', 0);
         $this->travel(1)->minutes();
 
-        $this->artisan('splitnest:process-closings')->assertSuccessful();
+        $this->artisan('fairsnug:process-closings')->assertSuccessful();
 
         $this->assertSame('2027-01', MonthlyClosing::sole()->month);
         $this->assertNotNull(MonthlyClosing::sole()->closed_at);
@@ -296,7 +296,7 @@ class AutomaticClosingTest extends TestCase
             $this->assertSame(['closed' => 0, 'skipped' => 1, 'failed' => 0], app(CloseDueMonths::class)->run());
         });
 
-        $this->artisan('splitnest:process-closings')->assertSuccessful();
+        $this->artisan('fairsnug:process-closings')->assertSuccessful();
 
         Mail::assertSent(MonthClosedMail::class, 1);
         $this->assertDatabaseCount('monthly_closings', 1);
@@ -323,7 +323,7 @@ class AutomaticClosingTest extends TestCase
         Settings::set('closing_reminder_enabled', '1');
         $this->travelTo(Carbon::parse('2027-02-05 09:00', 'Europe/Berlin'));
 
-        $this->artisan('splitnest:process-closings')->assertFailed();
+        $this->artisan('fairsnug:process-closings')->assertFailed();
 
         $this->assertNotNull(MonthlyClosing::sole()->closed_at);
         $this->assertSame('1', Settings::get('automatic_closing_completed:2027-01'));
@@ -334,7 +334,7 @@ class AutomaticClosingTest extends TestCase
         Mail::swap($fake->manager);
         Mail::fake();
         $this->travel(16)->minutes();
-        $this->artisan('splitnest:process-closings')->assertSuccessful();
+        $this->artisan('fairsnug:process-closings')->assertSuccessful();
         Mail::assertNothingSent();
         $this->assertDatabaseCount('monthly_closings', 1);
     }
@@ -352,7 +352,7 @@ class AutomaticClosingTest extends TestCase
         $this->enable($admin);
         $this->travelTo(Carbon::parse('2027-02-05 09:00', 'Europe/Berlin'));
 
-        $this->artisan('splitnest:process-closings')->assertFailed();
+        $this->artisan('fairsnug:process-closings')->assertFailed();
 
         $this->assertDatabaseMissing('monthly_closings', ['month' => '2027-01']);
         $this->assertDatabaseHas('automatic_closing_attempts', ['month' => '2027-01']);
@@ -372,7 +372,7 @@ class AutomaticClosingTest extends TestCase
         $admin->update(['is_admin' => false]);
         $this->travelTo(Carbon::parse('2027-02-05 09:00', 'Europe/Berlin'));
 
-        $this->artisan('splitnest:process-closings')->assertFailed();
+        $this->artisan('fairsnug:process-closings')->assertFailed();
 
         $this->assertDatabaseCount('monthly_closings', 0);
         $this->assertDatabaseCount('automatic_closing_attempts', 0);
@@ -392,7 +392,7 @@ class AutomaticClosingTest extends TestCase
         $this->enable($admin, [$key => $value]);
         $this->travelTo(Carbon::parse('2027-02-28 12:00', 'Europe/Berlin'));
 
-        $this->artisan('splitnest:process-closings')->assertFailed();
+        $this->artisan('fairsnug:process-closings')->assertFailed();
 
         $this->assertDatabaseCount('monthly_closings', 0);
         $this->assertDatabaseCount('automatic_closing_attempts', 0);
@@ -421,7 +421,7 @@ class AutomaticClosingTest extends TestCase
         Settings::set('closing_reminder_day', '7');
         $this->travelTo(Carbon::parse('2027-02-08 09:00', 'Europe/Berlin'));
 
-        $this->artisan('splitnest:process-closings')->assertFailed();
+        $this->artisan('fairsnug:process-closings')->assertFailed();
 
         $this->assertDatabaseCount('monthly_closings', 0);
         Mail::assertSent(ClosingReminderMail::class, fn (ClosingReminderMail $mail): bool => $mail->automaticClosingDeadline === null);
@@ -440,10 +440,10 @@ class AutomaticClosingTest extends TestCase
         Income::create(['participant_id' => $person->id, 'name' => 'Salary', 'amount' => '1000', 'start_month' => '2027-02', 'interval_months' => 1]);
         $this->enable($admin, ['target' => 'current', 'day' => '1']);
         $this->travelTo(Carbon::parse('2027-01-01 09:00', 'Europe/Berlin'));
-        $this->artisan('splitnest:process-closings')->assertFailed();
+        $this->artisan('fairsnug:process-closings')->assertFailed();
         $this->travelTo(Carbon::parse('2027-02-01 09:00', 'Europe/Berlin'));
 
-        $this->artisan('splitnest:process-closings')->assertFailed();
+        $this->artisan('fairsnug:process-closings')->assertFailed();
 
         $this->assertDatabaseCount('monthly_closings', 0);
         $this->assertDatabaseCount('automatic_closing_attempts', 2);
@@ -465,7 +465,7 @@ class AutomaticClosingTest extends TestCase
         Settings::set('closing_reminder_day', '25');
         $this->travelTo(Carbon::parse($now, 'Europe/Berlin'));
 
-        $this->artisan('splitnest:remind-closings')->assertSuccessful();
+        $this->artisan('fairsnug:remind-closings')->assertSuccessful();
 
         Mail::assertSent(ClosingReminderMail::class, fn (ClosingReminderMail $mail): bool => $mail->automaticClosingDeadline === $expected);
         $this->assertDatabaseCount('monthly_closings', 0);
@@ -495,7 +495,7 @@ class AutomaticClosingTest extends TestCase
         Settings::set('closing_reminder_enabled', '1');
         $this->travelTo(Carbon::parse('2027-02-01 09:00', 'Europe/Berlin'));
 
-        $this->artisan('splitnest:process-closings')->assertSuccessful();
+        $this->artisan('fairsnug:process-closings')->assertSuccessful();
 
         $this->assertDatabaseCount('monthly_closings', 0);
         Mail::assertSent(ClosingReminderMail::class, function (ClosingReminderMail $mail): bool {
@@ -507,7 +507,7 @@ class AutomaticClosingTest extends TestCase
             return true;
         });
         $this->travel(4)->days();
-        $this->artisan('splitnest:process-closings')->assertSuccessful();
+        $this->artisan('fairsnug:process-closings')->assertSuccessful();
         $this->assertNotNull(MonthlyClosing::sole()->closed_at);
         Mail::assertSent(ClosingReminderMail::class, 1);
     }

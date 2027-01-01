@@ -14,7 +14,7 @@ use Symfony\Component\Console\Input\ArgvInput;
 
 require __DIR__.'/../vendor/autoload.php';
 
-$database = tempnam(sys_get_temp_dir(), 'splitnest-browser-');
+$database = tempnam(sys_get_temp_dir(), 'fairsnug-browser-');
 if ($database === false) {
     throw new RuntimeException('Cannot create a disposable browser database.');
 }
@@ -23,6 +23,7 @@ foreach (['app/private', 'app/public', 'framework/views', 'framework/cache/data'
 }
 foreach ([
     'APP_ENV' => 'browser',
+    'APP_NAME' => 'FairSnug',
     'LARAVEL_STORAGE_PATH' => $database.'.storage',
     'FILESYSTEM_DISK' => 'local',
     'APP_URL' => 'http://127.0.0.1:8081',
@@ -33,7 +34,7 @@ foreach ([
     'DB_URL' => '',
     'DB_DATABASE' => $database,
     'SESSION_DRIVER' => 'database',
-    'SESSION_COOKIE' => 'splitnest_browser_session',
+    'SESSION_COOKIE' => 'fairsnug_browser_session',
     'SESSION_SECURE_COOKIE' => 'false',
     'CACHE_STORE' => 'array',
     'QUEUE_CONNECTION' => 'sync',

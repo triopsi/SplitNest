@@ -2,7 +2,7 @@
 
 /**
  * Zarządzanie użytkownikami, zaproszenia e-mail, rejestracja przy pierwszym uruchomieniu
- * oraz polecenia konsolowe splitnest:user.
+ * oraz polecenia konsolowe fairsnug:user.
  */
 return [
     'label' => 'Użytkownik',
@@ -56,12 +56,12 @@ return [
         'success' => 'Utworzono dane logowania dla :email. Ten użytkownik może zarządzać całym gospodarstwem domowym.',
     ],
     'list_command' => [
-        'empty' => 'Nie znaleziono pasujących użytkowników. Utwórz konto administratora za pomocą polecenia splitnest:user.',
+        'empty' => 'Nie znaleziono pasujących użytkowników. Utwórz konto administratora za pomocą polecenia fairsnug:user.',
         'yes' => 'Tak',
         'no' => 'Nie',
     ],
     'edit_command' => [
-        'not_found' => 'Nie znaleziono użytkownika :user. Uruchom splitnest:users, aby wyświetlić listę kont.',
+        'not_found' => 'Nie znaleziono użytkownika :user. Uruchom fairsnug:users, aby wyświetlić listę kont.',
         'conflicting_roles' => 'Użyj --admin albo --no-admin, ale nie obu opcji jednocześnie.',
         'interaction_required' => 'Do wprowadzania hasła lub edycji bez opcji wymagany jest terminal interaktywny. Nie używaj --no-interaction.',
         'optional_password' => 'Nowe hasło (co najmniej 12 znaków; pozostaw puste, aby zachować obecne hasło)',

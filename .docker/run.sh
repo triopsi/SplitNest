@@ -29,12 +29,12 @@ setsid docker-php-entrypoint "$@" &
 server_pid=$!
 setsid php /var/www/html/artisan schedule:work --no-interaction &
 scheduler_pid=$!
-printf '%s\n' '[SplitNest] Apache and the Laravel scheduler started.'
+printf '%s\n' '[FairSnug] Apache and the Laravel scheduler started.'
 
 if wait -n "$server_pid" "$scheduler_pid"; then
     status=1
 else
     status=$?
 fi
-printf '%s\n' '[SplitNest] A required process exited; stopping the container.' >&2
+printf '%s\n' '[FairSnug] A required process exited; stopping the container.' >&2
 exit "$status"

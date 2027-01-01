@@ -22,6 +22,6 @@ class ClosingPdfController extends Controller
 
         return Pdf::loadView('pdf.closing', ['closing' => $closing, 'report' => $closing->snapshot])
             ->setPaper('a4')->setOption('isRemoteEnabled', false)
-            ->download('SplitNest-Abrechnung-'.$closing->month.'.pdf');
+            ->download('FairSnug-Abrechnung-'.$closing->month.'.pdf');
     }
 }

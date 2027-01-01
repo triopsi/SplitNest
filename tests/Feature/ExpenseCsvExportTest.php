@@ -94,7 +94,7 @@ class ExpenseCsvExportTest extends TestCase
         ]);
         $this->expense($first, ['payer_id' => null, 'name' => 'Joint fee', 'amount_cents' => 499, 'interval_months' => 0]);
 
-        $page = $this->download()->assertDownload('splitnest-expenses-2027-03-15.csv');
+        $page = $this->download()->assertDownload('fairsnug-expenses-2027-03-15.csv');
         $rows = $this->rows($page);
 
         $this->assertCount(3, $rows);

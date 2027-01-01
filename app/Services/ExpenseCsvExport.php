@@ -37,7 +37,7 @@ final class ExpenseCsvExport
             } finally {
                 fclose($output);
             }
-        }, 'splitnest-expenses-'.$exportedAt->format('Y-m-d').'.csv', [
+        }, 'fairsnug-expenses-'.$exportedAt->format('Y-m-d').'.csv', [
             'Content-Type' => 'text/csv; charset=UTF-8',
             'Cache-Control' => 'private, no-store',
         ]);

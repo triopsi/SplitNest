@@ -1,6 +1,6 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "splitnest/splitnest",
+    "name": "fairsnug/fairsnug",
     "type": "project",
     "description": "Haushaltsplanung, Kostenverteilung und monatliche PDF-Abrechnung",
     "keywords": [

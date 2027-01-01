@@ -40,7 +40,7 @@ class ClosingReminderTest extends TestCase
         User::factory()->create(['is_admin' => true]);
         $this->travelTo(Carbon::parse('2027-01-31 12:00', 'Europe/Berlin'));
 
-        $this->artisan('splitnest:remind-closings')->assertSuccessful();
+        $this->artisan('fairsnug:remind-closings')->assertSuccessful();
 
         Mail::assertNothingSent();
         $this->assertDatabaseCount('closing_reminder_deliveries', 0);
@@ -58,7 +58,7 @@ class ClosingReminderTest extends TestCase
         $this->enableReminders(compact('day', 'time', 'target'));
         $this->travelTo(Carbon::parse($instant));
 
-        $this->artisan('splitnest:remind-closings')->assertSuccessful();
+        $this->artisan('fairsnug:remind-closings')->assertSuccessful();
 
         if ($expectedMonth === null) {
             Mail::assertNothingSent();
@@ -106,14 +106,14 @@ class ClosingReminderTest extends TestCase
         User::factory()->create(['is_admin' => true]);
         $this->enableReminders(['day' => '31', 'time' => '02:30', 'target' => 'current']);
         $this->travelTo(Carbon::parse('2027-10-31T00:30:00Z'));
-        $this->artisan('splitnest:remind-closings')->assertSuccessful();
+        $this->artisan('fairsnug:remind-closings')->assertSuccessful();
         $this->travelTo(Carbon::parse('2027-10-31T01:30:00Z'));
-        $this->artisan('splitnest:remind-closings')->assertSuccessful();
+        $this->artisan('fairsnug:remind-closings')->assertSuccessful();
         Settings::set('closing_reminder_day', '1');
         $closing = MonthlyClosing::create(['month' => '2027-10', 'closed_at' => now(), 'snapshot' => []]);
-        $this->artisan('splitnest:remind-closings')->assertSuccessful();
+        $this->artisan('fairsnug:remind-closings')->assertSuccessful();
         $closing->update(['closed_at' => null, 'snapshot' => null]);
-        $this->artisan('splitnest:remind-closings')->assertSuccessful();
+        $this->artisan('fairsnug:remind-closings')->assertSuccessful();
 
         Mail::assertSentCount(1);
         $this->assertDatabaseCount('closing_reminder_deliveries', 1);
@@ -133,7 +133,7 @@ class ClosingReminderTest extends TestCase
         User::factory()->create(['is_admin' => false, 'email' => 'regular@example.test']);
         User::factory()->create(['is_admin' => true, 'email' => 'invalid']);
 
-        $this->artisan('splitnest:remind-closings')->assertSuccessful();
+        $this->artisan('fairsnug:remind-closings')->assertSuccessful();
 
         Mail::assertSentCount(2);
         Mail::assertSent(ClosingReminderMail::class, function (ClosingReminderMail $mail): bool {
@@ -154,16 +154,16 @@ class ClosingReminderTest extends TestCase
      */
     public function test_mail_renders_localized_html_and_plain_text(): void
     {
-        $mail = (new ClosingReminderMail('2026-12', 'https://splitnest.example.test/admin?month=2026-12'))->locale('de');
+        $mail = (new ClosingReminderMail('2026-12', 'https://fairsnug.example.test/admin?month=2026-12'))->locale('de');
         $mail->assertSeeInHtml('Euer Monatsplan ist noch offen');
         $mail->assertSeeInHtml('Dezember 2026');
         $mail->assertSeeInHtml('background:#15816F');
-        $mail->assertSeeInText('https://splitnest.example.test/admin?month=2026-12');
+        $mail->assertSeeInText('https://fairsnug.example.test/admin?month=2026-12');
         $mail->assertDontSeeInHtml('€');
         $mail->assertDontSeeInText('€');
         $this->assertEmpty($mail->attachments);
-        $this->assertSame('SplitNest – Offener Monatsplan 2026-12', $mail->subject);
-        $english = (new ClosingReminderMail('2026-12', 'https://splitnest.example.test/admin?month=2026-12'))->locale('en');
+        $this->assertSame('FairSnug – Offener Monatsplan 2026-12', $mail->subject);
+        $english = (new ClosingReminderMail('2026-12', 'https://fairsnug.example.test/admin?month=2026-12'))->locale('en');
         $english->assertSeeInHtml('December 2026');
         $english->assertSeeInText('Your monthly plan is still open');
     }
@@ -178,13 +178,13 @@ class ClosingReminderTest extends TestCase
         $this->enableReminders();
         $this->travelTo(Carbon::parse('2027-01-01 09:00', 'Europe/Berlin'));
         MonthlyClosing::create(['month' => '2026-12', 'closed_at' => now(), 'snapshot' => []]);
-        $this->artisan('splitnest:remind-closings')->assertSuccessful();
+        $this->artisan('fairsnug:remind-closings')->assertSuccessful();
         Mail::assertNothingSent();
         $this->assertDatabaseCount('closing_reminder_deliveries', 0);
 
         $this->travelTo(Carbon::parse('2027-02-01 09:00', 'Europe/Berlin'));
         MonthlyClosing::create(['month' => '2027-01', 'closed_at' => null]);
-        $this->artisan('splitnest:remind-closings')->assertSuccessful();
+        $this->artisan('fairsnug:remind-closings')->assertSuccessful();
         Mail::assertSent(ClosingReminderMail::class, fn (ClosingReminderMail $mail): bool => $mail->month === '2027-01');
     }
 
@@ -207,7 +207,7 @@ class ClosingReminderTest extends TestCase
         $this->enableReminders(['day' => '31', 'time' => '23:59', 'target' => 'current']);
         $this->travelTo(Carbon::parse('2026-12-31 23:59', 'Europe/Berlin'));
 
-        $this->artisan('splitnest:remind-closings')->assertFailed();
+        $this->artisan('fairsnug:remind-closings')->assertFailed();
         $fake->assertSentCount(1);
         $this->assertDatabaseHas('closing_reminder_deliveries', ['recipient' => $failedAdmin->email, 'sent_at' => null, 'claim_token' => null]);
         Log::shouldHaveReceived('warning')->once()->withArgs(fn (string $message, array $context): bool => $context['user_id'] === $failedAdmin->id && $context['month'] === '2026-12');
@@ -215,10 +215,10 @@ class ClosingReminderTest extends TestCase
         Mail::swap($fake->manager);
         Mail::fake();
         $this->travelTo(Carbon::parse('2027-01-01 00:13', 'Europe/Berlin'));
-        $this->artisan('splitnest:remind-closings')->assertSuccessful();
+        $this->artisan('fairsnug:remind-closings')->assertSuccessful();
         Mail::assertNothingSent();
         $this->travelTo(Carbon::parse('2027-01-01 00:14', 'Europe/Berlin'));
-        $this->artisan('splitnest:remind-closings')->assertSuccessful();
+        $this->artisan('fairsnug:remind-closings')->assertSuccessful();
         Mail::assertSent(ClosingReminderMail::class, fn (ClosingReminderMail $mail): bool => $mail->hasTo($failedAdmin->email) && $mail->month === '2026-12');
         Mail::assertSentCount(1);
         $this->assertSame(2, DB::table('closing_reminder_deliveries')->whereNotNull('sent_at')->count());
@@ -239,7 +239,7 @@ class ClosingReminderTest extends TestCase
             return $fake->to($email);
         });
 
-        $this->artisan('splitnest:remind-closings')->assertSuccessful();
+        $this->artisan('fairsnug:remind-closings')->assertSuccessful();
 
         $fake->assertSentCount(1);
     }
@@ -253,15 +253,15 @@ class ClosingReminderTest extends TestCase
         User::factory()->create(['is_admin' => true]);
         $this->enableReminders();
         $this->travelTo(Carbon::parse('2027-01-01 09:00', 'Europe/Berlin'));
-        $this->artisan('splitnest:remind-closings')->assertSuccessful();
+        $this->artisan('fairsnug:remind-closings')->assertSuccessful();
         DB::table('closing_reminder_deliveries')->update(['sent_at' => null, 'claim_token' => '00000000-0000-4000-8000-000000000001']);
         Mail::fake();
 
         $this->travel(14)->minutes();
-        $this->artisan('splitnest:remind-closings')->assertSuccessful();
+        $this->artisan('fairsnug:remind-closings')->assertSuccessful();
         Mail::assertNothingSent();
         $this->travel(1)->minutes();
-        $this->artisan('splitnest:remind-closings')->assertSuccessful();
+        $this->artisan('fairsnug:remind-closings')->assertSuccessful();
 
         Mail::assertSentCount(1);
         $this->assertNotNull(DB::table('closing_reminder_deliveries')->value('sent_at'));
@@ -279,7 +279,7 @@ class ClosingReminderTest extends TestCase
         $admin = User::factory()->create(['is_admin' => true]);
         $this->enableReminders();
         $this->travelTo(Carbon::parse('2027-01-01 09:00', 'Europe/Berlin'));
-        $this->artisan('splitnest:remind-closings')->assertFailed();
+        $this->artisan('fairsnug:remind-closings')->assertFailed();
         $originalEmail = $admin->email;
         match ($change) {
             'disabled' => Settings::set('closing_reminder_enabled', '0'),
@@ -291,7 +291,7 @@ class ClosingReminderTest extends TestCase
         Mail::swap($fake->manager);
         Mail::fake();
         $this->travel(15)->minutes();
-        $this->artisan('splitnest:remind-closings')->assertSuccessful();
+        $this->artisan('fairsnug:remind-closings')->assertSuccessful();
         if ($change === 'email changed') {
             Mail::assertSent(ClosingReminderMail::class, fn (ClosingReminderMail $mail): bool => $mail->hasTo('new@example.test'));
             Mail::assertSentCount(1);
@@ -321,7 +321,7 @@ class ClosingReminderTest extends TestCase
         $this->enableReminders([$key => $value]);
         $this->travelTo(Carbon::parse('2027-01-31 12:00', 'Europe/Berlin'));
 
-        $this->artisan('splitnest:remind-closings')->assertFailed();
+        $this->artisan('fairsnug:remind-closings')->assertFailed();
 
         Mail::assertNothingSent();
         $this->assertDatabaseCount('closing_reminder_deliveries', 0);

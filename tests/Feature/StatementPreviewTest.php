@@ -79,7 +79,7 @@ class StatementPreviewTest extends TestCase
         try {
             $response = $this->get(route('settlements.preview.pdf', ['month' => '2027-01']))
                 ->assertOk()->assertHeader('Content-Type', 'application/pdf')
-                ->assertHeader('Content-Disposition', 'inline; filename="splitnest-preview-2027-01.pdf"');
+                ->assertHeader('Content-Disposition', 'inline; filename="fairsnug-preview-2027-01.pdf"');
             $queries = DB::getQueryLog();
         } finally {
             DB::disableQueryLog();

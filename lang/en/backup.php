@@ -20,12 +20,12 @@ return [
         'users' => 'After a complete restoration, use the accounts and passwords from the backup. Existing sessions and password-reset links are discarded. The ZIP contains sensitive account data: keep it safe and private.',
     ],
     'scope' => [
-        'limits' => 'The backup restores application data in a compatible SplitNest installation. Configure server settings and credentials from .env, such as database and SMTP connections, for the target installation. Sessions, caches, queues and temporary uploads are not included. Passkeys remain bound to their original domain; after a domain change, sign in with a password and register passkeys again.',
+        'limits' => 'The backup restores application data in a compatible FairSnug installation. Configure server settings and credentials from .env, such as database and SMTP connections, for the target installation. Sessions, caches, queues and temporary uploads are not included. Passkeys remain bound to their original domain; after a domain change, sign in with a password and register passkeys again.',
         'legacy' => 'Backups from older versions remain importable but contain only the household data saved at that time. Missing accounts and settings cannot be recovered from them; existing ones are preserved.',
     ],
     'errors' => [
         'export_failed' => 'The complete backup could not be created. Check available space and write permissions.',
-        'unsupported_format' => 'This is not a supported SplitNest backup, or its manifest is damaged.',
+        'unsupported_format' => 'This is not a supported FairSnug backup, or its manifest is damaged.',
         'checksum' => 'The dataset “:table” is damaged or was modified after export.',
         'restore_failed' => 'The backup is incompatible with the current database schema or contains invalid data. Existing data was not replaced.',
         'no_admin' => 'This backup contains user accounts but no administrator. Restoration was stopped to protect access.',

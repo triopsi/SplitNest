@@ -1,11 +1,11 @@
 name: Feature request
-description: Suggest a feature or improvement for SplitNest.
+description: Suggest a feature or improvement for FairSnug.
 title: "[Feature]: "
 body:
   - type: markdown
     attributes:
       value: |
-        Have an idea for SplitNest? Tell us about the problem it would solve and how it would help your household.
+        Have an idea for FairSnug? Tell us about the problem it would solve and how it would help your household.
   - type: checkboxes
     id: existing-issues
     attributes:

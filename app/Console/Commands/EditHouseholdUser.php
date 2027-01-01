@@ -17,13 +17,16 @@ use Illuminate\Validation\ValidationException;
  */
 class EditHouseholdUser extends Command
 {
-    protected $signature = 'splitnest:user-edit
-        {user : User ID or current e-mail address (see splitnest:users)}
+    protected $signature = 'fairsnug:user-edit
+        {user : User ID or current e-mail address (see fairsnug:users)}
         {--name= : New display name}
         {--email= : New e-mail address}
         {--password : Ask for a new password using a hidden prompt}
         {--admin : Grant administrator access}
         {--no-admin : Remove administrator access}';
+
+    /** @var list<string> Preserve existing scripts using the former project name. */
+    protected $aliases = ['splitnest:user-edit'];
 
     protected $description = 'Edits a household user. With no options, asks interactively for the account details.';
 
