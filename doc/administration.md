@@ -32,6 +32,20 @@ The rename does not require a new database or an `APP_URL` change. If you also m
 
 Console commands now use `fairsnug:*`. Their old `splitnest:*` names remain available as aliases for existing scripts. SplitNest ZIP backups remain importable; their internal `splitnest` format identifier is retained for compatibility. Historical screenshots, release notes and license attribution may still use the former name.
 
+## Demo data for screenshots
+
+As an administrator, open **Settings → Load demo data**, choose a reference month and type `DEMO` in the confirmation dialog. Back up your household first: this replaces participants, incomes, costs, budgets, saved monthly statements and invitations, and resets personal dashboard layouts. Login accounts, passwords and passkeys are kept. Other preferences remain, but closing reminders and automatic closing are disabled. The importer sends no e-mails and gives the fictional participants no e-mail addresses.
+
+The examples include three fictional participants, different salaries, all four split modes, private and joint-account payments, one-off and recurring bills, price changes, reimbursements, savings contributions, budget withdrawals, balance forecasts and two historical monthly statements. The selected month stays open for previewing PDFs and taking screenshots. Labels use the current application language.
+
+The same importer is available from the console. First find an existing administrator ID with `fairsnug:users`, then run:
+
+```sh
+docker compose exec app php artisan fairsnug:demo 1 --month=2027-01
+```
+
+The command asks for confirmation. Unattended execution requires an explicit `--force`; without it, no data is replaced. Repeating the import replaces the demo household instead of adding duplicates.
+
 ## User management from the console
 
 Run these commands from the folder containing your Compose file. Inside an app container or devcontainer, use `php artisan ...` directly without `docker compose exec app`.

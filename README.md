@@ -20,9 +20,7 @@
 
 FairSnug helps shared households split expenses fairly, track their budget and create monthly statements. Available in English and German, with passwordless sign-in using passkeys.
 
-[![FairSnug preview: monthly overview, shared cost breakdown, year planning, PDF statements and passkey sign-in](.github/assets/splitnest-preview.png)](.github/assets/splitnest-preview.png)
-
-The screenshots show the previous SplitNest branding.
+[![FairSnug screenshot collage: monthly dashboard, year planning, cost management, payment instructions and passkey sign-in](.github/assets/fairsnug-preview.png)](.github/assets/fairsnug-preview.png)
 
 [Quick start](#quick-start) · [Features](#features) · [Documentation](doc/README.md) · [Releases](https://github.com/triopsi/FairSnug/releases)
 
