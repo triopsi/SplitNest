@@ -3,11 +3,13 @@
 namespace App\Filament\Pages;
 
 use App\Models\User;
+use App\Services\LoadDemoHousehold;
 use App\Support\ClosingSchedulePreview;
 use App\Support\MonthlyClosingSchedule;
 use App\Support\Settings;
 use BackedEnum;
 use Carbon\CarbonImmutable;
+use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -46,6 +48,34 @@ class SystemSettings extends Page implements HasSchemas
 
     /** Read-only example month for the timeline; never persisted with household settings. */
     public string $closingPreviewMonth = '';
+
+    /**
+     * Offer an administrator-only household replacement with a validated, explicit confirmation.
+     *
+     * @return list<Action>
+     */
+    protected function getHeaderActions(): array
+    {
+        return [
+            Action::make('loadDemoData')->label(__('demo.action'))->icon(Heroicon::OutlinedBeaker)->color('danger')
+                ->visible(fn (): bool => Auth::user()?->is_admin === true)
+                ->requiresConfirmation()->modalHeading(__('demo.confirm_heading'))
+                ->modalDescription(__('demo.confirm_description'))->modalSubmitActionLabel(__('demo.confirm_submit'))
+                ->schema([
+                    TextInput::make('month')->label(__('demo.month'))->type('month')->default(now()->format('Y-m'))
+                        ->required()->rules(['date_format:Y-m', 'after_or_equal:2001-01', 'before_or_equal:2099-12']),
+                    TextInput::make('confirmation')->label(__('demo.confirmation'))->helperText(__('demo.confirmation_hint'))
+                        ->required()->rules([Rule::in(['DEMO'])])->autocomplete(false),
+                ])
+                ->action(function (array $data): void {
+                    $administrator = Auth::user();
+                    abort_unless($administrator instanceof User && $administrator->is_admin === true, 403);
+                    app(LoadDemoHousehold::class)->replace($administrator, $data['month']);
+                    Notification::make()->success()->title(__('demo.loaded'))->send();
+                    $this->redirect(Settlement::getUrl(['month' => $data['month']]));
+                }),
+        ];
+    }
 
     /**
      * Page title (translated).
